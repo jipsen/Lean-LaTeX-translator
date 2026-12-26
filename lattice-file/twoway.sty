@@ -1,0 +1,68 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{twoway}[2026/12/25 page layout of the two-way Lean format, third trial]
+\RequirePackage{amsmath,amssymb,xcolor,xparse,comment,newunicodechar,keyval,fancyvrb,fvextra}
+\RequirePackage[colorlinks,linkcolor=blue!50!black]{hyperref}
+% \leandocsfalse hides Mathlib's own remarks
+\newif\ifleandocs \leandocstrue
+% \leansketchesfalse hides the proof sketches, \leanattrstrue prints Lean's attributes
+\newif\ifleansketches \leansketchestrue
+\newif\ifleanattrs \leanattrsfalse
+\newcounter{leanitem}[section]
+\renewcommand{\theleanitem}{\thesection.\arabic{leanitem}}
+% names are read again with _ as an ordinary character, so that h₁ and le_sup_left both print
+\newcommand{\leantag}[1]{{\footnotesize\ttfamily\color{gray}\catcode`\_=12 \endlinechar=-1 \scantokens{#1}}}
+% The options are read by Lean. The reader sees only the Lean name, in gray.
+\define@key{lean}{name}{\def\lean@name{#1}}
+\define@key{lean}{attr}{\ifleanattrs\def\lean@attr{\detokenize{#1}}\fi}\define@key{lean}{carrier}{}\define@key{lean}{universe}{}
+\define@key{lean}{instance}{}\define@key{lean}{implicit}{}\define@key{lean}{explicit}{}
+\define@key{lean}{order}{}\define@key{lean}{protected}{}\define@key{lean}{bound}{}
+\define@key{lean}{kind}{}\define@key{lean}{priority}{}\define@key{lean}{fields}{}\define@key{lean}{style}{}
+\newcommand{\lean@head}[2]{\par\medskip\def\lean@name{}\let\lean@attr\@empty\setkeys{lean}{#2}%
+  \refstepcounter{leanitem}\noindent\textbf{#1 \theleanitem.}%
+  \ifx\lean@name\@empty\hfill\leantag{unnamed instance}\else
+    \expandafter\lean@lab\expandafter{\lean@name}\hfill\expandafter\leantag\expandafter{\lean@name}\fi
+  \ifx\lean@attr\@empty\else\par\nobreak\noindent{\footnotesize\ttfamily\color{gray}@[\lean@attr]}\fi
+  \par\nobreak\noindent\ignorespaces}
+\newcommand{\lean@lab}[1]{\label{lean:\detokenize{#1}}}
+\NewDocumentEnvironment{leanlemma}{O{}}{\lean@head{Lemma}{#1}}{\par}
+\NewDocumentEnvironment{leandefinition}{O{}}{\lean@head{Construction}{#1}}{\par}
+\NewDocumentEnvironment{leaninstance}{O{}}{\lean@head{Proposition}{#1}}{\par}
+\NewDocumentEnvironment{leanclass}{O{}}{\lean@head{Definition}{#1}}{\par}
+\NewDocumentEnvironment{leanalias}{O{}}{\lean@head{Names}{#1}}{\par}
+\newenvironment{leanfields}{\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}{\end{itemize}}
+\newcommand{\leanfield}[1]{\item[]\hskip-\leftmargin\makebox[7.2em][l]{\leantag{#1}}\ignorespaces}
+\newcommand{\leandoc}[1]{\ifleandocs{\par\noindent\footnotesize\color{black!65}\ignorespaces#1\par}\noindent\fi\ignorespaces}
+\newcommand{\leancode}[1]{{\ttfamily #1}}
+\newcommand{\leantick}{\textasciigrave}
+\newcommand{\leanhyp}[1]{\leantag{(#1)}}
+\newcommand{\leanname}[1]{\leantag{#1}}
+\newcommand{\leanref}[1]{Lemma~\ref{lean:\detokenize{#1}}}
+\newcommand{\leangenerated}[1]{#1}
+\newcommand{\leandual}[2]{\par\nobreak\noindent{\small\textit{Dual} \leantag{#1}. #2}}
+\newcommand{\leansays}[2]{\par\nobreak\noindent{\small\leantag{#1}. #2}}
+\newcommand{\leanite}[3]{\left(#2\text{ if }#1,\text{ else }#3\right)}
+\newcommand{\leancite}[2]{#1~\ref{lean:\detokenize{#2}}}
+\newcommand{\leansketch}[1]{\ifleansketches\par\nobreak\noindent{\small\color{black!65}\textit{Proof sketch.} #1\par}\fi}
+\newcommand{\leanchain}[1]{\par\nobreak\vskip2pt\noindent\hspace*{1.5em}$\displaystyle\begin{aligned}#1\end{aligned}$\par\vskip2pt}
+\newcommand{\leanhidden}[1]{\par\noindent{\small\color{black!65}Defined in the Lean code only: \leanname{#1}.\par}}
+\newcommand{\leanhiddenall}{\par\noindent{\small\color{black!65}The operations are defined in the Lean code only.\par}}
+% remarks: your own text, or a comment of the Lean file
+\newenvironment{leanremark}[1][]{\par\medskip\begingroup\small\color{black!75}\noindent\ignorespaces}{\par\endgroup}
+\newcommand{\leanitem}{\par\noindent\hangindent1.5em\hspace*{.5em}\textbullet\enspace\ignorespaces}
+\newcommand{\leanhead}[2]{\par\smallskip\noindent\textbf{#2}\par\noindent}
+% a declaration without a sentence: the reason and the Lean code
+\newenvironment{leannosentence}[1][]{\lean@head{Lean code}{#1}}{\par}
+\newcommand{\leanwhy}[1]{{\small\color{black!65}No sentence yet: #1.}}
+\DefineVerbatimEnvironment{leansource}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,xleftmargin=1em}
+% Lean proofs, set-up commands, the head of the file and the stamps stay in the file and are not printed
+\excludecomment{leanproof}
+\excludecomment{leancommand}
+\excludecomment{leanheader}
+\excludecomment{leanstamps}
+\setlength{\emergencystretch}{2em}
+\newcommand{\lean@u}[2]{\newunicodechar{#1}{\ensuremath{#2}}}
+\lean@u{⊔}{\sqcup}\lean@u{⊓}{\sqcap}\lean@u{≤}{\le}\lean@u{≥}{\ge}\lean@u{≠}{\ne}\lean@u{∈}{\in}
+\lean@u{∧}{\wedge}\lean@u{∨}{\vee}\lean@u{→}{\to}\lean@u{←}{\leftarrow}\lean@u{↔}{\leftrightarrow}\lean@u{↦}{\mapsto}
+\lean@u{∀}{\forall}\lean@u{∃}{\exists}\lean@u{⟨}{\langle}\lean@u{⟩}{\rangle}\lean@u{↑}{\uparrow}\lean@u{×}{\times}
+\lean@u{⦃}{\{\!|}\lean@u{⦄}{|\!\}}\lean@u{α}{\alpha}\lean@u{β}{\beta}\lean@u{γ}{\gamma}\lean@u{ι}{\iota}\lean@u{π}{\pi}\lean@u{φ}{\varphi}
+\lean@u{₀}{_0}\lean@u{₁}{_1}\lean@u{₂}{_2}\lean@u{ℕ}{\mathbb N}\lean@u{ℤ}{\mathbb Z}\lean@u{·}{\cdot}\lean@u{ᵒ}{^{o}}\lean@u{ᵈ}{^{d}}\lean@u{▸}{\triangleright}

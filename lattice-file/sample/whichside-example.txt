@@ -1,0 +1,9 @@
+Lean changed: remark after the start (text)
+LaTeX changed: ResiduatedLattice.one_ld (sentence)
+    Lean:  Let $L$ be a residuated lattice and let $a\in L$. Then $1\backslash a=a$.
+    LaTeX: Let $L$ be a residuated lattice and let $a\in L$. Then $a=1\backslash a$.
+Lean changed: hom_sup (sentence, Lean proof)
+    Lean:  Let $L$ be a lattice, let $M$ be a lattice, let $f\colon L\to M$ be a lattice homomorphism and let $b,a\in L$. Then $f(b\vee a)=f(b)\vee f(a)$.
+    LaTeX: Let $L$ be a lattice, let $M$ be a lattice, let $f\colon L\to M$ be a lattice homomorphism and let $a,b\in L$. Then $f(a\vee b)=f(a)\vee f(b)$.
+unchanged 20, changed in the LaTeX 1, changed in Lean 2, changed in both 0
+Both files have changes: carry one side's changes over before you write either file.

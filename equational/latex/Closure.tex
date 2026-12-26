@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Closure}
+\date{From \texttt{Equational/Closure.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Core
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{Subalgebras and homomorphic images}
+
+Every theorem applies to any signature and any set of identities.
+The image argument only needs to lift a finite tuple of variables, so even
+for an infinite theory it needs no choice principle.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u v
+\end{leancommand}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T}$ be a theory of signature $S$, let $\impl{A}$ be a set\univ{Type u} and let $\impl{B}$ be a set\univ{Type v}.
+\end{leansetting}
+
+\leansection{Transfer}
+
+\begin{leansetting}
+Let $A$ be an $S$-algebra and let $B$ be an $S$-algebra.
+\end{leansetting}
+
+\begin{leanlemma}[name={Models.of_injective}, kind={theorem}]
+\leandoc{An algebra embedding into a model of \leancode{T} is a model of \leancode{T}.}
+Let $B$ be a model of $T$ and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{hh}. Assume that for all $\strict{x,y}\in A$, if $h(x)= h(y)$, then $x= y$ \leanhyp{inj}. Then $A$ is a model of $T$.
+\leansketch{From \leanname{map_identity}.}
+\end{leanlemma}
+\begin{leanproof}
+where
+  holds e ρ := inj (map_identity h hh e ρ)
+\end{leanproof}
+
+\begin{leanremark}[style={line}]
+Choose preimages for just the variables of one equation.
+\end{leanremark}
+
+\begin{leanlemma}[name={liftTuple}, kind={theorem}]
+Let $h\colon A\to B$. Assume that for all $y\in B$, there is $x\in A$ such that $h(x)= y$ \leanhyp{onto}. Let $\impl{m}\in \Nats{}$ and let $\rho\in B^{m}$. Then there is $\sigma\in A^{m}$ such that $h\circ \sigma= \rho$.
+\leansketch{Induction on $m$.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction m with
+  | zero =>
+    exact ⟨Fin.elim0, funext fun i => nomatch i⟩
+  | succ m ih =>
+    obtain ⟨x, hx⟩ := onto (ρ 0)
+    obtain ⟨σ, hσ⟩ := ih (fun i => ρ i.succ)
+    refine ⟨Fin.cases x σ, ?_⟩
+    funext i
+    cases i using Fin.cases with
+    | zero => exact hx
+    | succ j => exact congrFun hσ j
+\end{leanproof}
+
+\begin{leanlemma}[name={Models.of_surjective}, kind={theorem}]
+\leandoc{A surjective homomorphism carries the identities of its domain to its codomain.}
+Let $A$ be a model of $T$ and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{hh}. Assume that for all $y\in B$, there is $x\in A$ such that $h(x)= y$ \leanhyp{onto}. Then $B$ is a model of $T$.
+\leansketch{From \leancite{Lemma}{liftTuple}, \leanname{map_eval} and \leanname{Models.holds}.}
+\end{leanlemma}
+\begin{leanproof}
+where
+  holds e ρ := by
+    obtain ⟨σ, rfl⟩ := liftTuple h onto ρ
+    rw [← map_eval h hh, ← map_eval h hh]
+    exact congrArg h (Models.holds e σ)
+\end{leanproof}
+
+\leanend{Transfer}
+
+\begin{leandefinition}[name={Closed}, kind={def}]
+\leandoc{A predicate closed under all basic operations, including all constants.}
+Let $S$ be a signature\univ{Type s}, let $A$ be an $S$-algebra and let $P$ be a property of elements of $A$. We write $\ClosedP{S}{P}$ if for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $a\in A^{n}$, if for all $i\in \Below{n}$, $P(a_{i})$, then $P(\act{f}{a})$.
+\end{leandefinition}
+
+\leannamespace{Closed}
+
+\begin{leansetting}
+Let $A$ be an $S$-algebra and let $\impl{P}$ be a property of elements of $A$.
+\end{leansetting}
+
+\begin{leandefinition}[name={ops}, kind={abbrev}]
+\leandoc{Restriction to the subtype. Use \leancode{letI := hp.ops} for local instance search.}
+Assume that $P$ is closed under the operations of $S$ \leanhyp{hp}. Define $\restr[P]{\mathit{hp}}$, an $S$-algebra structure on $\SubtypeOf{P}$, by setting:
+\begin{leanfields}
+\leanline $\leanop{act}(f, a):=\langle \act{f}{\Incl{}\circ a}, \leanprf{hp f \_ (fun i => (a i).property)}\rangle$.
+\end{leanfields}
+\end{leandefinition}
+
+\begin{leanlemma}[name={preserves}, kind={theorem}]
+\leandoc{The inclusion of the subalgebra preserves operations by construction.}
+Assume that $P$ is closed under the operations of $S$ \leanhyp{hp}. Then with the structure $\restr[P]{\mathit{hp}}$, $\leanas{\Incl{}}{\SubtypeOf{P}\to A}$ preserves the operations of $S$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  intro n f a
+  rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={models}, kind={theorem}]
+\leandoc{Every subalgebra inherits its ambient identities.}
+Let $A$ be a model of $T$. Assume that $P$ is closed under the operations of $S$ \leanhyp{hp}. Then $\SubtypeOf{P}$ with the operations $\restr[P]{\mathit{hp}}$ is a model of $T$.
+\leansketch{From \leancite{Lemma}{Models.of_injective} and \leancite{Lemma}{preserves}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  letI := hp.ops
+  exact Models.of_injective Subtype.val hp.preserves (fun _ _ h => Subtype.ext h)
+\end{leanproof}
+
+\leanend{Closed}
+
+\leannamespace{Model}
+
+\begin{leandefinition}[name={sub}, kind={def}]
+\leandoc{Restrict a model to a closed predicate, keeping all operations explicit.}
+Let $a$ be a model of $T$ on $A$ and let $P$ be a property of elements of $A$. Assume that $P$ is closed under the operations of $S$ in $a$ \leanhyp{hp}. Define $\modSub{a}{P}{\mathit{hp}}$, a model of $T$ on $\SubtypeOf{P}$, in the Lean code.
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  letI := a.ops
+  letI := a.laws
+  exact ⟨hp.ops, hp.models⟩
+\end{leanproof}
+
+\begin{leandefinition}[name={image}, kind={def}]
+\leandoc{Given operations on the target, transfer the laws along an onto homomorphism.}
+Let $a$ be a model of $T$ on $A$, let $\mathit{ops}$ be an $S$-algebra structure on $B$ and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$, given by $\opsOf{a}$ and $\mathit{ops}$ \leanhyp{hh}. Assume that for all $y\in B$, there is $x\in A$ such that $h(x)= y$ \leanhyp{onto}. Define $\modImage{a}{\mathit{ops}}{h}{\mathit{hh}}{\mathit{onto}}$, a model of $T$ on $B$, in the Lean code.
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  letI := a.ops
+  letI := a.laws
+  letI := ops
+  exact ⟨ops, Models.of_surjective h hh onto⟩
+\end{leanproof}
+
+\leanend{Model}
+
+\leanend{Equational}
+\end{document}

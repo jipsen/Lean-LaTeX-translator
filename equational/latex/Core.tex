@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Core}
+\date{From \texttt{Equational/Core.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{Products for all single-sorted finitary equational theories}
+
+An operation symbol of arity n belongs to S n. In particular, S 0 indexes
+constants. We keep the universe of the signature independent of the carrier.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u v w
+\end{leancommand}
+
+\begin{leanclass}[name={Ops}, kind={class}]
+Let $S$ be a signature\univ{Type s} and let $A$ be a set\univ{Type u}. An element of $\OpsOn{S}{A}$ consists of the following:
+\begin{leanfields}
+\leanfield{act} $\textstyle\prod_{\impl{n}\in \Nats{}}(S_{n}\to A^{n}\to A)$.
+\end{leanfields}
+\end{leanclass}
+
+\begin{leaninductive}[name={Term}, kind={inductive}]
+Let $S$ be a signature\univ{Type s} and let $m\in \Nats{}$. Define $\Terms{S}{m}$ by the rules:
+\begin{leanfields}
+\leanfield{var} Let $x\in \Below{m}$. \leangives{$\termVar{x}$}.
+\leanfield{app} Let $\impl{n}\in \Nats{}$, let $f\in S_{n}$ and let $\mathit{args}\in \Terms{S}{m}^{n}$. \leangives{$\termApp{f}{\mathit{args}}$}.
+\end{leanfields}
+\end{leaninductive}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{m}\in \Nats{}$, let $\impl{A}$ be a set\univ{Type u} and let $\impl{B}$ be a set\univ{Type v}.
+\end{leansetting}
+
+\begin{leandefinition}[name={eval}, kind={def}]
+Let $A$ be an $S$-algebra and let $\rho\in A^{m}$. Define $\eval{\rho}{\leanslot{}}\colon \Terms{S}{m}\to A$ by the equations:
+\begin{leanfields}
+\leanline $\eval{\rho}{\termVar{x}}:=\rho_{x}$.
+\leanline $\eval{\rho}{\termApp{f}{\mathit{ts}}}:=\act{f}{j\mapsto \eval{\rho}{\mathit{ts}_{j}}}$.
+\end{leanfields}
+\end{leandefinition}
+
+\begin{leanremark}[style={line}]
+T m l r says that l = r in m variables is an axiom of T.
+\end{leanremark}
+
+\begin{leandefinition}[name={Theory}, kind={abbrev}]
+Let $S$ be a signature\univ{Type s}. Define $\Theories{S}$ as $\textstyle\prod_{m\in \Nats{}}(\Terms{S}{m}\to \Terms{S}{m}\to \leansort{Prop})$.
+\end{leandefinition}
+
+\begin{leanclass}[name={Models}, kind={class}]
+Let $\impl{S}$ be a signature\univ{Type s}, let $T$ be a theory of signature $S$, let $A$ be a set\univ{Type u} and let $A$ be an $S$-algebra. We write $\Sat{T}{A}$ if the following holds:
+\begin{leanfields}
+\leanfield{holds} For all $\impl{m}\in \Nats{}$ and all $\impl{l,r}\in \Terms{S}{m}$, if $\Axm{T}{m}{l}{r}$, then for all $\rho\in A^{m}$, $\eval{\rho}{l}= \eval{\rho}{r}$.
+\end{leanfields}
+\end{leanclass}
+
+\begin{leansetting}
+Let $\impl{T}$ be a theory of signature $S$.
+\end{leansetting}
+
+\leansection{Homomorphisms}
+
+\begin{leandefinition}[name={Preserves}, kind={def}]
+Let $S$ be a signature\univ{Type s}, let $A$ be an $S$-algebra, let $B$ be an $S$-algebra and let $h\colon A\to B$. We write $\Pres{S}{h}$ if for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $a\in A^{n}$, $h(\act{f}{a})= \act{f}{h\circ a}$.
+\end{leandefinition}
+
+\begin{leansetting}
+Let $A$ be an $S$-algebra and let $B$ be an $S$-algebra.
+\end{leansetting}
+
+\begin{leanremark}[style={line}]
+The only induction on syntax. It applies to every product projection.
+\end{leanremark}
+
+\begin{leanlemma}[name={map_eval}, kind={theorem}]
+Let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{hh}. Let $\rho\in A^{m}$ and let $t\in \Terms{S}{m}$. Then $h(\eval{\rho}{t})= \eval{h\circ \rho}{t}$.
+\leansketch{Induction on $t$.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction t with
+  | var => rfl
+  | app f ts ih =>
+    exact (hh f (fun j => eval ρ (ts j))).trans (congrArg (Ops.act f) (funext ih))
+\end{leanproof}
+
+\begin{leanremark}[style={line}]
+After applying any homomorphism into a model, each axiom holds.
+For products, equality after every projection implies equality.
+\end{leanremark}
+
+\begin{leanlemma}[name={map_identity}, kind={theorem}]
+Let $B$ be a model of $T$ and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{hh}. Let $\impl{l,r}\in \Terms{S}{m}$. Assume that $\Axm{T}{m}{l}{r}$ \leanhyp{e}. Let $\rho\in A^{m}$. Then $h(\eval{\rho}{l})= h(\eval{\rho}{r})$.
+\leansketch{From \leancite{Lemma}{map_eval} and \leanname{Models.holds}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [map_eval h hh, map_eval h hh]
+  exact Models.holds e (h ∘ ρ)
+\end{leanproof}
+
+\leanend{Homomorphisms}
+
+\begin{leanremark}[style={line}]
+Both projections preserve operations by definition.
+\end{leanremark}
+
+\begin{leaninstance}[name={prodOps}, kind={instance}]
+Let $A$ be an $S$-algebra and let $B$ be an $S$-algebra. Define $\leanop{prodOps}$, an $S$-algebra structure on $A\times B$, by setting:
+\begin{leanfields}
+\leanline $\leanop{act}(f, a):=(\act{f}{\ProjL{}\circ a}, \act{f}{\ProjR{}\circ a})$.
+\end{leanfields}
+\end{leaninstance}
+
+\begin{leaninstance}[name={prodModels}, kind={instance}]
+Let $A$ be an $S$-algebra, let $B$ be an $S$-algebra, let $A$ be a model of $T$ and let $B$ be a model of $T$. Then $A\times B$ is a model of $T$.
+\leansketch{From \leancite{Lemma}{map_identity}.}
+\end{leaninstance}
+\begin{leanproof}
+where
+  holds e ρ := Prod.ext
+    (map_identity Prod.fst (fun {_} _ _ => rfl) e ρ)
+    (map_identity Prod.snd (fun {_} _ _ => rfl) e ρ)
+\end{leanproof}
+
+\begin{leanremark}[style={line}]
+The carrier of this product lives in Type (max w u).
+\end{leanremark}
+
+\begin{leansetting}
+Let $\impl{\iota}$ be a set\univ{Type w} and let $\impl{X}$ be a family of sets indexed by $\iota$\univ{Type u}.
+\end{leansetting}
+
+\begin{leaninstance}[name={piOps}, kind={instance}]
+Let $X_{i}$ be an $S$-algebra for every $i\in \iota$. Define $\leanop{piOps}$, an $S$-algebra structure on $\textstyle\prod_{i\in \iota}X_{i}$, by setting:
+\begin{leanfields}
+\leanline $\leanop{act}(f, a, i):=\act{f}{j\mapsto (a_{j})_{i}}$.
+\end{leanfields}
+\end{leaninstance}
+
+\begin{leaninstance}[name={piModels}, kind={instance}]
+Let $X_{i}$ be an $S$-algebra for every $i\in \iota$ and let $X_{i}$ be a model of $T$ for every $i\in \iota$. Then $\textstyle\prod_{i\in \iota}X_{i}$ is a model of $T$.
+\leansketch{From \leancite{Lemma}{map_identity}.}
+\end{leaninstance}
+\begin{leanproof}
+where
+  holds e ρ := funext fun i =>
+    map_identity (fun x => x i) (fun {_} _ _ => rfl) e ρ
+\end{leanproof}
+
+\begin{leanclass}[name={Model}, kind={structure}]
+\leandoc{A model with fixed carrier, bundling the interpretation and its laws.
+The interpretation is data, so several models can coexist on the same carrier.}
+Let $\impl{S}$ be a signature\univ{Type s}, let $T$ be a theory of signature $S$ and let $A$ be a set\univ{Type u}. An element of $\Mod{T}{A}$ consists of the following:
+\begin{leanfields}
+\leanfield{ops} An $S$-algebra structure on $A$.
+\leanfield{laws} $A$ with the operations $\mathit{ops}$ is a model of $T$.
+\end{leanfields}
+\end{leanclass}
+
+\leannamespace{Model}
+
+\begin{leandefinition}[name={prod}, kind={def}]
+Let $a$ be a model of $T$ on $A$ and let $b$ be a model of $T$ on $B$. Define $\modProd{a}{b}$, a model of $T$ on $A\times B$, as $\langle \prodOf{\opsOf{a}}{\opsOf{b}}, \leanprf{@prodModels S A B T a.ops b.ops a.laws b.laws}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={pi}, kind={def}]
+Let $a\in (\textstyle\prod_{i\in \iota}\Mod{T}{X_{i}})$. Define $\modPi{a}$, a model of $T$ on $\textstyle\prod_{i\in \iota}X_{i}$, as $\langle \piOf{i\mapsto \opsOf{a_{i}}}, \leanprf{@piModels S T ι X
+    (fun i => (a i).ops) (fun i => (a i).laws)}\rangle$.
+\end{leandefinition}
+
+\leanend{Model}
+
+\leanend{Equational}
+\end{document}

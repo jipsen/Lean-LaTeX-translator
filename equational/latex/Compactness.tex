@@ -1,0 +1,148 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Compactness}
+\date{From \texttt{Equational/Compactness.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Consequence
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{Compactness of equational consequence}
+
+Any derivable identity uses only finitely many of the given axioms.
+A list suffices to witness finite support, even when equality of terms
+is undecidable. The proof combines finitely many witnesses at each
+congruence step by induction on the arity of its operation symbol.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u
+\end{leancommand}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T}$ be a theory of signature $S$, let $\impl{X}$ be a set\univ{Type u} and let $\impl{p,q}\in \TermsOn{S}{X}$.
+\end{leansetting}
+
+\begin{leanclass}[name={Theory.Axiom}, kind={structure}]
+\leandoc{An equation together with evidence that it belongs to the theory.}
+Let $T$ be a theory of signature $S$. An element of $\AxiomsOf{T}$ consists of the following:
+\begin{leanfields}
+\leanfield{arity} $\Nats{}$.
+\leanfield{lhs} $\Terms{S}{\mathit{arity}}$.
+\leanfield{rhs} $\Terms{S}{\mathit{arity}}$.
+\leanfield{proof} $\Axm{T}{\mathit{arity}}{\mathit{lhs}}{\mathit{rhs}}$.
+\end{leanfields}
+\end{leanclass}
+
+\begin{leandefinition}[name={Theory.fromList}, kind={def}]
+\leandoc{The finite subtheory consisting of the displayed axioms.}
+Let $T$ be a theory of signature $S$ and let $L$ be a list of elements of $\AxiomsOf{T}$. Define $\onlyAx{T}{L}$, a theory of signature $S$, as $(n, l, r)\mapsto \exists h\in \Axm{T}{n}{l}{r}\colon \leanas{\langle n, l, r, h\rangle}{\AxiomsOf{T}}\in L$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Theory.fromList_le}, kind={theorem}]
+Let $T$ be a theory of signature $S$, let $L$ be a list of elements of $\AxiomsOf{T}$, let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\onlyAx{T}{L}(n, l, r)$ \leanhyp{d}. Then $\Axm{T}{n}{l}{r}$.
+\end{leanlemma}
+\begin{leanproof}
+:= d.elim (fun h _ => h)
+\end{leanproof}
+
+\begin{leanlemma}[name={weakenSupport}, kind={theorem}, private={yes}]
+Let $\impl{L,M}$ be lists of elements of $\AxiomsOf{T}$. Assume that $L\subseteq M$ \leanhyp{h}. Assume that $\Proves{\onlyAx{T}{L}}{p}{q}$ \leanhyp{d}. Then $\Proves{\onlyAx{T}{M}}{p}{q}$.
+\leansketch{From \leanname{Derives.mono}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  d.mono (fun ⦃_ _ _⦄ e => e.imp (fun _ he => h he))
+\end{leanproof}
+
+\begin{leanremark}[style={line}]
+Combine the supports of all argument proofs without using any choice axiom.
+\end{leanremark}
+
+\begin{leanlemma}[name={combineSupports}, kind={theorem}, private={yes}]
+Let $\impl{n}\in \Nats{}$ and let $l,r\in \TermsOn{S}{X}^{n}$. Assume that for all $i\in \Below{n}$, there is $L\in \Lists{\AxiomsOf{T}}$ such that $\Proves{\onlyAx{T}{L}}{l_{i}}{r_{i}}$ \leanhyp{h}. Then there is $L\in \Lists{\AxiomsOf{T}}$ such that for all $i\in \Below{n}$, $\Proves{\onlyAx{T}{L}}{l_{i}}{r_{i}}$.
+\leansketch{Induction on $n$, with \leancite{Lemma}{weakenSupport}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction n with
+  | zero => exact ⟨[], fun i => nomatch i⟩
+  | succ n ih =>
+    obtain ⟨L, head⟩ := h 0
+    obtain ⟨M, tail⟩ := ih (fun i => l i.succ) (fun i => r i.succ) (fun i => h i.succ)
+    refine ⟨L ++ M, ?_⟩
+    intro i
+    cases i using Fin.cases with
+    | zero => exact weakenSupport (List.subset_append_left L M) head
+    | succ j => exact weakenSupport (List.subset_append_right L M) (tail j)
+\end{leanproof}
+
+\begin{leanlemma}[name={Derives.finite_support}, kind={theorem}]
+\leandoc{Every derivation can be reproduced from a finite subtheory.}
+Assume that $\Proves{T}{p}{q}$ \leanhyp{d}. Then there is $L\in \Lists{\AxiomsOf{T}}$ such that $\Proves{\onlyAx{T}{L}}{p}{q}$.
+\leansketch{Induction on $d$, with \leancite{Lemma}{weakenSupport} and \leancite{Lemma}{combineSupports}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction d with
+  | axiom_ e σ =>
+    exact ⟨[⟨_, _, _, e⟩], .axiom_ ⟨e, List.mem_cons.mpr (.inl rfl)⟩ σ⟩
+  | refl => exact ⟨[], .refl _⟩
+  | symm _ ih =>
+    obtain ⟨L, d⟩ := ih
+    exact ⟨L, d.symm⟩
+  | trans _ _ ih₁ ih₂ =>
+    obtain ⟨L, a⟩ := ih₁
+    obtain ⟨M, b⟩ := ih₂
+    exact ⟨L ++ M, (weakenSupport (List.subset_append_left L M) a).trans
+      (weakenSupport (List.subset_append_right L M) b)⟩
+  | congr f _ ih =>
+    obtain ⟨L, proofs⟩ := combineSupports _ _ ih
+    exact ⟨L, .congr f proofs⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={Entails.compact}, kind={theorem}]
+\leandoc{Semantic compactness follows from completeness and finite proof support.}
+Assume that $\Entl{T}{p}{q}$ \leanhyp{h}. Then there is $L\in \Lists{\AxiomsOf{T}}$ such that $\Entl{\onlyAx{T}{L}}{p}{q}$.
+\leansketch{From \leanname{Entails.complete}, \leancite{Lemma}{Derives.finite_support} and \leanname{Derives.entails}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  obtain ⟨L, d⟩ := h.complete.finite_support
+  exact ⟨L, d.entails⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={entails_iff_finite}, kind={theorem}]
+$\Entl{T}{p}{q}$ if and only if there is $L\in \Lists{\AxiomsOf{T}}$ such that $\Entl{\onlyAx{T}{L}}{p}{q}$.
+\leansketch{From \leancite{Lemma}{Entails.compact}, \leanname{Entails.complete}, \leanname{Derives.mono}, \leancite{Lemma}{Theory.fromList_le} and \leanname{Derives.entails}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  refine ⟨Entails.compact, ?_⟩
+  rintro ⟨L, h⟩
+  exact (h.complete.mono (T.fromList_le L)).entails
+\end{leanproof}
+
+\begin{leanlemma}[name={Theory.closure_finite}, kind={theorem}]
+Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Then $\closureOf{T}(n, l, r)$ if and only if there is $L\in \Lists{\AxiomsOf{T}}$ such that $\closureOf{\onlyAx{T}{L}}(n, l, r)$.
+\leansketch{From \leancite{Lemma}{Derives.finite_support}, \leanname{Theory.monotone} and \leancite{Lemma}{Theory.fromList_le}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  constructor
+  · exact Derives.finite_support
+  · rintro ⟨L, d⟩
+    exact Theory.monotone (T.fromList_le L) d
+\end{leanproof}
+
+\leanend{Equational}
+\end{document}

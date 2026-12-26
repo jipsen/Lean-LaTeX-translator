@@ -1,0 +1,456 @@
+import Voc
+/-! # The middle form: terms and declarations, and how they are printed -/
+open Lean
+namespace TwoWay
+
+/-- kinds of binding: for all (statement), product of sets, there is, function -/
+inductive Q | all | pi | ex | lam deriving Inhabited, BEq, Repr
+
+mutual
+inductive Tm where
+  | v (n : String)
+  | num (n : String)
+  | hole
+  /-- `_` in Lean; the reader sees what Lean put there -/
+  | filled (t : Tm)
+  /-- a missing last argument, `t(·)` -/
+  | slot
+  /-- a row of the vocabulary, with explicit universes if the source has them -/
+  | voc (m us : String) (extra : Option Tm) (args : List Tm)
+  /-- another constant, as the source writes it -/
+  | op (n : String)
+  | app (f : Tm) (args : List Tm)
+  /-- `x i` for tuples and families, printed `x_i` -/
+  | sub (f i : Tm)
+  | bin (o : String) (l r : Tm)
+  | not (t : Tm)
+  | quant (q : Q) (bs : List Bd) (b : Tm)
+  | tup (ts : List Tm)
+  | pair (ts : List Tm)
+  | asc (e t : Tm)
+  | letI (v b : Tm)
+  /-- `Type u`, `Prop`, … -/
+  | sort (s : String)
+  /-- a proof inside a term: Lean code, shown as a check mark -/
+  | prf (s : String)
+  /-- Lean code without words -/
+  | code (s : String)
+  deriving Inhabited, BEq, Repr
+/-- bound variables of one set. `kind`: "" explicit, "i" implicit, "s" strict, "c" instance, "m" for `∃ x ∈ L`. -/
+inductive Bd where
+  | mk (names : List String) (kind : String) (ty : Option Tm)
+  deriving Inhabited, BEq, Repr
+end
+def Bd.names : Bd → List String | .mk n _ _ => n
+def Bd.kind : Bd → String | .mk _ k _ => k
+def Bd.ty : Bd → Option Tm | .mk _ _ t => t
+
+/-- What a binder says. -/
+inductive Role
+  /-- an element or a structure -/
+  | el
+  /-- an assumption -/
+  | hyp
+  deriving Inhabited, BEq, Repr
+structure Bn where
+  bd : Bd
+  role : Role := .el
+  deriving Inhabited, BEq, Repr
+
+structure Fld where
+  name : String
+  /-- names bound on the left, for `act f a := …` -/
+  args : List String := []
+  prop : Bool := false
+  val : Tm
+  doc : Option String := none
+  deriving Inhabited, BEq, Repr
+structure Rule where
+  name : String
+  bns : List Bn := []
+  /-- the statement or set after the colon -/
+  ty : Option Tm := none
+  /-- for the reader only -/
+  shows : Option Tm := none
+  doc : Option String := none
+  deriving Inhabited, BEq, Repr
+
+inductive Body where
+  /-- a statement with its proof -/
+  | thm (bns : List Bn) (co : Tm) (proof : String)
+  /-- a definition: left side, set, value -/
+  | df (bns : List Bn) (lhs : Tm) (ty : Option Tm) (isProp : Bool) (val : Tm)
+  | eqs (bns : List Bn) (lhs : Tm) (ty : Option Tm) (es : List (List Tm × Tm × Tm))
+  | wher (bns : List Bn) (lhs : Tm) (ty : Option Tm) (fs : List Fld) (rest : String)
+  | raw (bns : List Bn) (lhs : Tm) (ty : Option Tm) (code : String)
+  | struct (bns : List Bn) (lhs : Tm) (ext : List Tm) (isProp : Bool) (fs : List Fld)
+  | ind (bns : List Bn) (lhs : Tm) (ty : Option Tm) (rs : List Rule)
+  | setting (bns : List Bn)
+  /-- Lean commands that are not printed -/
+  | cmd (text : String)
+  | scope (what name : String)
+  | header (text : String)
+  | remark (style text : String)
+  | code (why text : String)
+  deriving Inhabited, BEq, Repr
+structure Item where
+  /-- theorem, def, abbrev, instance, structure, class, inductive -/
+  kind : String := ""
+  name : String := ""
+  attr : String := ""
+  priv : Bool := false
+  doc : Option String := none
+  body : Body
+  sketch : String := ""
+  /-- the Lean source, for Markdown -/
+  src : String := ""
+  deriving Inhabited, Repr, BEq
+def Item.core (i : Item) : Item := { i with sketch := "", src := "" }
+
+/-! ## Printing. `md`: standard LaTeX without our macros, for Markdown. -/
+
+structure Style where
+  md : Bool := false
+abbrev P := ReaderM Style
+
+/-- text inside a macro argument -/
+def esc (s : String) : String := String.join (s.toList.map fun c => match c with
+  | '\\' => "\\textbackslash{}" | '{' => "\\{" | '}' => "\\}" | '_' => "\\_" | '%' => "\\%" | '#' => "\\#" | '&' => "\\&"
+  | '$' => "\\$" | '^' => "\\textasciicircum{}" | '~' => "\\textasciitilde{}" | c => c.toString)
+
+def subDigits (s : List Char) : String := String.ofList (s.map fun c => Char.ofNat (c.toNat - '₀'.toNat + 48))
+def isSub (c : Char) : Bool := '₀' ≤ c && c ≤ '₉'
+def varTex (n : String) : String :=
+  if n == "_" then "\\_" else
+  let cs := n.toList
+  let base := String.ofList (cs.filter fun c => !isSub c && c != '\'')
+  let b := match greek.lookup base with | some g => g | none => if base.length == 1 then base else s!"\\mathit\{{esc base}}"
+  b ++ String.ofList (cs.filter (· == '\'')) ++ (let d := cs.filter isSub; if d.isEmpty then "" else "_{" ++ subDigits d ++ "}")
+def lastPart (s : String) : String := ((s.splitOn ".").getLastD s)
+
+partial def Tm.prec : Tm → Nat
+  | .v _ | .num _ | .hole | .slot | .op _ | .tup _ | .pair _ | .code _ | .prf _ | .sort _ | .app .. | .sub .. => 100
+  | .voc m _ _ as => match rowM m with
+    | some r => if r.m == "fnOf" || r.m == "relOf" then (as.head?.map Tm.prec').getD 100 else r.prec
+    | none => 100
+  | .bin "→" (.voc "Below" ..) _ => 95
+  | .bin o .. => ((opL o).map (·.prec)).getD 0
+  | .not _ => 40
+  | .filled t => Tm.prec' t
+  | .quant .. | .letI .. => 0
+  | .asc e _ => e.prec
+where Tm.prec' : Tm → Nat | .bin o .. => ((opL o).map (·.prec)).getD 0 | .quant .. => 0 | .voc m _ _ _ => ((rowM m).map (·.prec)).getD 100 | _ => 100
+
+/-- put arguments into a LaTeX template -/
+def fill (tex : String) (extra : String) (args : Array String) : String := Id.run do
+  let mut out := ""; let mut cs := tex.toList
+  while !cs.isEmpty do
+    match cs with
+    | '#' :: d :: r =>
+      let i := d.toNat - 48
+      out := out ++ (if i == 0 then extra else args.getD (i-1) "?"); cs := r
+    | c :: r => out := out.push c; cs := r
+    | [] => pure ()
+  return out
+
+mutual
+partial def Tm.tex (t : Tm) : P String := do
+  let md := (← read).md
+  match t with
+  | .v n => return varTex n
+  | .num n => return n
+  | .hole => return if md then "\\_" else "\\leanblank{}"
+  | .filled t => if md then t.tex else return "\\leanblank{" ++ (← t.tex) ++ "}"
+  | .slot => return if md then "\\cdot" else "\\leanslot{}"
+  | .op n => return if md then s!"\\mathrm\{{esc (lastPart n)}}" else s!"\\leanop\{{esc n}}"
+  | .sort s => return if md then (if s == "Prop" then "\\mathrm{Prop}" else "\\mathrm{Set}") else s!"\\leansort\{{esc s}}"
+  | .prf s => return if md then "\\checkmark" else s!"\\leanprf\{{esc s}}"
+  | .code s => return if md then "\\_".intercalate ((s.splitOn "_").map fun p => if p == "" then "" else s!"\\texttt\{{esc p}}") else s!"\\leanterm\{{esc s}}"
+  | .voc m us ex as =>
+    let some r := rowM m | return "?"
+    let mut i := 0; let mut out : Array String := #[]
+    for a in as do
+      i := i + 1
+      out := out.push (← if r.tight.contains i then a.at 95 else if r.prec < 100 && r.prec ≥ 40 then a.at (r.prec+1) else a.tex)
+    let e ← match ex with | some e => e.tex | none => pure "\\cdot"
+    if md then return fill r.tex e out
+    return "\\" ++ m ++ (if r.extra == "" then "" else s!"[{e}]") ++ (if out.isEmpty && r.extra == "" then "{}" else String.join (out.toList.map fun a => "{" ++ a ++ "}")) ++
+      (if us == "" then "" else s!"\\univ\{{esc us}}")
+  | .app f as => return (← f.at 95) ++ "(" ++ ", ".intercalate (← as.mapM Tm.tex) ++ ")"
+  | .sub f i =>
+    let b ← f.at 100
+    let b := if (b.splitOn "_{").length > 1 then "(" ++ b ++ ")" else b
+    return b ++ "_{" ++ (← i.tex) ++ "}"
+  | .bin "→" (.voc "Below" _ _ [n]) b => return (← b.at 96) ++ "^{" ++ (← n.tex) ++ "}"
+  | .bin o l r =>
+    let some p := opL o | return "?"
+    return (← l.at (p.prec + 1)) ++ p.tex ++ " " ++ (← r.at (if p.right then p.prec else p.prec + 1))
+  | .not t => return "\\lnot " ++ (← t.at 95)
+  | .asc e ty => if md then e.tex else return s!"\\leanas\{{← e.tex}}\{{← ty.tex}}"
+  | .letI v b => return s!"\\text\{with }{← v.tex}\\text\{: }{← b.tex}"
+  | .tup ts => return "\\langle " ++ ", ".intercalate (← ts.mapM Tm.tex) ++ "\\rangle"
+  | .pair ts => return "(" ++ ", ".intercalate (← ts.mapM Tm.tex) ++ ")"
+  | .quant q bs b =>
+    let gs ← bs.mapM Bd.tex
+    match q with
+    | .lam =>
+      let g := ", ".intercalate gs
+      let typed := bs.any (·.ty.isSome) || bs.length > 1 || bs.any (·.names.length != 1)
+      return (if typed then s!"({g})" else g) ++ "\\mapsto " ++ (← b.tex)
+    | .all => return "\\forall " ++ ", ".intercalate gs ++ "\\colon " ++ (← b.tex)
+    | .ex => return "\\exists " ++ ", ".intercalate gs ++ "\\colon " ++ (← b.tex)
+    | .pi => return "\\textstyle\\prod_{" ++ ", ".intercalate gs ++ "}" ++ (← b.at 60)
+partial def Tm.at (t : Tm) (p : Nat) : P String := do
+  let s ← t.tex
+  return if t.prec < p then "(" ++ s ++ ")" else s
+partial def Bd.tex (b : Bd) : P String := do
+  let ns ← b.namesTex
+  match b.ty with
+  | none => return ns
+  | some t => return ns ++ (if b.kind == "m" then "\\leanmem " else "\\in ") ++ (← t.at 21)
+partial def Bd.namesTex (b : Bd) : P String := do
+  let ns := ",".intercalate (b.names.map varTex)
+  if (← read).md then return ns
+  return match b.kind with | "i" => s!"\\impl\{{ns}}" | "s" => s!"\\strict\{{ns}}" | _ => ns
+end
+/-- `md` prints membership as ordinary ∈ -/
+def mdFix (s : String) : String := s.replace "\\leanmem " "\\in "
+/-- A formula between plain dollar signs, for Markdown. Many viewers read Markdown before mathematics, so
+whatever Markdown would take for its own gets another spelling: `[σ](ρ)` would be a link, `}_{i}` could start
+emphasis, `\\{` would lose its backslash, `<n` could start a tag, and `|` divides table cells. -/
+partial def mdMath (s : String) : String := "$" ++ (go none (mdFix s).trimAscii.toString.toList).trimAscii.toString ++ "$" where
+  word (w : String) (r : List Char) : String := w ++ (if (r.head?.map Char.isWhitespace).getD false then "" else " ") ++ go (some ' ') r
+  go (prev : Option Char) : List Char → String
+  | [] => ""
+  | '\\' :: '{' :: r => word "\\lbrace" r | '\\' :: '}' :: r => word "\\rbrace" r
+  | '\\' :: ',' :: r => word "\\thinspace" r
+  | '\\' :: '_' :: r => "\\underline{\\hspace{0.5em}}" ++ go (some '}') r
+  | '\\' :: c :: r => String.ofList ['\\', c] ++ go (some c) r
+  | '[' :: r => word "\\lbrack" r | ']' :: r => word "\\rbrack" r
+  | '|' :: r => word "\\vert" r | '*' :: r => word "\\ast" r
+  | '<' :: r => word "<" r
+  | '_' :: r => if (prev.map Char.isAlphanum).getD false then "_" ++ go (some '_') r else " _ " ++ go (some ' ') r
+  | c :: r => c.toString ++ go (some c) r
+def math (t : Tm) : P String := do
+  let s ← t.tex
+  return if (← read).md then mdMath s else "$" ++ s ++ "$"
+def mstr (s : String) : P String := do return if (← read).md then mdMath s else "$" ++ s ++ "$"
+
+/-- fill a phrase: `$#1$` and text around it -/
+def phrase (tpl : String) (as : List Tm) : P String := do
+  let args ← as.mapM Tm.tex
+  let mut out := ""; let mut cs := tpl.toList
+  while !cs.isEmpty do
+    match cs with
+    | '$' :: r =>
+      -- one formula of the phrase, with its arguments filled in
+      let f := r.takeWhile (· != '$')
+      let mut t := ""; let mut g := f
+      while !g.isEmpty do
+        match g with
+        | '#' :: d :: h => t := t ++ args.getD (d.toNat - 49) "?"; g := h
+        | c :: h => t := t.push c; g := h
+        | [] => pure ()
+      out := out ++ (← mstr t); cs := r.drop (f.length + 1)
+    | c :: r => out := out.push c; cs := r
+    | [] => pure ()
+  return out
+
+/-! ### Statements in words -/
+
+/-- no "if", "and", "for all" that a reader could attach to the wrong part -/
+def Tm.simple : Tm → Bool
+  | .bin "⇒" .. | .bin "↔" .. | .bin "∧" .. | .bin "∨" .. | .quant .. | .letI .. => false | _ => true
+partial def Tm.noArrow : Tm → Bool
+  | .bin "⇒" .. | .bin "↔" .. | .bin "∧" .. | .bin "∨" .. | .letI .. => false
+  | .quant .all _ b | .quant .ex _ b => b.noArrow | .quant .. => false | _ => true
+def atomS (t : Tm) : P String := do
+  if let .voc m "" _ as := t then
+    if let some r := rowM m then if r.say != "" && as.length == r.arity && !as.contains .slot then return ← phrase r.say as
+  math t
+partial def splitImp : Tm → List Tm × Tm | .bin "⇒" a b => let (h, c) := splitImp b; (a :: h, c) | t => ([], t)
+partial def splitAnd : Tm → List Tm | .bin "∧" a b => a :: splitAnd b | t => [t]
+mutual
+partial def stmt (t : Tm) : P String := do
+  match t with
+  | .quant .all bs b => 
+    let gs ← bs.mapM fun g => do mstr (← g.tex)
+    let g := if gs.length ≤ 1 then gs.headD "" else ", all ".intercalate gs.dropLast ++ " and all " ++ gs.getLastD ""
+    return "for all " ++ g ++ ", " ++ (← stmt b)
+  | .quant .ex bs b => return "there is " ++ " and ".intercalate (← bs.mapM fun g => do mstr (← g.tex)) ++ " such that " ++ (← stmt b)
+  | .bin "⇒" .. => let (hs, c) := splitImp t; return "if " ++ (← conj hs) ++ ", then " ++ (← stmt c)
+  | .bin "↔" a b => return (← if a.simple then atomS a else math a) ++ " if and only if " ++ (← if b.noArrow then stmt b else math b)
+  | .bin "∧" .. => conj (splitAnd t)
+  | .letI v b => return "with the structure " ++ (← math v) ++ ", " ++ (← stmt b)
+  | _ => atomS t
+partial def conj (ts : List Tm) : P String := do
+  let n := ts.length
+  return " and ".intercalate (← ts.zipIdx.mapM fun (t, i) => if t.simple then atomS t else if i + 1 == n && t.noArrow then stmt t else math t)
+end
+
+def cap (s : String) : String := match s.toList with | c :: r => String.ofList (c.toUpper :: r) | [] => ""
+def hypMark (n : String) : P String := do return if (← read).md then "" else s!" \\leanhyp\{{esc n}}"
+def univMark (u : String) : P String := do return if (← read).md then "" else s!"\\univ\{{esc u}}"
+
+/-- one part of a "let" -/
+def letPart (b : Bn) : P String := do
+  let one := b.bd.names.length == 1
+  let ns ← b.bd.namesTex
+  let some t := b.bd.ty | return (← mstr ns) ++ " be given"
+  if b.bd.kind == "c" then
+    let mark ← if b.bd.names.isEmpty then pure "" else hypMark (b.bd.names.headD "")
+    let (qs, t) := match t with | .quant _ bs b => (bs, b) | _ => ([], t)
+    if let .voc m "" _ as := t then if let some r := rowM m then if r.inst != "" && as.length == r.arity then
+      let q ← qs.mapM fun g => do mstr (← g.tex)
+      let tail := if qs.isEmpty then "" else " for every " ++ " and ".intercalate q
+      return (← phrase r.inst as) ++ tail ++ mark
+    return (← math (if qs.isEmpty then t else .quant .pi qs t)) ++ " be given by an instance" ++ mark
+  let be (s : String) : P String := do return (← mstr ns) ++ " be " ++ s
+  if let .sort s := t then if s != "Prop" then return ← be ((if one then "a set" else "sets") ++ (← univMark s))
+  if let .bin "→" i r := t then
+    if let .sort s := r then
+      if s == "Prop" then return ← be ((if one then "a property" else "properties") ++ " of elements of " ++ (← math i))
+      if i == .voc "Nats" "" none [] then return ← be ((if one then "a signature" else "signatures") ++ (← univMark s))
+      if i.simple then return ← be ((if one then "a family" else "families") ++ " of sets indexed by " ++ (← math i) ++ (← univMark s))
+    if let .bin "→" b (.sort "Prop") := r then if i == b then return ← be ((if one then "a relation" else "relations") ++ " on " ++ (← math i))
+    let tuple := match i with | .voc "Below" .. => true | _ => false
+    unless tuple do return ← mstr (ns ++ "\\colon " ++ (← t.tex))
+  if let .voc m us _ as := t then if let some r := rowM m then if as.length == r.arity then
+    if r.sg != "" then return ← be ((← phrase (if one then r.sg else r.pl) as) ++ (← if us == "" then pure "" else univMark us))
+    if r.mapSg != "" && us == "" then
+      return (← mstr (ns ++ "\\colon " ++ (← as[0]!.at 26) ++ "\\to " ++ (← as[1]!.at 25))) ++ " be " ++ (if one then r.mapSg else r.mapPl)
+  mstr (ns ++ "\\in " ++ (← t.at 21))
+
+/-- "Let …. Assume that …." -/
+partial def lets : List Bn → P String
+  | [] => return ""
+  | b :: bs => do
+    if b.role == .hyp then
+      let n := b.bd.names.headD "_"
+      let mark ← if b.bd.kind == "" then hypMark n else if (← read).md then pure "" else pure s!" \\leanhypi\{{b.bd.kind}}\{{esc n}}"
+      return "Assume that " ++ (← stmt (b.bd.ty.getD .hole)) ++ mark ++ ". " ++ (← lets bs)
+    let run := (b :: bs).takeWhile (·.role != .hyp)
+    let ps ← run.mapM letPart
+    let l := match ps with | [a] => a | [a, b] => s!"{a} and let {b}" | _ => ", let ".intercalate ps.dropLast ++ " and let " ++ ps.getLastD ""
+    return "Let " ++ l ++ ". " ++ (← lets ((b :: bs).drop run.length))
+
+/-- the kind of thing: "a model of T on A" -/
+def kindPhrase (t : Tm) : P (Option String) := do
+  if let .voc m "" _ as := t then if let some r := rowM m then if as.length == r.arity then
+    if r.sg != "" then return some (← phrase r.sg as)
+  return none
+def isMap (t : Tm) : Option (Row × Tm × Tm) := match t with
+  | .voc m "" _ [a, b] => (rowM m).bind fun r => if r.mapSg != "" then some (r, a, b) else none | _ => none
+
+/-- "Define LHS, a model of T on A," ; the reader needs the set, not the left side -/
+def defHead (lhs : Tm) (ty : Option Tm) : P String := do
+  match ty with
+  | none => return "Define " ++ (← math lhs)
+  | some (.sort "Prop") => return "Define the statement " ++ (← math lhs)
+  | some (.sort s) => return "Define the set " ++ (← math lhs) ++ (← univMark s)
+  | some t =>
+    if let some (r, a, b) := isMap t then
+      return "Define " ++ r.mapSg ++ " " ++ (← mstr ((← lhs.at 21) ++ "\\colon " ++ (← a.at 26) ++ "\\to " ++ (← b.at 25)))
+    match ← kindPhrase t with
+    | some p => return "Define " ++ (← math lhs) ++ ", " ++ p ++ ","
+    | none =>
+      let fn := match t with | .bin "→" (.voc "Below" ..) _ => false | .bin "→" .. => true | _ => false
+      return "Define " ++ (← mstr ((← lhs.at 21) ++ (if fn then "\\colon " else "\\in ") ++ (← t.at 21)))
+
+/-- Text of a comment as LaTeX; `undoc` undoes every step. -/
+partial def docTex (s : String) : String := go s.toList where
+  go : List Char → String
+  | [] => ""
+  | '`' :: r =>
+    let w := r.takeWhile (· != '`')
+    if w.length < r.length then "\\leancode{" ++ esc (String.ofList w) ++ "}" ++ go (r.drop (w.length + 1)) else "\\leantick{}" ++ go r
+  | '*' :: r =>
+    let w := r.takeWhile Char.isAlpha
+    if !w.isEmpty && (r.drop w.length).head? == some '*' then "\\emph{" ++ String.ofList w ++ "}" ++ go (r.drop (w.length + 1)) else "*" ++ go r
+  | '#' :: r =>
+    let h := r.takeWhile (· == '#'); let t := (r.drop h.length).takeWhile (· != '\n')
+    if t.head? == some ' ' && t.length > 1 then "\\leanhead{" ++ toString (h.length + 1) ++ "}{" ++ go (t.drop 1) ++ "}" ++ go (r.drop (h.length + t.length))
+    else "\\#" ++ go r
+  | c :: r => esc c.toString ++ go r
+
+def optTex (l : List (String × String)) : String :=
+  if l.isEmpty then "" else "[" ++ ", ".intercalate (l.map fun (k, v) => s!"{k}=\{{v}}") ++ "]"
+
+def Body.env (i : Item) : String := match i.body with
+  | .thm .. => if i.kind == "instance" then "leaninstance" else "leanlemma"
+  | .df .. | .eqs .. | .wher .. | .raw .. => if i.kind == "instance" then "leaninstance" else "leandefinition"
+  | .struct .. => "leanclass" | .ind .. => "leaninductive" | .setting _ => "leansetting"
+  | .cmd _ => "leancommand" | .header _ => "leanheader" | .remark .. => "leanremark" | .code .. => "leannosentence" | .scope .. => ""
+
+/-- the sentence of an item, and its list of fields or rules: (name, doc, text) -/
+def Item.words (i : Item) : P (String × List (String × Option String × String)) := do
+  let fldEq (f : Fld) : P String := do
+    let l := if f.args.isEmpty then Tm.op f.name else .app (.op f.name) (f.args.map .v)
+    return "$" ++ (← l.tex) ++ ":=" ++ (← f.val.tex) ++ "$"
+  let fix (s : String) : P String := do return if (← read).md then mdMath ((s.drop 1).dropEnd 1).toString else s
+  match i.body with
+  | .thm bns co _ =>
+    let c ← stmt co
+    return ((← lets bns) ++ (if bns.isEmpty then cap c else "Then " ++ c) ++ ".", [])
+  | .df bns lhs ty isProp val =>
+    if isProp then return ((← lets bns) ++ "We write " ++ (← math lhs) ++ " if " ++ (← stmt val) ++ ".", [])
+    return ((← lets bns) ++ (← defHead lhs ty) ++ " as " ++ (← math val) ++ ".", [])
+  | .eqs bns lhs ty es =>
+    return ((← lets bns) ++ (← defHead lhs ty) ++ " by the equations:", ← es.mapM fun (_, l, r) => do return ("", none, ← fix ("$" ++ (← l.tex) ++ ":=" ++ (← r.tex) ++ "$")))
+  | .wher bns lhs ty fs _ =>
+    return ((← lets bns) ++ (← defHead lhs ty) ++ " by setting:", ← fs.mapM fun f => do return ("", f.doc, ← fix (← fldEq f)))
+  | .raw bns lhs ty _ => return ((← lets bns) ++ (← defHead lhs ty) ++ " in the Lean code.", [])
+  | .struct bns lhs ext isProp fs =>
+    let e ← ext.mapM fun t => do match ← kindPhrase t with | some p => pure p | none => math t
+    return ((← lets bns) ++ (if isProp then "We write " else "An element of ") ++ (← math lhs) ++ (if isProp then " if the following holds:" else " consists of " ++ String.join (e.map (· ++ " and "))
+        ++ "the following:"),
+      ← fs.mapM fun f => do return (f.name, f.doc, ← if f.prop then cap <$> stmt f.val else do match isMap f.val, ← kindPhrase f.val with
+        | _, some p => pure (cap p) | _, none => math f.val))
+  | .ind bns lhs ty rs =>
+    return ((← lets bns) ++ (← defHead lhs ty) ++ " by the rules:", ← rs.mapM fun r => do
+      let l ← lets r.bns
+      let md := (← read).md
+      let c ← match r.ty with | some t => stmt t | none => pure ""
+      let sh ← match r.shows with
+        | some t => do let m ← math t; pure (if md then s!"This gives {m}" else s!"\\leangives\{{m}}")
+        | none => pure ""
+      return (r.name, r.doc, match r.ty with
+        | some _ => l ++ (if r.bns.isEmpty then cap c else "Then " ++ c)
+        | none => l ++ sh))
+  | .setting bns => return ((← lets bns), [])
+  | _ => return ("", [])
+
+def leanproof (s : String) : String := if s == "" then "" else "\\begin{leanproof}\n" ++ s ++ "\n\\end{leanproof}\n"
+def Item.tex (i : Item) : String :=
+  let env := Body.env i
+  let opts := (if i.name == "" then [] else [("name", i.name)]) ++ (if i.kind == "" then [] else [("kind", i.kind)]) ++
+    (if i.priv then [("private", "yes")] else []) ++ (if i.attr == "" then [] else [("attr", i.attr)])
+  let doc (d : Option String) := match d with | some d => "\\leandoc{" ++ docTex d ++ "}\n" | none => ""
+  let wrap (o b : String) := "\\begin{" ++ env ++ "}" ++ o ++ "\n" ++ b ++ "\n\\end{" ++ env ++ "}\n"
+  match i.body with
+  | .cmd t | .header t => wrap "" t
+  | .scope w n => "\\lean" ++ w ++ "{" ++ esc n ++ "}\n"
+  | .remark st t => wrap s!"[style=\{{st}}]" (docTex t)
+  | .code why t => wrap (optTex opts) (doc i.doc ++ "\\leanwhy{" ++ esc why ++ "}") ++ "\\begin{leansource}\n" ++ t ++ "\n\\end{leansource}\n"
+  | b =>
+    let (s, fs) := (i.words).run {}
+    let item (f : String × Option String × String) := (if f.1 == "" then "\\leanline " else "\\leanfield{" ++ esc f.1 ++ "} ") ++ f.2.2 ++ ".\n" ++ doc f.2.1
+    let l := if fs.isEmpty then "" else "\n\\begin{leanfields}\n" ++ String.join (fs.map item) ++ "\\end{leanfields}"
+    let pr := match b with | .thm _ _ p => p | .wher _ _ _ _ r => r | .raw _ _ _ c => c | _ => ""
+    wrap (optTex opts) (doc i.doc ++ s.trimAscii.toString ++ l ++ (if i.sketch == "" then "" else "\n\\leansketch{" ++ i.sketch ++ "}")) ++ leanproof pr
+
+/-- the macros, as a LaTeX style file -/
+def wordsSty : String :=
+  "% Made from Voc.lean. Change the table there, not this file.\n\\ProvidesPackage{words}\n" ++ String.join (rows.map fun r =>
+    let n := r.arity
+    let shift (k : Nat) (s : String) := String.ofList <| Id.run do
+      let mut out : List Char := []; let mut cs := s.toList
+      while !cs.isEmpty do
+        match cs with
+        | '#' :: d :: t => out := out ++ ['#', Char.ofNat (d.toNat + k)]; cs := t
+        | c :: t => out := out ++ [c]; cs := t
+        | [] => pure ()
+      return out
+    if r.extra != "" then s!"\\newcommand\{\\{r.m}}[{n+1}][\\cdot]\{{shift 1 r.tex}}\n"
+    else if n == 0 then s!"\\newcommand\{\\{r.m}}[1]\{{r.tex}}\n" else s!"\\newcommand\{\\{r.m}}[{n}]\{{r.tex}}\n")
+end TwoWay

@@ -1,0 +1,14 @@
+# compiled Lean
+*.olean
+*.ilean
+.lake/
+# work folders of the scripts
+/semilattice-section/build/
+/lattice-file/out/
+*.tmp.*
+*.print.txt
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc

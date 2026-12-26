@@ -1,0 +1,31 @@
+names in the module: Mathlib 518, returned 516
+names only in Mathlib: [right_lt_sup._simp_2, inf_lt_right._simp_1]
+names only in the returned file: []
+named declarations of the section, with the duals and helpers Lean makes: 120
+section: compared 120
+  docstring differs: 1: [SemilatticeSup.le_sup_right]
+  binder kinds differs: 2: [sup_rotate', inf_rotate']
+  argument names differs: 2: [le_sup_of_le_left, inf_le_of_left_le]
+  proof term differs: 2: [sup_left_idem, inf_left_idem]
+  type differs: 2: [sup_left_idem, inf_left_idem]
+whole file: compared 516
+  docstring differs: 1: [SemilatticeSup.le_sup_right]
+  binder kinds differs: 2: [sup_rotate', inf_rotate']
+  argument names differs: 2: [le_sup_of_le_left, inf_le_of_left_le]
+  proof term differs: 2: [sup_left_idem, inf_left_idem]
+  type differs: 2: [sup_left_idem, inf_left_idem]
+kinds of attribute data recorded: 46; kinds whose number of entries differs: #[(_private.Lean.Util.CollectAxioms.0.Lean.exportedAxiomsExt, (499, 497)), (Lean.Compiler.LCNF.monoExt, (139, 138)), (Lean.Compiler.LCNF.impureSigExt, (158, 157)), (Lean.Compiler.LCNF.UnreachableBranches.functionSummariesExt, (133, 132)), (Lean.Meta.simpExtension, (47, 45))]
+394,395c394
+< inf_lt_right simp=true instance=false priority=none dual=(some right_lt_sup) reducible=Lean.ReducibilityStatus.semireducible
+< inf_lt_right._simp_1 simp=false instance=false priority=none dual=none reducible=Lean.ReducibilityStatus.semireducible
+---
+> inf_lt_right simp=false instance=false priority=none dual=(some right_lt_sup) reducible=Lean.ReducibilityStatus.semireducible
+469,470c468
+< right_lt_sup simp=true instance=false priority=none dual=(some inf_lt_right) reducible=Lean.ReducibilityStatus.semireducible
+< right_lt_sup._simp_2 simp=false instance=false priority=none dual=none reducible=Lean.ReducibilityStatus.semireducible
+---
+> right_lt_sup simp=false instance=false priority=none dual=(some inf_lt_right) reducible=Lean.ReducibilityStatus.semireducible
+519c517
+< TOTAL simp 47, instances 40, with a dual 297
+---
+> TOTAL simp 45, instances 40, with a dual 297

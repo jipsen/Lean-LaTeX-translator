@@ -1,0 +1,17 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{roundtrip}[2026/12/25 trial of a two-way Lean format]
+\RequirePackage{amsmath,amssymb,amsthm,xcolor,xparse,comment,newunicodechar}
+\newcounter{leanitem}
+\newif\ifleandetails            % \leandetailstrue prints what the options carry
+\newcommand{\leannames}[2]{}    % letter=Lean name, universe names: not printed
+% [options] are read by Lean; the reader sees only the Lean name, in gray
+\NewDocumentEnvironment{leanlemma}{O{}}
+ {\par\medskip\refstepcounter{leanitem}\noindent\textbf{Lemma \theleanitem.}%
+  \leanshowname#1\relax\ifleandetails\par{\footnotesize\ttfamily\color{gray}\detokenize{#1}\par}\noindent\fi\ignorespaces}
+ {\par\medskip}
+\def\leanshowname name=#1#2\relax{\hfill{\footnotesize\ttfamily\color{gray}\detokenize{#1}}\par\noindent}
+\newcommand{\leanhyp}[1]{{\color{gray}(#1)}}
+\newcommand{\leangenerated}[1]{#1}
+\newcommand{\leandual}[2]{\par\noindent{\small\textit{Dual} {\footnotesize\ttfamily\color{gray}\detokenize{#1}}. #2}}
+% The Lean proof stays in the file and is not printed
+\excludecomment{leanproof}

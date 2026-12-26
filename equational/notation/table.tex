@@ -1,0 +1,118 @@
+\grp{Sets and tuples}
+\row{$\Nats{}$}{\texttt{Nat}}{natural numbers}
+\row{$\Below{n}$}{\texttt{Fin n}}{the numbers below $n$}
+\row{$\Succ{j}$}{\texttt{Fin.succ j}}{next index}
+\row{$\NoTuple{}$}{\texttt{Fin.elim0, nil}}{the empty tuple}
+\row{$\consT{x}{a}$}{\texttt{Fin.cases x a, cons x a}}{tuple $a$ with $x$ put in front}
+\row{$\ProjL{},\ \ProjR{}$}{\texttt{Prod.fst, Prod.snd}}{the two coordinates}
+\row{$\SubtypeOf{P}$}{\texttt{Subtype P}}{elements with property $P$}
+\row{$\Incl{}$}{\texttt{Subtype.val}}{inclusion of a subset}
+\row{$\Related{\theta}{x}{y}$}{\texttt{$\theta$.r x y}}{$x$ and $y$ are related by $\theta$}
+\row{$\Classes[A]{s}$}{\texttt{\_root\_.Quotient s}}{set of classes}
+\row{$\ClassOfElt{s}{x}$}{\texttt{\_root\_.Quotient.mk s x}}{class of $x$}
+\row{$\LiftFn{f}{h}{q}$}{\texttt{\_root\_.Quotient.lift f h q}}{map induced on classes}
+\row{$\TrueP{},\ \FalseP{}$}{\texttt{True, False, true}}{truth values}
+\row{$\standard{}$}{\texttt{inferInstance}}{the standard structure}
+\row{$\Lists{X}$}{\texttt{List X}}{lists over $X$}
+\row{$\Length{L}$}{\texttt{List.length L}}{length}
+\row{$\Entry{L}{i}$}{\texttt{List.get L i}}{entry $i$}
+\row{$\Filter{p}{L}$}{\texttt{List.filter p L}}{entries of $L$ that pass $p$}
+\row{$\AnyIn{L}{p}$}{\texttt{List.any L p}}{some entry of $L$ passes $p$}
+\row{$\FlatMap{f}{L}$}{\texttt{List.flatMap f L}}{all $f(x)$ for $x$ in $L$, joined}
+\grp{Algebras and terms}
+\row{$\OpsOn{S}{A}$}{\texttt{Ops S A}}{$S$-algebra structures on $A$}
+\row{$\act{f}{x}$}{\texttt{Ops.act f x}}{operation applied to a tuple}
+\row{$\actIn{a}{f}{x}$}{\texttt{the same, in the model a}}{operation of a named model}
+\row{$\Terms{S}{m}$}{\texttt{Term S m}}{terms in $m$ variables}
+\row{$\TermsOn{S}{X}$}{\texttt{TermOn S X}}{terms over a set $X$}
+\row{$\termVar{i}$}{\texttt{Term.var, TermOn.var}}{a variable as a term}
+\row{$\termApp{f}{t}$}{\texttt{Term.app, TermOn.app}}{a term built with $f$}
+\row{$\eval{\rho}{t}$}{\texttt{eval $\rho$ t, TermOn.eval $\rho$ t}}{value of $t$ at $\rho$}
+\row{$\evalIn{a}{\rho}{t}$}{\texttt{the same, in the model a}}{value of $t$ in $a$}
+\row{$\subst{\sigma}{t}$}{\texttt{subst $\sigma$ t, instantiate $\sigma$ t}}{$\sigma$ substituted in $t$}
+\row{$\prodOf{A}{B}$}{\texttt{prodOps, Model.prod, Algebra.prod}}{product}
+\row{$\modPi{a}$}{\texttt{piOps, Model.pi}}{product of a family}
+\row{$\modSub{a}{P}{}$}{\texttt{Model.sub a P}}{subalgebra on the set $P$}
+\row{$\modImage{a}{}{h}{}{}$}{\texttt{Model.image a h}}{image under $h$}
+\row{$\Pres{S}{h}$}{\texttt{Preserves S h}}{$h$ is a homomorphism}
+\row{$\ClosedP{S}{P}$}{\texttt{Closed S P}}{$P$ is a subuniverse}
+\row{$\restr[P]{}$}{\texttt{Closed.ops}}{operations restricted to $P$}
+\row{$\opsOf{a}$}{\texttt{Model.ops a}}{the operations of $a$}
+\row{$\Repr{C}{T}$}{\texttt{Representation C T}}{class $C$ presented by theory $T$}
+\grp{Theories and proofs}
+\row{$\Theories{S}$}{\texttt{Theory S}}{theories of signature $S$}
+\row{$\Axm{T}{n}{l}{r}$}{\texttt{T n l r}}{the equation is an axiom of $T$}
+\row{$\Sat{T}{A}$}{\texttt{Models T A}}{$A$ satisfies $T$}
+\row{$\Mod{T}{A}$}{\texttt{Model T A}}{models of $T$ on the set $A$}
+\row{$\Proves{T}{p}{q}$}{\texttt{Derives T p q}}{provable from $T$}
+\row{$\Entl{T}{p}{q}$}{\texttt{Entails T p q}}{true in all models of $T$}
+\row{$\closureOf{T}$}{\texttt{Theory.closure T}}{deductive closure}
+\row{$\AxiomsOf{T}$}{\texttt{Theory.Axiom T}}{the axioms of $T$}
+\row{$\onlyAx{T}{L}$}{\texttt{Theory.fromList T L}}{only the axioms in the list $L$}
+\row{$\noLaws{S}$}{\texttt{Free.noLaws S}}{the empty theory}
+\grp{Homomorphisms and categories}
+\row{$\Homs{a}{b}$}{\texttt{Hom a b, Algebra.Hom X Y}}{homomorphisms}
+\row{$\after{g}{f}$}{\texttt{Hom.comp g f}}{first $f$, then $g$}
+\row{$\fnOf{f}$}{\texttt{Hom.toFun f}}{$f$ as a map}
+\row{$\idOf{a}$}{\texttt{Hom.id a}}{identity}
+\row{$\kerOf{f}$}{\texttt{Hom.ker f}}{kernel, a congruence}
+\row{$\factorOf{f}$}{\texttt{Hom.factor f}}{$f$ on the quotient by its kernel}
+\row{$\Algs{T}$}{\texttt{Algebra T}}{algebras satisfying $T$}
+\row{$\algCat{T}$}{\texttt{Algebra.category T}}{their category}
+\row{$\AlgCat{O}$}{\texttt{AlgebraCategory O}}{categories with objects $O$}
+\row{$\carrierOf{X}$}{\texttt{Algebra.carrier X}}{underlying set}
+\row{$\modelOf{X}$}{\texttt{Algebra.model X}}{the model in $X$}
+\row{$\algFst{X}{Y},\ \algSnd{X}{Y}$}{\texttt{Algebra.fst, Algebra.snd}}{projections}
+\row{$\algPair{f}{g}$}{\texttt{Algebra.pair f g}}{map into a product}
+\row{$\algPi{X}$}{\texttt{Algebra.pi X}}{product of a family}
+\row{$\algProj{X}{j}$}{\texttt{Algebra.proj X j}}{projection to $j$}
+\row{$\algLift{f}$}{\texttt{Algebra.lift f}}{map into a product of a family}
+\grp{Congruences and quotients}
+\row{$\Congs{a}$}{\texttt{Congruence a}}{congruences of $a$}
+\row{$\relOf{\theta}$}{\texttt{Congruence.toSetoid $\theta$}}{$\theta$ as a relation}
+\row{$\diag{a},\ \total{a}$}{\texttt{Congruence.diag, .total}}{least and greatest}
+\row{$\meetAll{a}{P}$}{\texttt{Congruence.intersection a P}}{meet of all $\theta$ with $P(\theta)$}
+\row{$\Cg{a}{R}$}{\texttt{Congruence.generated a R}}{congruence generated by $R$}
+\row{$\Quo[A]{\theta}$}{\texttt{Congruence.Quotient $\theta$, .quotientModel $\theta$}}{quotient, as a set or a model}
+\row{$\quoOps{\theta}$}{\texttt{Congruence.quotientOps $\theta$}}{its operations}
+\row{$\nat{\theta}$}{\texttt{Congruence.mkQ $\theta$, .proj $\theta$}}{quotient map}
+\row{$\quoLift{\theta}{f}{}$}{\texttt{Congruence.lift $\theta$ f}}{$f$ on the quotient}
+\row{$\Invt{s}{f}$}{\texttt{Tuple.Invariant s f}}{$f$ respects the relation $s$}
+\row{$\fixHead{}{f}{}{q}$}{\texttt{Tuple.fixHead f q}}{$f$ with its first entry fixed}
+\row{$\descend{}{f}{}{x}$}{\texttt{Tuple.descend f x}}{$f$ on classes}
+\grp{Free and presented algebras}
+\row{$\FreeAlg{T}{X}$}{\texttt{Free T X}}{free algebra, its set}
+\row{$\freeMod{T}{X}$}{\texttt{Free.model T X}}{free algebra, the model}
+\row{$\freeCong{T}{X}$}{\texttt{Free.congruence T X}}{equal by $T$}
+\row{$\classOf{T}{t}$}{\texttt{Free.ofTerm T t}}{class of a term}
+\row{$\gen{T}{x}$}{\texttt{Free.gen, Presented.gen}}{generator}
+\row{$\interp{a}{\rho}$}{\texttt{Free.interpret a $\rho$}}{evaluation on terms}
+\row{$\freeLift{a}{\rho}$}{\texttt{Free.lift, Presented.lift}}{the homomorphism extending $\rho$}
+\row{$\rawMod{o}$}{\texttt{Free.raw o}}{an algebra with no laws}
+\row{$\PresAlg[X]{T}{R}$}{\texttt{Presented T R}}{presented algebra, its set}
+\row{$\presMod[X]{T}{R}$}{\texttt{Presented.model T R}}{the model}
+\row{$\presAlg{T}{R}$}{\texttt{Presented.algebra T R}}{set and model together}
+\row{$\relCong{T}{R}$}{\texttt{Presented.congruence T R}}{equal by $T$ and $R$}
+\row{$\relPairs{T}{R}{x}{y}$}{\texttt{Presented.pairs T R x y}}{$R$ relates terms in these classes}
+\row{$\presClass{T}{R}{t}$}{\texttt{Presented.ofTerm T R t}}{class of a term}
+\row{$\Resp{R}{a}{\rho}$}{\texttt{Presented.Respects R a $\rho$}}{$\rho$ satisfies the relations}
+\row{$\presEntl{T}{R}{p}{q}$}{\texttt{Presented.Entails T R p q}}{true whenever $R$ holds}
+\grp{Varieties and the catalogue}
+\row{$\VarOf{K}$}{\texttt{$\mathbb{V}$ K, Variety.generate K}}{variety generated by $K$}
+\row{$\membersOf{V}$}{\texttt{Variety.members V}}{$V$ as a class}
+\row{$\AlgOf{S}$}{\texttt{Birkhoff.Alg S}}{all $S$-algebras}
+\row{$\HSof{A}{B}$}{\texttt{HS A B}}{$A$ is a quotient of a subalgebra of $B$}
+\row{$\IsoTo{A}{B}$}{\texttt{Same A B}}{isomorphic}
+\row{$\Tables{S}$}{\texttt{Table S}}{finite operation tables}
+\row{$\algOf{D}$}{\texttt{Table.alg D}}{algebra of a table}
+\row{$\testSI{D}{}$}{\texttt{Table.isSI D}}{test for subdirect irreducibility}
+\row{$\secOf{D}{}$}{\texttt{Table.sections D}}{quotients of subalgebras, as tables}
+\row{$\familyOf{L}$}{\texttt{family L}}{class given by a list of tables}
+\row{$\cands{}{L}$}{\texttt{candidates L}}{candidate tables}
+\row{$\uniq{}{L}$}{\texttt{uniqueIso L}}{one table for each isomorphism type}
+\row{$\catal{}{L}$}{\texttt{catalogue L}}{the resulting list}
+\row{$\Catals{V}$}{\texttt{Catalogue V}}{catalogues of $V$}
+\row{$\repsOf{C}$}{\texttt{Catalogue.reps C}}{its tables}
+\row{$\IndexOf{C}$}{\texttt{Catalogue.Index C}}{its index set}
+\row{$\catAt{C}{i}$}{\texttt{Catalogue.atIndex C i}}{algebra number $i$}
+\row{$\catLe{C}{i}{j}$}{\texttt{Catalogue.below C i j}}{$C_i$ is in $\mathbb{H}\mathbb{S}(C_j)$}

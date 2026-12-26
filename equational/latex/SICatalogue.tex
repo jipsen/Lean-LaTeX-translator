@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}SICatalogue}
+\date{From \texttt{Equational/SICatalogue.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Subquotients
+\end{leanheader}
+
+\leannamespace{Equational.Search}
+
+\begin{leancommand}
+open Birkhoff
+\end{leancommand}
+
+\begin{leancommand}
+universe u
+\end{leancommand}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type u} and let $\impl{K}$ be a class of $S$-algebras.
+\end{leansetting}
+
+\begin{leandefinition}[name={family}, kind={def}]
+Let $L$ be a list of elements of $\Tables{S}$. Define $\familyOf{L}$, a class of $S$-algebras, as $A\mapsto \exists D\leanmem L\colon \algOf{D}= A$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={family_finite}, kind={theorem}]
+Let $L$ be a list of elements of $\Tables{S}$. Then $\familyOf{L}$ is a finite set of finite algebras.
+\leansketch{From \leanname{Search.Enum.covers}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  constructor
+  · exact ⟨L.map Table.alg,fun _ h => List.mem_map.mpr h⟩
+  · rintro _ ⟨D,_,rfl⟩
+    exact ⟨D.el.items,D.el.covers⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={family_rep}, kind={theorem}]
+Assume that $K$ is a finite set of finite algebras \leanhyp{fin}. Then there is $L\in \Lists{\Tables{S}}$ such that $\familyOf{L}= K$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  classical
+  obtain ⟨L,h⟩ := fin.1
+  let M := (L.filter fun A => decide (K A)).attachWith K
+    (fun _ k => of_decide_eq_true (List.mem_filter.mp k).2)
+  have ex (i : Subtype K) : Nonempty (Enum i.val.carrier) := by
+    obtain ⟨l,k⟩ := fin.2 i.val i.property
+    exact ⟨⟨l,k⟩⟩
+  let pack := fun i : Subtype K =>
+    (⟨i.val,Classical.choice (ex i),Classical.typeDecidableEq _⟩ : Table S)
+  refine ⟨M.map pack,?_⟩
+  funext A
+  apply propext
+  constructor
+  · rintro ⟨D,k,rfl⟩
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp k
+    exact i.property
+  · intro e
+    have g : (⟨A,e⟩ : Subtype K) ∈ M := (List.mem_attachWith _ _).mpr
+      (List.mem_filter.mpr ⟨h _ e,decide_eq_true e⟩)
+    exact ⟨_,List.mem_map.mpr ⟨_,g,rfl⟩,rfl⟩
+\end{leanproof}
+
+\begin{leandefinition}[name={uniqueIso}, kind={def}]
+Let $c$ be a procedure that tests all symbols of $S$. Define $\uniq{c}{\leanslot{}}\colon \Lists{\Tables{S}}\to \Lists{\Tables{S}}$ in the Lean code.
+\end{leandefinition}
+\begin{leanproof}
+| [] => []
+  | D::L =>
+    let M := uniqueIso c L
+    if M.any (fun E => @decide _ (D.sameTest E c)) then M else D::M
+\end{leanproof}
+
+\begin{leansetting}
+Let $c$ be a procedure that tests all symbols of $S$.
+\end{leansetting}
+
+\begin{leanlemma}[name={hits}, kind={theorem}]
+Let $D$ be a finite table for $S$ and let $L$ be a list of elements of $\Tables{S}$. Then $\AnyIn{L}{E\mapsto \leanterm{@decide \_ (D.sameTest E c)}}= \BTrue{}$ if and only if there is $E\leanmem L$ such that $\IsoTo{\algOf{D}}{\algOf{E}}$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  letI : DecidablePred (fun E : Table S => Same D.alg E.alg) := fun E => D.sameTest E c
+  simp [List.any_eq_true]
+\end{leanproof}
+
+\begin{leanlemma}[name={unique_sound}, kind={theorem}]
+Let $L$ be a list of elements of $\Tables{S}$. Then $\uniq{c}{L}\subseteq L$.
+\leansketch{Induction on $L$.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction L with
+  | nil => exact fun _ e => e
+  | cons D L ih =>
+    simp only [uniqueIso]
+    split
+    · exact fun _ e => List.mem_cons_of_mem _ (ih e)
+    · exact List.cons_subset_cons _ ih
+\end{leanproof}
+
+\begin{leanlemma}[name={unique_complete}, kind={theorem}]
+Let $\impl{D}$ be a finite table for $S$ and let $\impl{L}$ be a list of elements of $\Tables{S}$. Assume that $D\in L$ \leanhyp{h}. Then there is $E\leanmem \uniq{c}{L}$ such that $\IsoTo{\algOf{D}}{\algOf{E}}$.
+\leansketch{Induction on $L$, with \leancite{Lemma}{hits} and \leanname{Search.Same.refl}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction L with
+  | nil => cases h
+  | cons B L ih =>
+    simp only [uniqueIso]
+    rcases List.mem_cons.mp h with rfl|k
+    · split
+      · exact (hits _ _ _).mp (by assumption)
+      · exact ⟨_,List.mem_cons_self,Same.refl _⟩
+    · obtain ⟨E,m,e⟩ := ih k
+      split
+      · exact ⟨E,m,e⟩
+      · exact ⟨E,List.mem_cons_of_mem _ m,e⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={unique_distinct}, kind={theorem}]
+Let $L$ be a list of elements of $\Tables{S}$. Then any two entries of $\uniq{c}{L}$ in order satisfy $(D, E)\mapsto \lnot (\IsoTo{\algOf{D}}{\algOf{E}})$.
+\leansketch{Induction on $L$, with \leancite{Lemma}{hits}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction L with
+  | nil => exact .nil
+  | cons B L ih =>
+    simp only [uniqueIso]
+    split
+    · exact ih
+    · rename_i k
+      exact List.pairwise_cons.mpr ⟨fun E h g => k ((hits _ _ _).mpr ⟨E,h,g⟩),ih⟩
+\end{leanproof}
+
+\begin{leandefinition}[name={candidates}, kind={def}]
+Let $L$ be a list of elements of $\Tables{S}$. Define $\cands{c}{L}$ as $\Filter{E\mapsto \testSI{E}{c}}{\FlatMap{D\mapsto \secOf{D}{c}}{L}}$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={catalogue}, kind={def}]
+Let $L$ be a list of elements of $\Tables{S}$. Define $\catal{c}{L}$ as $\uniq{c}{\cands{c}{L}}$.
+\end{leandefinition}
+
+\begin{leanclass}[name={Catalogue}, kind={structure}]
+Let $V$ be a variety of signature $S$. An element of $\Catals{V}$ consists of the following:
+\begin{leanfields}
+\leanfield{reps} A list of elements of $\Tables{S}$.
+\leanfield{valid} For all $D\leanmem \mathit{reps}$, $\algOf{D}$ is a subdirectly irreducible member of $\membersOf{V}$.
+\leanfield{complete} For all $A\in \AlgOf{S}$, if $A$ is a subdirectly irreducible member of $\membersOf{V}$, then there is $D\leanmem \mathit{reps}$ such that $\IsoTo{A}{\algOf{D}}$.
+\leanfield{distinct} Any two entries of $\mathit{reps}$ in order satisfy $(D, E)\mapsto \lnot (\IsoTo{\algOf{D}}{\algOf{E}})$.
+\end{leanfields}
+\end{leanclass}
+
+\begin{leandefinition}[name={certified}, kind={def}]
+\leandoc{Jónsson's lemma is used only for completeness.}
+Let $L$ be a list of elements of $\Tables{S}$. Assume that $\VarOf{\familyOf{L}}$ is congruence distributive \leanhyp{cd}. Define $\leanop{certified}(c, L, \mathit{cd})$, a catalogue of $\genVariety{\familyOf{L}}$, by setting:
+\begin{leanfields}
+\leanline $\leanop{reps}:=\catal{c}{L}$.
+\end{leanfields}
+\end{leandefinition}
+\begin{leanproof}
+  distinct := unique_distinct c _
+  valid D h := by
+    obtain ⟨m,t⟩ := List.mem_filter.mp (unique_sound c (candidates c L) h)
+    obtain ⟨E,g,k⟩ := List.mem_flatMap.mp m
+    exact ⟨(E.sound k).closed (V := Variety.generate (family L))
+      (extensive (K := family L) ⟨E,g,rfl⟩),(D.isSI_iff c).mp t⟩
+  complete A h := by
+    obtain ⟨_,⟨D,g,rfl⟩,l⟩ := hs_iff.mp (finite_jonsson (family_finite L) cd A h)
+    obtain ⟨E,k,⟨e⟩⟩ := D.complete c l
+    have m : E ∈ candidates c L := List.mem_filter.mpr
+      ⟨List.mem_flatMap.mpr ⟨D,g,k⟩,(E.isSI_iff c).mpr (SI.of_iso e.symm h.2)⟩
+    obtain ⟨F,z,v⟩ := unique_complete c m
+    exact ⟨F,z,Same.trans (B := E.alg) ⟨e⟩ v⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={catalogue_exists}, kind={theorem}]
+Assume that $K$ is a finite set of finite algebras \leanhyp{fin}. Assume that $\VarOf{K}$ is congruence distributive \leanhyp{cd}. Then there is an element of $\Catals{\genVariety{K}}$.
+\leansketch{From \leancite{Lemma}{family_rep}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  obtain ⟨L,rfl⟩ := family_rep fin
+  exact ⟨certified (oracle S) L cd⟩
+\end{leanproof}
+
+\leannamespace{Catalogue}
+
+\begin{leansetting}
+Let $\impl{V}$ be a variety of signature $S$ and let $C$ be a catalogue of $V$.
+\end{leansetting}
+
+\begin{leandefinition}[name={Index}, kind={abbrev}]
+Define $\IndexOf{C}$ as $\Below{\Length{\repsOf{C}}}$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={atIndex}, kind={def}]
+Let $i\in \IndexOf{C}$. Define $\catAt{C}{i}$ as $\algOf{\Entry{\repsOf{C}}{i}}$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={below}, kind={def}]
+Let $i,j\in \IndexOf{C}$. Define $\catLe{C}{i}{j}$ as $\HSof{\catAt{C}{i}}{\catAt{C}{j}}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={point}, kind={theorem}]
+Let $i\in \IndexOf{C}$. Then $\catAt{C}{i}$ is a subdirectly irreducible member of $\membersOf{V}$.
+\leansketch{From \leanname{Search.Catalogue.valid}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  C.valid _ (List.get_mem _ _)
+\end{leanproof}
+
+\begin{leanlemma}[name={represents}, kind={theorem}]
+Let $\impl{A}$ be an $S$-algebra with its carrier. Assume that $A$ is a subdirectly irreducible member of $\membersOf{V}$ \leanhyp{h}. Then there is $i\in \IndexOf{C}$ such that $\IsoTo{A}{\catAt{C}{i}}$.
+\leansketch{From \leanname{Search.Catalogue.complete}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  obtain ⟨D,k,e⟩ := C.complete A h
+  obtain ⟨i,rfl⟩ := List.mem_iff_get.mp k
+  exact ⟨i,e⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={unique}, kind={theorem}]
+Let $\impl{i,j}\in \IndexOf{C}$. Assume that $\IsoTo{\catAt{C}{i}}{\catAt{C}{j}}$ \leanhyp{e}. Then $i= j$.
+\leansketch{From \leanname{Search.Catalogue.distinct} and \leanname{Search.Same.symm}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  have h := List.pairwise_iff_getElem.mp C.distinct
+  apply Fin.ext
+  apply Classical.byContradiction
+  intro ne
+  rcases Nat.lt_or_gt_of_ne ne with g|g
+  · exact h _ _ i.isLt j.isLt g e
+  · exact h _ _ j.isLt i.isLt g e.symm
+\end{leanproof}
+
+\begin{leanlemma}[name={antisym}, kind={theorem}]
+Let $\impl{i,j}\in \IndexOf{C}$. Assume that $\catLe{C}{i}{j}$ \leanhyp{h}. Assume that $\catLe{C}{j}{i}$ \leanhyp{k}. Then $i= j$.
+\leansketch{From \leancite{Lemma}{unique} and \leanname{Search.HS.antisymm}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  C.unique (HS.antisymm h k ⟨(C.reps.get j).el⟩)
+\end{leanproof}
+
+\leanend{Catalogue}
+
+\leanend{Equational.Search}
+\end{document}

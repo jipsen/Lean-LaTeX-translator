@@ -1,0 +1,9 @@
+names in the module: original 29, returned 29
+names only in the original: []
+names only in the returned file: []
+named declarations of the section, with the duals and helpers Lean makes: 19
+section: compared 19
+  all the same: type, binder kinds, argument names, bound variables, universe names, value or proof, protected, reducibility, docstring
+whole file: compared 29
+  all the same: type, binder kinds, argument names, bound variables, universe names, value or proof, protected, reducibility, docstring
+kinds of attribute data recorded: 25; kinds whose number of entries differs: #[(_private.Lean.ExtraModUses.0.Lean.extraModUses, (11, 10))]

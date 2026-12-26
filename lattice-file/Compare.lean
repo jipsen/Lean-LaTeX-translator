@@ -1,0 +1,76 @@
+import Lean
+/-! Compare Mathlib's compiled `Order/Lattice` with the one that contains the returned section.
+Attributes (simp, instances, duals) are compared by Attributes.lean.
+Usage: lean --run Compare.lean <search path of the original> <search path of the new one> <first> <last> -/
+open Lean Meta
+
+structure Side where
+  env : Environment
+  names : Array Name
+  mod : ModuleData
+
+unsafe def load (path : String) (m : Name) : IO Side := do
+  searchPathRef.set ((path.splitOn ":").map (⟨·⟩))
+  let env ← importModules #[{ module := m, importAll := true }] {} 0
+  let some i := env.getModuleIdx? m | throw (.userError "module?")
+  let md := env.header.moduleData[i.toNat]!
+  return { env, names := (env.constants.map₁.toList.toArray.filterMap fun (n, _) =>
+    if env.getModuleIdxFor? n == some i then some n else none), mod := md }
+
+def strip (n : Name) : Name := if n.hasMacroScopes then n.eraseMacroScopes else n
+partial def binders : Expr → List (Name × BinderInfo)
+  | .forallE n t b i => (strip n, i) :: binders t ++ binders b
+  | .lam n t b i => (strip n, i) :: binders t ++ binders b
+  | .app f a => binders f ++ binders a
+  | .mdata _ e => binders e | .proj _ _ e => binders e
+  | .letE n t v b _ => (strip n, .default) :: binders t ++ binders v ++ binders b
+  | _ => []
+partial def outer : Expr → List (Name × BinderInfo)
+  | .forallE n _ b i => (if n.hasMacroScopes then `_ else n, i) :: outer b | .mdata _ e => outer e | _ => []
+
+unsafe def main (args : List String) : IO UInt32 := do
+  let (p, q, first, last, m, m') ← match args with
+    | [p, q, first, last] => pure (p, q, first, last, `Mathlib.Order.Lattice, `Mathlib.Order.Lattice)
+    | [p, q, first, last, m, m'] => pure (p, q, first, last, m.toName, m'.toName)
+    | _ => return 2
+  let a ← load p m; let b ← load q m'
+  let user (n : Name) : Bool := !n.isInternalDetail
+  let nameSet (s : Side) := s.names.foldl (init := ({} : NameSet)) (·.insert ·)
+  let sa := nameSet a; let sb := nameSet b
+  let line (s : Side) (n : Name) : Option Nat := ((declRangeExt.find? (level := .server) s.env n)).map (·.range.pos.line)
+  let inSec (n : Name) : Bool := match line a n with | some l => first.toNat! ≤ l && l ≤ last.toNat! | none => false
+  IO.println s!"names in the module: Mathlib {a.names.size}, returned {b.names.size}"
+  let onlyA := a.names.filter (!sb.contains ·); let onlyB := b.names.filter (!sa.contains ·)
+  IO.println s!"names only in Mathlib: {onlyA.toList.take 20}"
+  IO.println s!"names only in the returned file: {onlyB.toList.take 20}"
+  let secNames := a.names.filter fun n => inSec n && user n
+  IO.println s!"named declarations of the section, with the duals and helpers Lean makes: {secNames.size}"
+  for (label, ns) in [("section", secNames), ("whole file", a.names.filter fun n => sb.contains n)] do
+    let mut n := 0
+    let mut bad : List (String × List Name) := []
+    let add (k : String) (x : Name) (l : List (String × List Name)) := (k, x :: ((l.lookup k).getD [])) :: l.filter (·.1 != k)
+    for x in ns do
+      let some c := a.env.find? x | continue
+      let some d := b.env.find? x | bad := add "missing" x bad; continue
+      n := n + 1
+      unless c.type == d.type do bad := add "type" x bad
+      unless (binders c.type).map (·.2) == (binders d.type).map (·.2) do bad := add "binder kinds" x bad
+      unless (outer c.type).map (·.1) == (outer d.type).map (·.1) do bad := add "argument names" x bad
+      unless (binders c.type).map (·.1) == (binders d.type).map (·.1) do bad := add "names of bound variables inside" x bad
+      unless c.levelParams == d.levelParams do bad := add "universe names" x bad
+      unless c.isTheorem == d.isTheorem && c.isAxiom == d.isAxiom && c.isDefinition == d.isDefinition do bad := add "kind" x bad
+      unless c.value? (allowOpaque := true) == d.value? (allowOpaque := true) do bad := add (if c.isTheorem then "proof term" else "value") x bad
+      unless isProtected a.env x == isProtected b.env x do bad := add "protected" x bad
+      unless getReducibilityStatusCore a.env x == getReducibilityStatusCore b.env x do bad := add "reducibility" x bad
+      let da ← findDocString? a.env x; let db ← findDocString? b.env x
+      unless da == db do bad := add "docstring" x bad
+    IO.println s!"{label}: compared {n}"
+    if bad.isEmpty then IO.println "  all the same: type, binder kinds, argument names, bound variables, universe names, value or proof, protected, reducibility, docstring"
+    for (k, l) in bad do IO.println s!"  {k} differs: {l.length}: {l.take 60}"
+  -- everything else the file records for later files (attributes and so on), by number of entries
+  let cnt (s : Side) := s.mod.entries.map fun (n, es) => (n, es.size)
+  let ca := cnt a; let cb := cnt b
+  let other (n : Name) : Nat := (cb.find? (fun (m, _) => m == n)).elim 0 (·.2)
+  let diff := ca.filter fun (n, k) => other n != k
+  IO.println s!"kinds of attribute data recorded: {(ca.filter (·.2 > 0)).size}; kinds whose number of entries differs: {diff.map fun (n, k) => (n, k, other n)}"
+  return 0

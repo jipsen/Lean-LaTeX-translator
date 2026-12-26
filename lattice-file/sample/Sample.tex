@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{Sample}
+\date{Printed from Sample.lean by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Mathlib.Order.Hom.Lattice
+import Mathlib.Order.PFilter
+import Mathlib.Order.Sublattice
+import Mathlib.Algebra.Group.Defs
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+A sample written to test the format: a few facts on residuated lattices, filters, sublattices and
+homomorphisms, to try the wording for subsets and maps.
+\end{leanremark}
+
+\begin{leancommand}
+universe u v
+\end{leancommand}
+
+\section{Residuated lattices}
+
+\begin{leanclass}[name={ResiduatedLattice}]
+\leandoc{ A residuated lattice is a lattice with a monoid operation that has both residuals. }
+A \emph{residuated lattice} is a lattice $L$ that is also a monoid, with
+\begin{leanfields}
+\leanfield{ld} a binary operation $\backslash$ on $L$.
+\leandoc{ the left residual }
+\leanfield{rd} a binary operation $/$ on $L$.
+\leandoc{ the right residual }
+\leanfield{le_ld_iff} for all $a,b,c\in L$, $b\le a\backslash c$ if and only if $a\cdot b\le c$.
+\leanfield{le_rd_iff} for all $a,b,c\in L$, $a\le c/b$ if and only if $a\cdot b\le c$.
+\end{leanfields}
+\end{leanclass}
+
+\begin{leancommand}
+namespace ResiduatedLattice
+\end{leancommand}
+
+\begin{leancommand}
+variable {α : Type u} [ResiduatedLattice α] {a b c : α}
+\end{leancommand}
+
+\begin{leanlemma}[name={ResiduatedLattice.mul_ld_le}, explicit={a,b}]
+Let $L$ be a residuated lattice and let $a,b\in L$. Then $a\cdot (a\backslash b)\le b$.
+\leangenerated{\leansketch{From \leancite{Definition}{ResiduatedLattice} and \leanname{le_rfl}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (le_ld_iff a (ld a b) b).1 le_rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={ResiduatedLattice.mul_le_mul_left}, explicit={c}, order={L,L.ResiduatedLattice,a,b,h,c}]
+Let $L$ be a residuated lattice and let $a,b,c\in L$. If $a\le b$ \leanhyp{h}, then $c\cdot a\le c\cdot b$.
+\leangenerated{\leansketch{From \leancite{Definition}{ResiduatedLattice}, \leanname{LE.le.trans} and \leanname{le_rfl}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (le_ld_iff c a (c * b)).1 (h.trans ((le_ld_iff c b (c * b)).2 le_rfl))
+\end{leanproof}
+
+\begin{leanremark}
+Multiplication distributes over joins. The proof uses only that $a\cdot x\le y$ and
+$x\le a\backslash y$ say the same.
+\end{leanremark}
+
+\begin{leanlemma}[name={ResiduatedLattice.mul_sup}]
+Let $L$ be a residuated lattice and let $a,b,c\in L$. Then $a\cdot (b\vee c)=(a\cdot b)\vee (a\cdot c)$.
+\leangenerated{\leansketch{From \leanname{le_antisymm}, \leancite{Definition}{ResiduatedLattice}, \leanname{sup_le}, \leanname{le_sup_left}, \leanname{le_sup_right} and \leancite{Lemma}{ResiduatedLattice.mul_le_mul_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  apply le_antisymm
+  · exact (le_ld_iff _ _ _).1 (sup_le ((le_ld_iff _ _ _).2 le_sup_left) ((le_ld_iff _ _ _).2 le_sup_right))
+  · exact sup_le (mul_le_mul_left le_sup_left a) (mul_le_mul_left le_sup_right a)
+\end{leanproof}
+
+\begin{leanlemma}[name={ResiduatedLattice.ld_inf}]
+Let $L$ be a residuated lattice and let $a,b,c\in L$. Then $a\backslash (b\wedge c)=(a\backslash b)\wedge (a\backslash c)$.
+\leangenerated{\leansketch{From \leanname{le_antisymm}, \leanname{le_inf}, \leancite{Definition}{ResiduatedLattice}, \leanname{LE.le.trans}, \leancite{Lemma}{ResiduatedLattice.mul_ld_le}, \leanname{inf_le_left}, \leanname{inf_le_right} and \leancite{Lemma}{ResiduatedLattice.mul_le_mul_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  apply le_antisymm
+  · exact le_inf ((le_ld_iff _ _ _).2 ((mul_ld_le _ _).trans inf_le_left))
+      ((le_ld_iff _ _ _).2 ((mul_ld_le _ _).trans inf_le_right))
+  · exact (le_ld_iff _ _ _).2 (le_inf ((mul_le_mul_left inf_le_left a).trans (mul_ld_le _ _))
+      ((mul_le_mul_left inf_le_right a).trans (mul_ld_le _ _)))
+\end{leanproof}
+
+\begin{leanlemma}[name={ResiduatedLattice.one_ld}]
+Let $L$ be a residuated lattice and let $a\in L$. Then $1\backslash a=a$.
+\leangenerated{\leansketch{From \leanname{le_antisymm}, \leancite{Lemma}{ResiduatedLattice.mul_ld_le} and \leancite{Definition}{ResiduatedLattice}, by simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  apply le_antisymm
+  · simpa using mul_ld_le 1 a
+  · exact (le_ld_iff _ _ _).2 (by simp)
+\end{leanproof}
+
+\begin{leancommand}
+end ResiduatedLattice
+\end{leancommand}
+
+\section{Subsets, filters and sublattices}
+
+\begin{leancommand}
+variable {α : Type u} {β : Type v}
+\end{leancommand}
+
+\begin{leanlemma}[name={inf_le_of_forall_mem}, order={L,L.SemilatticeInf,s,a,h,x,y,hx}]
+Let $L$ be a meet-semilattice, let $s\subseteq L$ and let $a,x,y\in L$. If for all $x\in s$, $x\le a$ \leanhyp{h} and $x\in s$ \leanhyp{hx}, then $x\wedge y\le a$.
+\leangenerated{\leansketch{From \leanname{LE.le.trans} and \leanname{inf_le_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  inf_le_left.trans (h x hx)
+\end{leanproof}
+
+\begin{leanlemma}[name={filter_inf_mem_iff}, explicit={F,a,b}]
+Let $L$ be a meet-semilattice, let $F$ be a filter of $L$ and let $a,b\in L$. Then $a\wedge b\in F$ if and only if $a\in F$ and $b\in F$.
+\leangenerated{\leansketch{From \leanname{Order.PFilter.inf_mem_iff}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  Order.PFilter.inf_mem_iff
+\end{leanproof}
+
+\begin{leanlemma}[name={sublattice_mem}, explicit={S}]
+Let $L$ be a lattice, let $S$ be a sublattice of $L$ and let $a,b\in L$. If $a\in S$ \leanhyp{ha} and $b\in S$ \leanhyp{hb}, then $a\vee b\in S$.
+\leangenerated{\leansketch{From \leanname{Sublattice.supClosed}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  S.supClosed ha hb
+\end{leanproof}
+
+\section{Homomorphisms}
+
+\begin{leanlemma}[name={hom_sup}]
+Let $L$ be a lattice, let $M$ be a lattice, let $f\colon L\to M$ be a lattice homomorphism and let $a,b\in L$. Then $f(a\vee b)=f(a)\vee f(b)$.
+\leangenerated{\leansketch{From \leanname{SupHomClass.map_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  map_sup f a b
+\end{leanproof}
+
+\begin{leanlemma}[name={hom_monotone}, explicit={f}]
+Let $L$ be a lattice, let $M$ be a lattice and let $f\colon L\to M$ be a lattice homomorphism. Then for all $a,b\in L$, if $a\le b$, then $f(a)\le f(b)$.
+\leangenerated{\leansketch{From \leanname{sup_eq_right} and \leanname{SupHomClass.map_sup}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  fun a b h => by rw [← sup_eq_right, ← map_sup, sup_eq_right.2 h]
+\end{leanproof}
+
+\begin{leanlemma}[name={sublattice_isLattice}]
+Let $L$ be a lattice, let $S$ be a sublattice of $L$ and let $x\in \{x\in L\mid x\in S\}$. Then $x\vee x=x$.
+\leangenerated{\leansketch{From \leanname{sup_idem}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_idem x
+\end{leanproof}
+
+\begin{leanstamps}
+8845999664728957776 header after the start
+7211714091003240587 remark after the start
+9458481479493877572 command after the start
+10791672712340144987 heading after the start
+7894289213529423615 ResiduatedLattice
+2440133753858507659 command after ResiduatedLattice
+10982844434341092531 command after ResiduatedLattice, number 2
+7478229279986608879 ResiduatedLattice.mul_ld_le
+16025689155560860560 ResiduatedLattice.mul_le_mul_left
+6623612259325657859 remark after ResiduatedLattice.mul_le_mul_left
+13321060351442567678 ResiduatedLattice.mul_sup
+16516187876487700133 ResiduatedLattice.ld_inf
+17894029215255553675 ResiduatedLattice.one_ld
+5807246023699126859 command after ResiduatedLattice.one_ld
+4781685585138058711 heading after ResiduatedLattice.one_ld
+15918610320227249594 command after ResiduatedLattice.one_ld, number 2
+5803254870519672428 inf_le_of_forall_mem
+4650811518514758511 filter_inf_mem_iff
+5852729449822300238 sublattice_mem
+16531123419569511359 heading after sublattice_mem
+12657962629145082283 hom_sup
+7966424830130883643 hom_monotone
+8323996251372430651 sublattice_isLattice
+\end{leanstamps}
+\end{document}

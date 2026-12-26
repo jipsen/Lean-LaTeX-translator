@@ -1,0 +1,14 @@
+NO SENTENCE: semilatticeSup_mk'_partialOrder_eq_semilatticeInf_mk'_partialOrder 
+    no words for this equality of structures
+NO SENTENCE: sup_eq_maxDefault 
+    a function whose variable has no name
+NO SENTENCE: inf_eq_minDefault 
+    a function whose variable has no name
+NO SENTENCE: Subtype.coe_sup 
+    no words for ↑(x ⊔ y)
+NO SENTENCE: Subtype.mk_sup_mk 
+    no words for ⟨x, hx⟩
+commands in the source: 231
+printed: [(header, 1), (class, 4), (heading, 10), (code, 5), (def, 19), (remark, 10), (instance, 25), (command, 58), (theorem, 105), (alias, 4)]
+statements that needed a note beside the sentence: 56 of 149
+proof sketches: 105 of 105 lemmas

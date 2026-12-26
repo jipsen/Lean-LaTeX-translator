@@ -1,0 +1,66 @@
+==== 1. The lemma in Mathlib
+@[to_dual (reorder := a b c) le_inf]
+theorem sup_le : a ≤ c → b ≤ c → a ⊔ b ≤ c :=
+  SemilatticeSup.sup_le a b c
+
+==== 2. Lean to LaTeX
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_le}, attr={to_dual (reorder := a b c) le_inf}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le c$ and $b\le c$, then $a\vee b\le c$.
+\leangenerated{\leandual{le_inf}{Let $L$ be a meet-semilattice and let $c,a,b\in L$. If $c\le a$ and $c\le b$, then $c\le a\wedge b$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  SemilatticeSup.sup_le a b c
+\end{leanproof}
+
+==== 3. LaTeX to Lean (only the LaTeX above is read)
+@[to_dual (reorder := a b c) le_inf]
+theorem Back.sup_le.{u} {α : Type u} [SemilatticeSup α] {a : α} {b : α} {c : α} :
+    (a ≤ c) → (b ≤ c) → (a ⊔ b ≤ c) :=
+  SemilatticeSup.sup_le a b c
+  Lean accepts it.
+
+==== 4. Comparison with Mathlib
+  Back.sup_le against sup_le: same type true, same binder kinds true, same names true, same universes true
+  axioms used by Back.sup_le: []
+  Back.le_inf against le_inf: same type true, same binder kinds true, same names true, same universes true
+  axioms used by Back.le_inf: []
+
+==== 5. Edits of the LaTeX
+--- the conclusion is reworded as b v a
+@[to_dual (reorder := a b c) le_inf]
+theorem Edit1.sup_le.{u} {α : Type u} [SemilatticeSup α] {a : α} {b : α} {c : α} :
+    (a ≤ c) → (b ≤ c) → (b ⊔ a ≤ c) :=
+  SemilatticeSup.sup_le a b c
+  Lean refuses it: Type mismatch
+  SemilatticeSup.sup_le a b c
+has type
+  a ≤ c → b ≤ c → SemilatticeSup.sup a b ≤ c
+but is expected to have type
+  a ≤ c → b ≤ c → b ⊔ a ≤ c
+--- a hypothesis is deleted
+@[to_dual (reorder := a b c) le_inf]
+theorem Edit2.sup_le.{u} {α : Type u} [SemilatticeSup α] {a : α} {b : α} {c : α} :
+    (a ≤ c) → (a ⊔ b ≤ c) :=
+  SemilatticeSup.sup_le a b c
+  Lean refuses it: Type mismatch
+  SemilatticeSup.sup_le a b c
+has type
+  a ≤ c → b ≤ c → SemilatticeSup.sup a b ≤ c
+but is expected to have type
+  a ≤ c → a ⊔ b ≤ c
+--- an undeclared letter d
+  not read: d is not declared
+--- a sentence outside the grammar
+  not read: expected a formula, found: Suppose $L$ is some join-semilattice and
+--- another class, a lattice
+@[to_dual (reorder := a b c) le_inf]
+theorem Edit5.sup_le.{u} {α : Type u} [Lattice α] {a : α} {b : α} {c : α} :
+    (a ≤ c) → (b ≤ c) → (a ⊔ b ≤ c) :=
+  SemilatticeSup.sup_le a b c
+  Lean accepts it.
+
+==== 6. Control: the comparison must notice the edit that Lean accepted
+  Edit5.sup_le against sup_le: same type false, same binder kinds true, same names true, same universes true
+  axioms used by Edit5.sup_le: []

@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Free}
+\date{From \texttt{Equational/Free.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Deduction
+import Equational.Quotient
+import Equational.Category
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{Free algebras on an arbitrary type of generators}
+
+The raw term algebra need not satisfy the theory. We first form its quotient
+in the empty theory of the same signature. The proof system supplies both
+a congruence on terms and the proof that the quotient satisfies all axioms.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u v
+\end{leancommand}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T}$ be a theory of signature $S$, let $\impl{X}$ be a set\univ{Type u} and let $\impl{A}$ be a set\univ{Type v}.
+\end{leansetting}
+
+\leannamespace{Free}
+
+\begin{leandefinition}[name={noLaws}, kind={def}]
+\leandoc{The signature alone, with no identities assumed.}
+Let $S$ be a signature\univ{Type s}. Define $\noLaws{S}$, a theory of signature $S$, as $(\_, \_, \_)\mapsto \FalseP{}$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={raw}, kind={def}]
+\leandoc{View an interpretation as a model of the empty theory.}
+Let $\mathit{ops}$ be an $S$-algebra structure on $A$. Define $\rawMod{\mathit{ops}}$, a model of $\noLaws{S}$ on $A$, as $\langle \mathit{ops}, \leanprf{⟨fun \{\_ \_ \_\} h => False.elim h⟩}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={congruence}, kind={def}]
+\leandoc{Derivability is a congruence on the absolutely free term algebra.}
+Let $T$ be a theory of signature $S$ and let $X$ be a set\univ{Type u}. Define $\freeCong{T}{X}$, a congruence of $\rawMod{\leanas{\standard{}}{\OpsOn{S}{\TermsOn{S}{X}}}}$, by setting:
+\begin{leanfields}
+\leanline $\leanop{r}:=\Proves{T}{\leanslot{}}{\leanslot{}}$.
+\end{leanfields}
+\end{leandefinition}
+\begin{leanproof}
+  iseqv := ⟨Derives.refl, Derives.symm, Derives.trans⟩
+  compatible f _ _ h := Derives.congr f h
+\end{leanproof}
+
+\leanend{Free}
+
+\begin{leandefinition}[name={Free}, kind={abbrev}]
+\leandoc{Terms on \leancode{X} modulo provable equality in \leancode{T}.}
+Let $T$ be a theory of signature $S$ and let $X$ be a set\univ{Type u}. Define the set $\FreeAlg{T}{X}$\univ{Type (max s u)} as $\Quo[\TermsOn{S}{X}]{\freeCong{T}{X}}$.
+\end{leandefinition}
+
+\leannamespace{Free}
+
+\begin{leandefinition}[name={ofTerm}, kind={def}]
+\leandoc{The equivalence class of a term.}
+Let $T$ be a theory of signature $S$ and let $t\in \TermsOn{S}{X}$. Define $\classOf{T}{t}\in \FreeAlg{T}{X}$ as $\nat{\freeCong{T}{X}}(t)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={ofTerm_surjective}, kind={theorem}]
+Let $T$ be a theory of signature $S$ and let $q\in \FreeAlg{T}{X}$. Then there is $t\in \TermsOn{S}{X}$ such that $\classOf{T}{t}= q$.
+\leansketch{From \leanname{Congruence.mkQ_surjective}.}
+\end{leanlemma}
+\begin{leanproof}
+:= (congruence T X).mkQ_surjective q
+\end{leanproof}
+
+\begin{leanlemma}[name={ofTerm_eq}, kind={theorem}]
+Let $T$ be a theory of signature $S$ and let $\impl{l,r}\in \TermsOn{S}{X}$. Then $\classOf{T}{l}= \classOf{T}{r}$ if and only if $\Proves{T}{l}{r}$.
+\leansketch{From \leanname{Congruence.mkQ_eq_mkQ}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (congruence T X).mkQ_eq_mkQ
+\end{leanproof}
+
+\begin{leandefinition}[name={model}, kind={def}]
+\leandoc{Every valuation of the variables of one axiom lifts to a finite tuple
+of terms. Its two instances have equal classes by the axiom rule.}
+Let $T$ be a theory of signature $S$ and let $X$ be a set\univ{Type u}. Define $\freeMod{T}{X}$, a model of $T$ on $\FreeAlg{T}{X}$, in the Lean code.
+\end{leandefinition}
+\begin{leanproof}
+where
+  ops := (congruence T X).quotientModel.ops
+  laws := by
+    let q := (congruence T X).mkQ
+    refine @Models.mk S T _ (congruence T X).quotientModel.ops ?_
+    intro n l r e ρ
+    obtain ⟨σ, rfl⟩ := liftTuple q (congruence T X).mkQ_surjective ρ
+    rw [← q.map_term σ l, ← q.map_term σ r]
+    exact (ofTerm_eq T).mpr (Derives.axiom_ e σ)
+\end{leanproof}
+
+\begin{leandefinition}[name={gen}, kind={def}]
+\leandoc{The generator map is defined without any claim of injectivity.
+For instance, a theory may identify every pair of elements.}
+Let $T$ be a theory of signature $S$ and let $x\in X$. Define $\gen{T}{x}\in \FreeAlg{T}{X}$ as $\classOf{T}{\genVar{x}}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={ofTerm_app}, kind={theorem}]
+Let $T$ be a theory of signature $S$, let $\impl{n}\in \Nats{}$, let $f\in S_{n}$ and let $\mathit{ts}\in \TermsOn{S}{X}^{n}$. Then $\classOf{T}{\genApp{f}{\mathit{ts}}}= \actIn{\freeMod{T}{X}}{f}{\classOf{T}{\leanslot{}}\circ \mathit{ts}}$.
+\leansketch{From \leanname{Hom.map_op}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (congruence T X).mkQ.map_op f ts
+\end{leanproof}
+
+\begin{leanlemma}[name={induction}, kind={theorem}]
+\leandoc{To prove a property on a free algebra it suffices to establish it on
+generators and to show that the basic operations preserve it.}
+Let $\impl{P}$ be a property of elements of $\FreeAlg{T}{X}$. Assume that for all $x\in X$, $P(\gen{T}{x})$ \leanhyp{hv}. Assume that for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $\mathit{xs}\in \FreeAlg{T}{X}^{n}$, if for all $i\in \Below{n}$, $P(\mathit{xs}_{i})$, then $P(\actIn{\freeMod{T}{X}}{f}{\mathit{xs}})$ \leanhyp{ha}. Let $q\in \FreeAlg{T}{X}$. Then $P(q)$.
+\leansketch{Induction on $t$, with \leancite{Lemma}{ofTerm_surjective} and \leancite{Lemma}{ofTerm_app}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  obtain ⟨t, rfl⟩ := ofTerm_surjective T q
+  induction t with
+  | var x => exact hv x
+  | app f ts ih =>
+    rw [ofTerm_app]
+    exact ha f _ ih
+\end{leanproof}
+
+\begin{leanlemma}[name={eval_gen}, kind={theorem}, attr={simp}]
+\leandoc{Evaluation at the generators gives the quotient projection.}
+Let $T$ be a theory of signature $S$ and let $t\in \TermsOn{S}{X}$. Then $\evalOnIn{\leanblank{}}{\freeMod{T}{X}}{\gen{T}{\leanslot{}}}{t}= \classOf{T}{t}$.
+\leansketch{Induction on $t$, with \leancite{Lemma}{ofTerm_app}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction t with
+  | var => rfl
+  | app f ts ih =>
+    exact (congrArg (@Ops.act S _ (model T X).ops _ f) (funext ih)).trans
+      (ofTerm_app T f ts).symm
+\end{leanproof}
+
+\begin{leandefinition}[name={interpret}, kind={def}, private={yes}]
+Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Define a homomorphism $\interp{a}{\rho}\colon \rawMod{\leanas{\standard{}}{\OpsOn{S}{\TermsOn{S}{X}}}}\to \rawMod{\opsOf{a}}$ as $\langle \evalOnIn{A}{a}{\rho}{\leanslot{}}, \leanprf{fun \{\_\} \_ \_ => rfl}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={lift}, kind={def}]
+\leandoc{Extend an assignment on generators by evaluating representatives.
+Soundness makes this independent of the representative.}
+Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Define a homomorphism $\freeLift{a}{\rho}\colon \freeMod{T}{X}\to a$ in the Lean code.
+\end{leandefinition}
+\begin{leanproof}
+:=
+  let h := (congruence T X).lift (interpret a ρ)
+    (fun ⦃_ _⦄ d => Derives.sound d a ρ)
+  ⟨h.toFun, h.map_op⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={lift_ofTerm}, kind={theorem}, attr={simp}]
+Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $t\in \TermsOn{S}{X}$. Then $\freeLift{a}{\rho}(\classOf{T}{t})= \evalOnIn{A}{a}{\rho}{t}$.
+\leansketch{By definition.}
+\end{leanlemma}
+\begin{leanproof}
+:= rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={lift_gen}, kind={theorem}, attr={simp}]
+Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $x\in X$. Then $\freeLift{a}{\rho}(\gen{T}{x})= \rho(x)$.
+\leansketch{By definition.}
+\end{leanlemma}
+\begin{leanproof}
+:= rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={hom_ofTerm}, kind={theorem}]
+Let $\impl{a}$ be a model of $T$ on $A$, let $f\colon \freeMod{T}{X}\to a$ be a homomorphism and let $t\in \TermsOn{S}{X}$. Then $f(\classOf{T}{t})= \evalOnIn{A}{a}{\fnOf{f}\circ \gen{T}{\leanslot{}}}{t}$.
+\leansketch{From \leancite{Lemma}{eval_gen}, \leanname{TermOn.map_eval} and \leanname{Hom.map_op}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [← eval_gen T t]
+  letI := (model T X).ops
+  letI := a.ops
+  exact TermOn.map_eval f.toFun f.map_op (gen T) t
+\end{leanproof}
+
+\begin{leanlemma}[name={hom_ext}, kind={theorem}]
+\leandoc{Maps out of a free algebra are determined by their values on generators.}
+Let $\impl{a}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \freeMod{T}{X}\to a$ be homomorphisms. Assume that for all $x\in X$, $f(\gen{T}{x})= g(\gen{T}{x})$ \leanhyp{h}. Then $f= g$.
+\leansketch{From \leanname{Hom.ext}, \leancite{Lemma}{ofTerm_surjective} and \leancite{Lemma}{hom_ofTerm}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  apply Hom.ext
+  intro q
+  obtain ⟨t, rfl⟩ := ofTerm_surjective T q
+  rw [hom_ofTerm, hom_ofTerm]
+  exact congrArg (fun ρ => @TermOn.eval S X A a.ops ρ t) (funext h)
+\end{leanproof}
+
+\begin{leanlemma}[name={lift_unique}, kind={theorem}]
+Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $f\colon \freeMod{T}{X}\to a$ be a homomorphism. Assume that for all $x\in X$, $f(\gen{T}{x})= \rho(x)$ \leanhyp{h}. Then $f= \freeLift{a}{\rho}$.
+\leansketch{From \leancite{Lemma}{hom_ext}.}
+\end{leanlemma}
+\begin{leanproof}
+:= hom_ext h
+\end{leanproof}
+
+\begin{leanlemma}[name={gen_injective}, kind={theorem}]
+\leandoc{In a theory with a model containing two distinct elements, generators
+can be separated by two-valued assignments. Decidable equality on X makes
+the assignment constructive.}
+Let equality on $X$ be decidable, let $a$ be a model of $T$ on $A$ and let $\impl{p,q}\in A$. Assume that $p\ne q$ \leanhyp{hne}. Let $\strict{x,y}\in X$. Assume that $\gen{T}{x}= \gen{T}{y}$ \leanhyp{h}. Then $x= y$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  by_cases hxy : x = y
+  · exact hxy
+  · have e := congrArg (lift a (fun z => if x = z then p else q)).toFun h
+    simp [hxy] at e
+    exact False.elim (hne e)
+\end{leanproof}
+
+\leanend{Free}
+
+\leanend{Equational}
+\end{document}

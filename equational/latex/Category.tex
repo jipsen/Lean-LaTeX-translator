@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Category}
+\date{From \texttt{Equational/Category.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Hom
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{The category of algebras of an equational theory}
+
+Objects carry their own operations, so distinct structures on the same type
+remain distinct objects. The category fixes a carrier universe. The individual
+homomorphisms and products below can also span different universes.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u v w i
+\end{leancommand}
+
+\begin{leanclass}[name={AlgebraCategory}, kind={structure}]
+\leandoc{Category data and laws using function order for composition.
+The optional mathlib adapter uses the same objects and homomorphisms.}
+Let $\mathit{Obj}$ be a set\univ{Type u}. An element of $\AlgCat{\mathit{Obj}}$ consists of the following:
+\begin{leanfields}
+\leanfield{Hom} $\mathit{Obj}\to \mathit{Obj}\to \leansort{Type v}$.
+\leanfield{id} $\textstyle\prod_{X\in \mathit{Obj}}\mathit{Hom}(X, X)$.
+\leanfield{comp} $\textstyle\prod_{\impl{X,Y,Z}\in \mathit{Obj}}(\mathit{Hom}(Y, Z)\to \mathit{Hom}(X, Y)\to \mathit{Hom}(X, Z))$.
+\leanfield{id\_comp} For all $\impl{X,Y}\in \mathit{Obj}$ and all $f\in \mathit{Hom}(X, Y)$, $\mathit{comp}(\mathit{id}(Y), f)= f$.
+\leanfield{comp\_id} For all $\impl{X,Y}\in \mathit{Obj}$ and all $f\in \mathit{Hom}(X, Y)$, $\mathit{comp}(f, \mathit{id}(X))= f$.
+\leanfield{comp\_assoc} For all $\impl{W,X,Y,Z}\in \mathit{Obj}$, all $h\in \mathit{Hom}(Y, Z)$, all $g\in \mathit{Hom}(X, Y)$ and all $f\in \mathit{Hom}(W, X)$, $\mathit{comp}(\mathit{comp}(h, g), f)= \mathit{comp}(h, \mathit{comp}(g, f))$.
+\end{leanfields}
+\end{leanclass}
+
+\begin{leanclass}[name={Algebra}, kind={structure}]
+\leandoc{A model of a fixed theory together with its carrier.}
+Let $\impl{S}$ be a signature\univ{Type s} and let $T$ be a theory of signature $S$. An element of $\Algs{T}$ consists of the following:
+\begin{leanfields}
+\leanfield{carrier} $\leansort{Type u}$.
+\leanfield{model} A model of $T$ on $\mathit{carrier}$.
+\end{leanfields}
+\end{leanclass}
+
+\leannamespace{Algebra}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s} and let $\impl{T}$ be a theory of signature $S$.
+\end{leansetting}
+
+\begin{leannosentence}
+\leanwhy{an instance without a name}
+\end{leannosentence}
+\begin{leansource}
+instance : CoeSort (Algebra.{s,u} T) (Type u) := ⟨Algebra.carrier⟩
+\end{leansource}
+
+\begin{leandefinition}[name={Hom}, kind={abbrev}]
+\leandoc{Arrows are ordinary operation-preserving functions between the two models.}
+Let $X$ be a $T$-algebra\univ{s,u} and let $Y$ be a $T$-algebra\univ{s,v}. Define $\AlgHoms{X}{Y}$ as $\Homs{\modelOf{X}}{\modelOf{Y}}$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={category}, kind={abbrev}]
+\leandoc{The category of all models of the theory in the specified carrier universe.}
+Let $T$ be a theory of signature $S$. Define $\algCat{T}\in \AlgCat{\Algs{T}\univ{s,u}}\univ{max s (u+1), u}$ by setting:
+\begin{leanfields}
+\leanline $\leanop{Hom}:=\AlgHoms{\leanslot{}}{\leanslot{}}$.
+\leanline $\leanop{id}(X):=\idOf{\modelOf{X}}$.
+\leanline $\leanop{comp}:=\after{\leanslot{}}{\leanslot{}}$.
+\end{leanfields}
+\end{leandefinition}
+\begin{leanproof}
+  id_comp := Equational.Hom.id_comp
+  comp_id := Equational.Hom.comp_id
+  comp_assoc := Equational.Hom.comp_assoc
+\end{leanproof}
+
+\leansection{Binary}
+
+\begin{leansetting}
+Let $\impl{X}$ be a $T$-algebra\univ{s,u}, let $\impl{Y}$ be a $T$-algebra\univ{s,v} and let $\impl{Z}$ be a $T$-algebra\univ{s,w}.
+\end{leansetting}
+
+\begin{leandefinition}[name={prod}, kind={def}]
+Let $X$ be a $T$-algebra\univ{s,u} and let $Y$ be a $T$-algebra\univ{s,v}. Define $\algProd{X}{Y}\in \Algs{T}\univ{s,max u v}$ as $\langle X\times Y, \modProd{\modelOf{X}}{\modelOf{Y}}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={fst}, kind={def}]
+Let $X$ be a $T$-algebra\univ{s,u} and let $Y$ be a $T$-algebra\univ{s,v}. Define a homomorphism of algebras $\algFst{X}{Y}\colon \algProd{X}{Y}\to X$ as $\langle \ProjL{}, \leanprf{fun \{\_\} \_ \_ => rfl}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={snd}, kind={def}]
+Let $X$ be a $T$-algebra\univ{s,u} and let $Y$ be a $T$-algebra\univ{s,v}. Define a homomorphism of algebras $\algSnd{X}{Y}\colon \algProd{X}{Y}\to Y$ as $\langle \ProjR{}, \leanprf{fun \{\_\} \_ \_ => rfl}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={pair}, kind={def}]
+Let $f\colon Z\to X$ be a homomorphism of algebras and let $g\colon Z\to Y$ be a homomorphism of algebras. Define a homomorphism of algebras $\algPair{f}{g}\colon Z\to \algProd{X}{Y}$ as $\langle z\mapsto (f(z), g(z)), \leanprf{fun \{\_\} op xs => Prod.ext (f.map\_op op xs) (g.map\_op op xs)}\rangle$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={fst_pair}, kind={theorem}, attr={simp}]
+Let $f\colon Z\to X$ be a homomorphism of algebras and let $g\colon Z\to Y$ be a homomorphism of algebras. Then $\after{\algFst{X}{Y}}{\algPair{f}{g}}= f$.
+\leansketch{By definition.}
+\end{leanlemma}
+\begin{leanproof}
+:= rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={snd_pair}, kind={theorem}, attr={simp}]
+Let $f\colon Z\to X$ be a homomorphism of algebras and let $g\colon Z\to Y$ be a homomorphism of algebras. Then $\after{\algSnd{X}{Y}}{\algPair{f}{g}}= g$.
+\leansketch{By definition.}
+\end{leanlemma}
+\begin{leanproof}
+:= rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={pair_unique}, kind={theorem}]
+\leandoc{A map into the product is uniquely determined by its two projections.}
+Let $\impl{f}\colon Z\to X$ be a homomorphism of algebras, let $\impl{g}\colon Z\to Y$ be a homomorphism of algebras and let $h\colon Z\to \algProd{X}{Y}$ be a homomorphism of algebras. Assume that $\after{\algFst{X}{Y}}{h}= f$ \leanhyp{hf}. Assume that $\after{\algSnd{X}{Y}}{h}= g$ \leanhyp{hg}. Then $h= \algPair{f}{g}$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  subst f g
+  rfl
+\end{leanproof}
+
+\leanend{Binary}
+
+\leansection{Indexed}
+
+\begin{leansetting}
+Let $\impl{I}$ be a set\univ{Type i}, let $\impl{X}\colon I\to \Algs{T}\univ{s,u}$ and let $\impl{Z}$ be a $T$-algebra\univ{s,v}.
+\end{leansetting}
+
+\begin{leandefinition}[name={pi}, kind={def}]
+Let $X\colon I\to \Algs{T}\univ{s,u}$. Define $\algPi{X}\in \Algs{T}\univ{s,max u i}$ as $\langle \textstyle\prod_{j\in I}X(j), \modPi{j\mapsto \modelOf{X(j)}}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={proj}, kind={def}]
+Let $X\colon I\to \Algs{T}\univ{s,u}$ and let $j\in I$. Define a homomorphism of algebras $\algProj{X}{j}\colon \algPi{X}\to X(j)$ as $\langle x\mapsto x_{j}, \leanprf{fun \{\_\} \_ \_ => rfl}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={lift}, kind={def}]
+Let $f\in (\textstyle\prod_{j\in I}\AlgHoms{Z}{X(j)})$. Define a homomorphism of algebras $\algLift{f}\colon Z\to \algPi{X}$ as $\langle (z, j)\mapsto f_{j}(z), \leanprf{fun \{\_\} op xs => funext fun j => (f j).map\_op op xs}\rangle$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={proj_lift}, kind={theorem}, attr={simp}]
+Let $f\in (\textstyle\prod_{j\in I}\AlgHoms{Z}{X(j)})$ and let $j\in I$. Then $\after{\algProj{X}{j}}{\algLift{f}}= f_{j}$.
+\leansketch{By definition.}
+\end{leanlemma}
+\begin{leanproof}
+:= rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={lift_unique}, kind={theorem}]
+\leandoc{Universal property of the indexed product, including the empty family.}
+Let $f\in (\textstyle\prod_{j\in I}\AlgHoms{Z}{X(j)})$ and let $h\colon Z\to \algPi{X}$ be a homomorphism of algebras. Assume that for all $j\in I$, $\after{\algProj{X}{j}}{h}= f_{j}$ \leanhyp{hf}. Then $h= \algLift{f}$.
+\leansketch{From \leanname{Hom.ext}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  apply Equational.Hom.ext
+  intro z
+  funext j
+  exact congrArg (fun k : Hom Z (X j) => k z) (hf j)
+\end{leanproof}
+
+\leanend{Indexed}
+
+\leanend{Algebra}
+
+\leanend{Equational}
+\end{document}

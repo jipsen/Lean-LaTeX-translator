@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Theory}
+\date{From \texttt{Equational/Theory.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Deduction
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{Deductively closed theories}
+
+A theory is a predicate on pairs of terms in a finite context. Its closure
+collects every provable identity in each such context. The cut theorem lets
+a proof reuse any stock of previously derived identities as axioms.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u
+\end{leancommand}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T,U}$ be theories of signature $S$ and let $\impl{X}$ be a set\univ{Type u}.
+\end{leansetting}
+
+\begin{leandefinition}[name={Theory.closure}, kind={def}]
+\leandoc{The set of all finite-context consequences of T.}
+Let $T$ be a theory of signature $S$. Define $\closureOf{T}$, a theory of signature $S$, as $(\_, l, r)\mapsto \Proves{T}{\inst{\genVar{\leanslot{}}}{l}}{\inst{\genVar{\leanslot{}}}{r}}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Theory.extensive}, kind={theorem}]
+Let $T$ be a theory of signature $S$, let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\Axm{T}{n}{l}{r}$ \leanhyp{e}. Then $\closureOf{T}(n, l, r)$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  Derives.axiom_ e TermOn.var
+\end{leanproof}
+
+\begin{leanlemma}[name={Theory.monotone}, kind={theorem}]
+Assume that for all $\strict{n}\in \Nats{}$ and all $\strict{l,r}\in \Terms{S}{n}$, if $\Axm{T}{n}{l}{r}$, then $\Axm{U}{n}{l}{r}$ \leanhyp{incl}. Let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\closureOf{T}(n, l, r)$ \leanhyp{d}. Then $\closureOf{U}(n, l, r)$.
+\leansketch{From \leanname{Derives.mono}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  Derives.mono d incl
+\end{leanproof}
+
+\begin{leanlemma}[name={Theory.instantiate}, kind={theorem}]
+\leandoc{A proof of a finite-context identity can be instantiated on any generators.}
+Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Assume that $\closureOf{T}(n, l, r)$ \leanhyp{d}. Let $\sigma\in \TermsOn{S}{X}^{n}$. Then $\Proves{T}{\inst{\sigma}{l}}{\inst{\sigma}{r}}$.
+\leansketch{From \leanname{Derives.subst} and \leanname{TermOn.subst_instantiate}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  have h := Derives.subst d σ
+  rw [TermOn.subst_instantiate, TermOn.subst_instantiate] at h
+  exact h
+\end{leanproof}
+
+\begin{leanlemma}[name={Derives.cut}, kind={theorem}]
+\leandoc{Replace each axiom used in a proof by a derivation from another theory.}
+Let $\impl{l,r}\in \TermsOn{S}{X}$. Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Assume that for all $\strict{n}\in \Nats{}$ and all $\strict{l,r}\in \Terms{S}{n}$, if $\Axm{T}{n}{l}{r}$, then $\closureOf{U}(n, l, r)$ \leanhyp{incl}. Then $\Proves{U}{l}{r}$.
+\leansketch{Induction on $d$, with \leancite{Lemma}{Theory.instantiate}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction d with
+  | axiom_ e σ => exact Theory.instantiate (incl e) σ
+  | refl => exact .refl _
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  | congr f _ ih => exact .congr f ih
+\end{leanproof}
+
+\begin{leanlemma}[name={Theory.idempotent}, kind={theorem}]
+Let $T$ be a theory of signature $S$. Then $\closureOf{\closureOf{T}}= \closureOf{T}$.
+\leansketch{From \leancite{Lemma}{Derives.cut} and \leancite{Lemma}{Theory.extensive}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  funext n l r
+  exact propext ⟨fun d => Derives.cut d (fun ⦃_ _ _⦄ e => e), fun d => extensive (closure T) d⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={Theory.models_closure_iff}, kind={theorem}]
+\leandoc{Passing to deductive closure leaves the class of models unchanged.}
+Let $T$ be a theory of signature $S$, let $A$ be a set\univ{Type u} and let $A$ be an $S$-algebra \leanhyp{a}. Then $A$ is a model of $\closureOf{T}$ if and only if $A$ is a model of $T$.
+\leansketch{From \leanname{Models.holds}, \leancite{Lemma}{Theory.extensive}, \leanname{Derives.sound} and \leanname{TermOn.eval_instantiate}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  constructor
+  · intro h
+    exact ⟨fun {_ _ _} e => @Models.holds _ _ _ a h _ _ _ (extensive T e)⟩
+  · intro h
+    constructor
+    intro n l r d ρ
+    have eq := Derives.sound d (⟨a, h⟩ : Model T A) ρ
+    rw [TermOn.eval_instantiate, TermOn.eval_instantiate] at eq
+    exact eq
+\end{leanproof}
+
+\leanend{Equational}
+\end{document}

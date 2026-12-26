@@ -1,0 +1,384 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}What \texttt{equational class Band} writes}
+\date{Statements of the generated declarations, read from the compiled example}
+\author{}
+\begin{document}
+\maketitle
+This page is for reading only: these declarations have no Lean source of their own. The example is the class from the project's README.
+\begin{leansource}
+equational class Band (A : Type u) extends Mul A where
+  assoc (x y z : A) : x * y * z = x * (y * z)
+  idem (x : A) : x * x = x
+\end{leansource}
+\section*{The signature, the axioms, and the two directions between classes and models}
+
+\begin{leaninductive}[name={Sym}]
+Define $\leanop{Sym}\colon \Nats{}\to \leansort{Type}$ by the rules:
+\begin{leanfields}
+\leanfield{mul} $\leanop{Sym}(2)$.
+\end{leanfields}
+\end{leaninductive}
+
+\begin{leaninductive}[name={Law}]
+Define $\leanop{Law}\in (\textstyle\prod_{m\in \Nats{}}(\Terms{\leanop{Sym}}{m}\to \Terms{\leanop{Sym}}{m}\to \leansort{Prop}))$ by the rules:
+\begin{leanfields}
+\leanfield{assoc} $\leanop{Law}(3, \termApp{\leanop{Sym.mul}}{\consT{\termApp{\leanop{Sym.mul}}{\consT{\termVar{0}}{\consT{\termVar{1}}{\nilT{}}}}}{\consT{\termVar{2}}{\nilT{}}}}, \termApp{\leanop{Sym.mul}}{\consT{\termVar{0}}{\consT{\termApp{\leanop{Sym.mul}}{\consT{\termVar{1}}{\consT{\termVar{2}}{\nilT{}}}}}{\nilT{}}}})$.
+\leanfield{idem} $\leanop{Law}(1, \termApp{\leanop{Sym.mul}}{\consT{\termVar{0}}{\consT{\termVar{0}}{\nilT{}}}}, \termVar{0})$.
+\end{leanfields}
+\end{leaninductive}
+
+\begin{leandefinition}[name={toOps}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1} and let $c\in \leanop{Band}(A)$. Define $\leanop{toOps}(c)$, an $\leanop{Sym}$-algebra structure on $A$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={toModel}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1} and let $c\in \leanop{Band}(A)$. Define $\leanop{toModel}(c)$, a model of $\leanop{Law}$ on $A$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={ofModel}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1} and let $M$ be a model of $\leanop{Law}$ on $A$. Define $\leanop{ofModel}(M)\in \leanop{Band}(A)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={ofModel_toModel}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1} and let $c\in \leanop{Band}(A)$. Then $\leanop{ofModel}(\leanop{toModel}(c))= c$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={toModel_ofModel}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1} and let $M$ be a model of $\leanop{Law}$ on $A$. Then $\leanop{toModel}(\leanop{ofModel}(M))= M$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={representation}, kind={def}]
+Define $\leanop{representation}$, a representation of $\leanop{Band}$ by models of $\leanop{Law}$.
+\end{leandefinition}
+
+\section*{Products}
+
+\begin{leaninstance}[name={instProd}, kind={instance}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band and let $B$ be a band. Define $\leanop{instProd}\in \leanop{Band}(A\times B)$.
+\end{leaninstance}
+
+\begin{leaninstance}[name={instPi}, kind={instance}]
+Let $\impl{I}$ be a set\univ{Type u\_1}, let $\impl{X}$ be a family of sets indexed by $I$\univ{Type u\_2} and let $X_{i}$ be a band for every $i\in I$. Define $\leanop{instPi}\in \leanop{Band}(\textstyle\prod_{i\in I}X_{i})$.
+\end{leaninstance}
+
+\section*{Homomorphisms}
+
+\begin{leandefinition}[name={Hom}, kind={def}]
+Let $A$ be a set\univ{Type u\_1}, let $B$ be a set\univ{Type u\_2}, let $A$ be a band and let $B$ be a band. Define the set $\leanop{Hom}(A, B)$\univ{Type (max u\_1 u\_2)}.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Hom.id}, kind={def}]
+Let $A$ be a set\univ{Type u\_1} and let $A$ be a band. Define $\leanop{Hom.id}(A)\in \leanop{Hom}(A, A)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Hom.mk}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band, let $B$ be a band and let $f\colon A\to B$. Assume that for all $x_{0},x_{1}\in A$, $f(x_{0}\cdot x_{1})= f(x_{0})\cdot f(x_{1})$ \leanhyp{map\_mul}. Define $\leanop{Hom.mk}(f, \mathit{map\_mul})\in \leanop{Hom}(A, B)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Hom.ext}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band, let $B$ be a band and let $\impl{f,g}\in \leanop{Hom}(A, B)$. Assume that for all $x\in A$, $f(x)= g(x)$ \leanhyp{h}. Then $f= g$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={Hom.ker}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band, let $B$ be a band and let $f\in \leanop{Hom}(A, B)$. Define $\leanop{Hom.ker}(f)\in \leanop{Con}(A)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Hom.comp}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $\impl{D}$ be a set\univ{Type u\_3}, let $A$ be a band, let $B$ be a band, let $D$ be a band, let $g\in \leanop{Hom}(B, D)$ and let $f\in \leanop{Hom}(A, B)$. Define $\leanop{Hom.comp}(g, f)\in \leanop{Hom}(A, D)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Hom.map_mul}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band, let $B$ be a band, let $f\in \leanop{Hom}(A, B)$ and let $x_{0},x_{1}\in A$. Then $f(x_{0}\cdot x_{1})= f(x_{0})\cdot f(x_{1})$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={HomClass}, kind={def}]
+Let $F$ be a set\univ{Type u\_1}, let $A$ be a set\univ{Type u\_2}, let $B$ be a set\univ{Type u\_3}, let $A$ be a band, let $B$ be a band and let $F$ act as maps through $\_\mapsto A\to B$. Define the statement $\leanop{HomClass}(F, A, B)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={HomClass.mk}, kind={theorem}]
+Let $\impl{F}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $\impl{B}$ be a set\univ{Type u\_3}, let $A$ be a band, let $B$ be a band and let $F$ act as maps through $\_\mapsto A\to B$. Assume that for all $f\in F$ and all $x_{0},x_{1}\in A$, $\leanop{CoeFun.coe}(f, x_{0}\cdot x_{1})= \leanop{CoeFun.coe}(f, x_{0})\cdot \leanop{CoeFun.coe}(f, x_{1})$ \leanhyp{map\_mul}. Then $\leanop{HomClass}(F, A, B)$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={HomClass.toHom}, kind={def}]
+Let $\impl{F}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $\impl{B}$ be a set\univ{Type u\_3}, let $A$ be a band, let $B$ be a band, let $F$ act as maps through $\_\mapsto A\to B$, let $\leanop{HomClass}(F, A, B)$ be given by an instance and let $f\in F$. Define $\leanop{HomClass.toHom}(f)\in \leanop{Hom}(A, B)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={HomClass.map_mul}, kind={theorem}]
+Let $\impl{F}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $\impl{B}$ be a set\univ{Type u\_3}, let $A$ be a band, let $B$ be a band, let $F$ act as maps through $\_\mapsto A\to B$, let $\leanop{HomClass}(F, A, B)$ be given by an instance, let $f\in F$ and let $x_{0},x_{1}\in A$. Then $\leanop{CoeFun.coe}(f, x_{0}\cdot x_{1})= \leanop{CoeFun.coe}(f, x_{0})\cdot \leanop{CoeFun.coe}(f, x_{1})$.
+\end{leanlemma}
+
+\section*{Congruences and quotients}
+
+\begin{leandefinition}[name={Con}, kind={def}]
+Let $A$ be a set\univ{Type u\_1} and let $A$ be a band. Define the set $\leanop{Con}(A)$\univ{Type u\_1}.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Con.mk}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band and let $s$ be an equivalence relation on $A$. Assume that for all $x_{0},x_{1},y_{0},y_{1}\in A$, if $\Related{s}{x_{0}}{y_{0}}$ and $\Related{s}{x_{1}}{y_{1}}$, then $\Related{s}{x_{0}\cdot x_{1}}{y_{0}\cdot y_{1}}$ \leanhyp{compat\_mul}. Define $\leanop{Con.mk}(s, \mathit{compat\_mul})\in \leanop{Con}(A)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Con.diag}, kind={def}]
+Let $A$ be a set\univ{Type u\_1} and let $A$ be a band. Define $\leanop{Con.diag}(A)\in \leanop{Con}(A)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Con.total}, kind={def}]
+Let $A$ be a set\univ{Type u\_1} and let $A$ be a band. Define $\leanop{Con.total}(A)\in \leanop{Con}(A)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Con.generated}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band and let $R$ be a relation on $A$. Define $\leanop{Con.generated}(R)\in \leanop{Con}(A)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Con.compat_mul}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band, let $\theta\in \leanop{Con}(A)$ and let $\impl{x_{0},x_{1},y_{0},y_{1}}\in A$. Assume that $\Related{\relOf{\theta}}{x_{0}}{y_{0}}$ \leanhyp{h₀}. Assume that $\Related{\relOf{\theta}}{x_{1}}{y_{1}}$ \leanhyp{h₁}. Then $\Related{\relOf{\theta}}{x_{0}\cdot x_{1}}{y_{0}\cdot y_{1}}$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={Quotient}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band and let $\theta\in \leanop{Con}(A)$. Define the set $\leanop{Quotient}(\theta)$\univ{Type u\_1}.
+\end{leandefinition}
+
+\begin{leaninstance}[name={instQuotient}, kind={instance}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band and let $\theta\in \leanop{Con}(A)$. Define $\leanop{instQuotient}(\theta)\in \leanop{Band}(\leanop{Quotient}(\theta))$.
+\end{leaninstance}
+
+\begin{leandefinition}[name={mkQ}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band and let $\theta\in \leanop{Con}(A)$. Define $\leanop{mkQ}(\theta)\in \leanop{Hom}(A, \leanop{Quotient}(\theta))$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={mkQ_eq_mkQ}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band, let $\theta\in \leanop{Con}(A)$ and let $\impl{x,y}\in A$. Then $\leanop{mkQ}(\theta)(x)= \leanop{mkQ}(\theta)(y)$ if and only if $\Related{\relOf{\theta}}{x}{y}$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={mkQ_surjective}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band, let $\theta\in \leanop{Con}(A)$ and let $q\in \leanop{Quotient}(\theta)$. Then there is $x\in A$ such that $\leanop{mkQ}(\theta)(x)= q$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={ker_mkQ}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $A$ be a band and let $\theta\in \leanop{Con}(A)$. Then $\leanop{Hom.ker}(\leanop{mkQ}(\theta))= \theta$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={lift}, kind={def}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band, let $B$ be a band, let $\theta\in \leanop{Con}(A)$ and let $f\in \leanop{Hom}(A, B)$. Assume that for all $\strict{x,y}\in A$, if $\Related{\relOf{\theta}}{x}{y}$, then $f(x)= f(y)$ \leanhyp{h}. Define $\leanop{lift}(\theta, f, h)\in \leanop{Hom}(\leanop{Quotient}(\theta), B)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={lift_mkQ}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band, let $B$ be a band, let $\theta\in \leanop{Con}(A)$ and let $f\in \leanop{Hom}(A, B)$. Assume that for all $\strict{x,y}\in A$, if $\Related{\relOf{\theta}}{x}{y}$, then $f(x)= f(y)$ \leanhyp{h}. Let $x\in A$. Then $\leanop{lift}(\theta, f, h)(\leanop{mkQ}(\theta)(x))= f(x)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={lift_comp_mkQ}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band, let $B$ be a band, let $\theta\in \leanop{Con}(A)$ and let $f\in \leanop{Hom}(A, B)$. Assume that for all $\strict{x,y}\in A$, if $\Related{\relOf{\theta}}{x}{y}$, then $f(x)= f(y)$ \leanhyp{h}. Then $\leanop{Hom.comp}(\leanop{lift}(\theta, f, h), \leanop{mkQ}(\theta))= f$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={lift_unique}, kind={theorem}]
+Let $\impl{A}$ be a set\univ{Type u\_1}, let $\impl{B}$ be a set\univ{Type u\_2}, let $A$ be a band, let $B$ be a band, let $\theta\in \leanop{Con}(A)$ and let $f\in \leanop{Hom}(A, B)$. Assume that for all $\strict{x,y}\in A$, if $\Related{\relOf{\theta}}{x}{y}$, then $f(x)= f(y)$ \leanhyp{h}. Let $g\in \leanop{Hom}(\leanop{Quotient}(\theta), B)$. Assume that $\leanop{Hom.comp}(g, \leanop{mkQ}(\theta))= f$ \leanhyp{e}. Then $g= \leanop{lift}(\theta, f, h)$.
+\end{leanlemma}
+
+\section*{The category}
+
+\begin{leandefinition}[name={Alg}, kind={def}]
+Define the set $\leanop{Alg}$\univ{Type (u\_1 + 1)}.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Alg.ofHom}, kind={def}]
+Let $\impl{X,Y}\in \leanop{Alg}$ and let $f\in \leanop{Hom}(\carrierOf{X}, \carrierOf{Y})$. Define a homomorphism of algebras $\leanop{Alg.ofHom}(f)\colon X\to Y$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Alg.toHom}, kind={def}]
+Let $\impl{X,Y}\in \leanop{Alg}$ and let $f\colon X\to Y$ be a homomorphism of algebras. Define $\leanop{Alg.toHom}(f)\in \leanop{Hom}(\carrierOf{X}, \carrierOf{Y})$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={of}, kind={def}]
+Let $A$ be a set\univ{Type u\_1} and let $A$ be a band. Define $\leanop{of}(A)$, a $\leanop{Law}$-algebra.
+\end{leandefinition}
+
+\begin{leaninstance}[name={instAlg}, kind={instance}]
+Let $X\in \leanop{Alg}$. Define $\leanop{instAlg}(X)\in \leanop{Band}(\carrierOf{X})$.
+\end{leaninstance}
+
+\begin{leandefinition}[name={category}, kind={def}]
+Define $\leanop{category}$, a category with objects $\Algs{\leanop{Law}}$.
+\end{leandefinition}
+
+\section*{Terms, derivations and consequence}
+
+\begin{leandefinition}[name={Term}, kind={def}]
+Let $X$ be a set\univ{Type u\_1}. Define the set $\leanop{Term}(X)$\univ{Type u\_1}.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Term.mul}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $x_{0},x_{1}\in \leanop{Term}(X)$. Define $\leanop{Term.mul}(x_{0}, x_{1})\in \leanop{Term}(X)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Term.var}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $x\in X$. Define $\leanop{Term.var}(x)\in \leanop{Term}(X)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={evalTerm}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band, let $\rho\colon X\to A$ and let $p\in \leanop{Term}(X)$. Define $\leanop{evalTerm}(\rho, p)\in A$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={eval_mul}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band, let $\rho\colon X\to A$ and let $x_{0},x_{1}\in \leanop{Term}(X)$. Then $\leanop{evalTerm}(\rho, \leanop{Term.mul}(x_{0}, x_{1}))= \leanop{evalTerm}(\rho, x_{0})\cdot \leanop{evalTerm}(\rho, x_{1})$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={Derives}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $p,q\in \leanop{Term}(X)$. Define the statement $\leanop{Derives}(p, q)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Derives.idem}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $x_{0}\in \leanop{Term}(X)$. Then $\leanop{Derives}(\leanop{Term.mul}(x_{0}, x_{0}), x_{0})$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Derives.assoc}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $x_{0},x_{1},x_{2}\in \leanop{Term}(X)$. Then $\leanop{Derives}(\leanop{Term.mul}(\leanop{Term.mul}(x_{0}, x_{1}), x_{2}), \leanop{Term.mul}(x_{0}, \leanop{Term.mul}(x_{1}, x_{2})))$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Derives.congr_mul}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $\impl{x_{0},x_{1},y_{0},y_{1}}\in \leanop{Term}(X)$. Assume that $\leanop{Derives}(x_{0}, y_{0})$ \leanhyp{h₀}. Assume that $\leanop{Derives}(x_{1}, y_{1})$ \leanhyp{h₁}. Then $\leanop{Derives}(\leanop{Term.mul}(x_{0}, x_{1}), \leanop{Term.mul}(y_{0}, y_{1}))$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={Entails}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $p,q\in \leanop{Term}(X)$. Define the statement $\leanop{Entails}(p, q)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={sound}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $\impl{p,q}\in \leanop{Term}(X)$. Assume that $\leanop{Derives}(p, q)$ \leanhyp{d}. Let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\rho\colon X\to A$. Then $\leanop{evalTerm}(\rho, p)= \leanop{evalTerm}(\rho, q)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={complete}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $\impl{p,q}\in \leanop{Term}(X)$. Assume that $\leanop{Entails}(p, q)$ \leanhyp{h}. Then $\leanop{Derives}(p, q)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={derives_iff_entails}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $\impl{p,q}\in \leanop{Term}(X)$. Then $\leanop{Derives}(p, q)$ if and only if $\leanop{Entails}(p, q)$.
+\end{leanlemma}
+
+\section*{Free algebras}
+
+\begin{leandefinition}[name={Free}, kind={def}]
+Let $X$ be a set\univ{Type u\_1}. Define the set $\leanop{Free}(X)$\univ{Type u\_1}.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Free.gen}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $x\in X$. Define $\leanop{Free.gen}(x)\in \leanop{Free}(X)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Free.map}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{Y}$ be a set\univ{Type u\_2} and let $f\colon X\to Y$. Define $\leanop{Free.map}(f)\in \leanop{Hom}(\leanop{Free}(X), \leanop{Free}(Y))$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Free.lift}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\rho\colon X\to A$. Define $\leanop{Free.lift}(\rho)\in \leanop{Hom}(\leanop{Free}(X), A)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Free.ofTerm}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $p\in \leanop{Term}(X)$. Define $\leanop{Free.ofTerm}(p)\in \leanop{Free}(X)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Free.algebra}, kind={def}]
+Let $X$ be a set\univ{Type u\_1}. Define $\leanop{Free.algebra}(X)$, a $\leanop{Law}$-algebra.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Free.hom_ext}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\impl{f,g}\in \leanop{Hom}(\leanop{Free}(X), A)$. Assume that for all $x\in X$, $f(\leanop{Free.gen}(x))= g(\leanop{Free.gen}(x))$ \leanhyp{h}. Then $f= g$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.map_gen}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{Y}$ be a set\univ{Type u\_2}, let $f\colon X\to Y$ and let $x\in X$. Then $\leanop{Free.map}(f)(\leanop{Free.gen}(x))= \leanop{Free.gen}(f(x))$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.eval_gen}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $p\in \leanop{Term}(X)$. Then $\leanop{evalTerm}(\leanop{Free.gen}, p)= \leanop{Free.ofTerm}(p)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.lift_gen}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band, let $\rho\colon X\to A$ and let $x\in X$. Then $\leanop{Free.lift}(\rho)(\leanop{Free.gen}(x))= \rho(x)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.induction}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $\impl{P}$ be a property of elements of $\leanop{Free}(X)$. Assume that for all $x\in X$, $P(\leanop{Free.gen}(x))$ \leanhyp{hgen}. Assume that for all $x_{0},x_{1}\in \leanop{Free}(X)$, if $P(x_{0})$ and $P(x_{1})$, then $P(x_{0}\cdot x_{1})$ \leanhyp{h\_mul}. Let $q\in \leanop{Free}(X)$. Then $P(q)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.ofTerm_eq}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $\impl{p,q}\in \leanop{Term}(X)$. Then $\leanop{Free.ofTerm}(p)= \leanop{Free.ofTerm}(q)$ if and only if $\leanop{Derives}(p, q)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.ofTerm_mul}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $x_{0},x_{1}\in \leanop{Term}(X)$. Then $\leanop{Free.ofTerm}(\leanop{Term.mul}(x_{0}, x_{1}))= \leanop{Free.ofTerm}(x_{0})\cdot \leanop{Free.ofTerm}(x_{1})$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.lift_ofTerm}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band, let $\rho\colon X\to A$ and let $p\in \leanop{Term}(X)$. Then $\leanop{Free.lift}(\rho)(\leanop{Free.ofTerm}(p))= \leanop{evalTerm}(\rho, p)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.lift_unique}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band, let $\rho\colon X\to A$ and let $f\in \leanop{Hom}(\leanop{Free}(X), A)$. Assume that for all $x\in X$, $f(\leanop{Free.gen}(x))= \rho(x)$ \leanhyp{h}. Then $f= \leanop{Free.lift}(\rho)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.ofTerm_subst}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{Y}$ be a set\univ{Type u\_2}, let $\sigma\colon X\to \leanop{Term}(Y)$ and let $p\in \leanop{Term}(X)$. Then $\leanop{Free.ofTerm}(\subst{\sigma}{p})= \leanop{Free.lift}(\leanop{Free.ofTerm}\circ \sigma)(\leanop{Free.ofTerm}(p))$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.gen_injective}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let equality on $X$ be decidable, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\impl{p,q}\in A$. Assume that $p\ne q$ \leanhyp{hne}. Let $\strict{x,y}\in X$. Assume that $\leanop{Free.gen}(x)= \leanop{Free.gen}(y)$ \leanhyp{h}. Then $x= y$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Free.ofTerm_eq_iff_entails}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $\impl{p,q}\in \leanop{Term}(X)$. Then $\leanop{Free.ofTerm}(p)= \leanop{Free.ofTerm}(q)$ if and only if $\leanop{Entails}(p, q)$.
+\end{leanlemma}
+
+\begin{leaninstance}[name={instFree}, kind={instance}]
+Let $X$ be a set\univ{Type u\_1}. Define $\leanop{instFree}(X)\in \leanop{Band}(\leanop{Free}(X))$.
+\end{leaninstance}
+
+\section*{Generators and relations}
+
+\begin{leandefinition}[name={Presented}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $R$ be a relation on $\leanop{Term}(X)$. Define the set $\leanop{Presented}(R)$\univ{Type u\_1}.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Presented.gen}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $R$ be a relation on $\leanop{Term}(X)$ and let $x\in X$. Define $\leanop{Presented.gen}(R, x)\in \leanop{Presented}(R)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Presented.rel}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{R}$ be a relation on $\leanop{Term}(X)$ and let $\impl{p,q}\in \leanop{Term}(X)$. Assume that $R(p, q)$ \leanhyp{h}. Then $\leanop{Presented.ofTerm}(R, p)= \leanop{Presented.ofTerm}(R, q)$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={Presented.lift}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $R$ be a relation on $\leanop{Term}(X)$, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\rho\colon X\to A$. Assume that $\leanop{Presented.Respects}(R, \rho)$ \leanhyp{h}. Define $\leanop{Presented.lift}(R, \rho, h)\in \leanop{Hom}(\leanop{Presented}(R), A)$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={Presented.ofTerm}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $R$ be a relation on $\leanop{Term}(X)$ and let $p\in \leanop{Term}(X)$. Define $\leanop{Presented.ofTerm}(R, p)\in \leanop{Presented}(R)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Presented.hom_ext}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $\impl{R}$ be a relation on $\leanop{Term}(X)$, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\impl{f,g}\in \leanop{Hom}(\leanop{Presented}(R), A)$. Assume that for all $x\in X$, $f(\leanop{Presented.gen}(R, x))= g(\leanop{Presented.gen}(R, x))$ \leanhyp{h}. Then $f= g$.
+\end{leanlemma}
+
+\begin{leandefinition}[name={Presented.Respects}, kind={def}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $R$ be a relation on $\leanop{Term}(X)$, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\rho\colon X\to A$. Define the statement $\leanop{Presented.Respects}(R, \rho)$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={Presented.lift_gen}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $R$ be a relation on $\leanop{Term}(X)$, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\rho\colon X\to A$. Assume that $\leanop{Presented.Respects}(R, \rho)$ \leanhyp{h}. Let $x\in X$. Then $\leanop{Presented.lift}(R, \rho, h)(\leanop{Presented.gen}(R, x))= \rho(x)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Presented.lift_ofTerm}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $R$ be a relation on $\leanop{Term}(X)$, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\rho\colon X\to A$. Assume that $\leanop{Presented.Respects}(R, \rho)$ \leanhyp{h}. Let $p\in \leanop{Term}(X)$. Then $\leanop{Presented.lift}(R, \rho, h)(\leanop{Presented.ofTerm}(R, p))= \leanop{evalTerm}(\rho, p)$.
+\end{leanlemma}
+
+\begin{leanlemma}[name={Presented.lift_unique}, kind={theorem}]
+Let $\impl{X}$ be a set\univ{Type u\_1}, let $R$ be a relation on $\leanop{Term}(X)$, let $\impl{A}$ be a set\univ{Type u\_2}, let $A$ be a band and let $\rho\colon X\to A$. Assume that $\leanop{Presented.Respects}(R, \rho)$ \leanhyp{h}. Let $f\in \leanop{Hom}(\leanop{Presented}(R), A)$. Assume that for all $x\in X$, $f(\leanop{Presented.gen}(R, x))= \rho(x)$ \leanhyp{hf}. Then $f= \leanop{Presented.lift}(R, \rho, h)$.
+\end{leanlemma}
+
+\begin{leaninstance}[name={instPresented}, kind={instance}]
+Let $\impl{X}$ be a set\univ{Type u\_1} and let $R$ be a relation on $\leanop{Term}(X)$. Define $\leanop{instPresented}(R)\in \leanop{Band}(\leanop{Presented}(R))$.
+\end{leaninstance}
+\end{document}

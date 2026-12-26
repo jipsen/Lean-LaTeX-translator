@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Presentation}
+\date{From \texttt{Equational/Presentation.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Consequence
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{Algebras by generators and relations}
+
+The identities of \leancode{T} are universal. The additional relations \leancode{R} are
+requirements on the chosen generators, so we impose them by an ordinary
+congruence on the free algebra. A map out of the resulting algebra amounts
+to a valuation satisfying these particular relations.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u v
+\end{leancommand}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{X}$ be a set\univ{Type u}, let $\impl{A}$ be a set\univ{Type v}, let $\impl{T}$ be a theory of signature $S$ and let $\impl{R}$ be a relation on $\TermsOn{S}{X}$.
+\end{leansetting}
+
+\leannamespace{Presented}
+
+\begin{leandefinition}[name={pairs}, kind={def}]
+\leandoc{Image of the defining pairs in the free algebra.}
+Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ and let $x,y\in \FreeAlg{T}{X}$. We write $\relPairs{T}{R}{x}{y}$ if there is $p,q\in \TermsOn{S}{X}$ such that $R(p, q)$ and $\classOf{T}{p}= x$ and $\classOf{T}{q}= y$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={congruence}, kind={def}]
+\leandoc{The least congruence identifying the defining pairs.}
+Let $T$ be a theory of signature $S$ and let $R$ be a relation on $\TermsOn{S}{X}$. Define $\relCong{T}{R}$, a congruence of $\freeMod{T}{X}$, as $\Cg{\freeMod{T}{X}}{\relPairs{T}{R}{\leanslot{}}{\leanslot{}}}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={congruence_le_iff}, kind={theorem}]
+Let $R$ be a relation on $\TermsOn{S}{X}$ and let $\theta$ be a congruence of $\freeMod{T}{X}$. Then $\forall \strict{x,y}\in \FreeAlg{T}{X}\colon \Related{\relCong{T}{R}}{x}{y}\Rightarrow \Related{\theta}{x}{y}$ if and only if $\forall \strict{p,q}\in \TermsOn{S}{X}\colon R(p, q)\Rightarrow \Related{\theta}{\classOf{T}{p}}{\classOf{T}{q}}$.
+\leansketch{From \leanname{Congruence.generated_le_iff}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  unfold congruence
+  rw [Congruence.generated_le_iff]
+  constructor
+  · exact fun h ⦃p q⦄ hr => h ⟨p, q, hr, rfl, rfl⟩
+  · rintro h _ _ ⟨p, q, hr, rfl, rfl⟩
+    exact h hr
+\end{leanproof}
+
+\leanend{Presented}
+
+\begin{leandefinition}[name={Presented}, kind={abbrev}]
+\leandoc{The algebra on generators \leancode{X} with local defining relations \leancode{R} in theory \leancode{T}.}
+Let $T$ be a theory of signature $S$ and let $R$ be a relation on $\TermsOn{S}{X}$. Define the set $\PresAlg[X]{T}{R}$\univ{Type (max s u)} as $\Quo[\FreeAlg{T}{X}]{\relCong{T}{R}}$.
+\end{leandefinition}
+
+\leannamespace{Presented}
+
+\begin{leandefinition}[name={model}, kind={def}]
+Let $T$ be a theory of signature $S$ and let $R$ be a relation on $\TermsOn{S}{X}$. Define $\presMod[X]{T}{R}$, a model of $T$ on $\PresAlg[X]{T}{R}$, as $\quoMod[\freeMod{T}{X}]{\relCong{T}{R}}$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={algebra}, kind={def}]
+Let $T$ be a theory of signature $S$ and let $R$ be a relation on $\TermsOn{S}{X}$. Define $\presAlg{T}{R}$, a $T$-algebra, as $\langle \PresAlg[X]{T}{R}, \presMod[X]{T}{R}\rangle$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={ofTerm}, kind={def}]
+Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ and let $t\in \TermsOn{S}{X}$. Define $\presClass{T}{R}{t}\in \PresAlg[X]{T}{R}$ as $\nat{\relCong{T}{R}}(\classOf{T}{t})$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={gen}, kind={def}]
+Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ and let $x\in X$. Define $\presGen{T}{R}{x}\in \PresAlg[X]{T}{R}$ as $\presClass{T}{R}{\genVar{x}}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={eval_gen}, kind={theorem}, attr={simp}]
+Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ and let $t\in \TermsOn{S}{X}$. Then $\evalOnIn{\leanblank{}}{\presMod[X]{T}{R}}{\presGen{T}{R}{\leanslot{}}}{t}= \presClass{T}{R}{t}$.
+\leansketch{From \leanname{Free.hom_ofTerm}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (Free.hom_ofTerm (congruence T R).mkQ t).symm
+\end{leanproof}
+
+\begin{leanlemma}[name={rel}, kind={theorem}]
+Let $T$ be a theory of signature $S$ and let $\impl{p,q}\in \TermsOn{S}{X}$. Assume that $R(p, q)$ \leanhyp{h}. Then $\presClass{T}{R}{p}= \presClass{T}{R}{q}$.
+\leansketch{From \leanname{Congruence.mkQ_eq_mkQ} and \leancite{Lemma}{congruence_le_iff}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (congruence T R).mkQ_eq_mkQ.mpr
+    ((congruence_le_iff R (congruence T R)).mp (fun ⦃_ _⦄ e => e) h)
+\end{leanproof}
+
+\begin{leandefinition}[name={Respects}, kind={def}]
+\leandoc{Satisfaction of the given pairs by one valuation.}
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. We write $\Resp{R}{a}{\rho}$ if for all $\strict{p,q}\in \TermsOn{S}{X}$, if $R(p, q)$, then $\evalOnIn{A}{a}{\rho}{p}= \evalOnIn{A}{a}{\rho}{q}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={respects_gen}, kind={theorem}]
+Let $T$ be a theory of signature $S$ and let $R$ be a relation on $\TermsOn{S}{X}$. Then $\presGen{T}{R}{\leanslot{}}$ respects the relations $R$ in $\presMod[X]{T}{R}$.
+\leansketch{From \leancite{Lemma}{eval_gen} and \leancite{Lemma}{rel}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  intro p q h
+  rw [eval_gen, eval_gen]
+  exact rel T h
+\end{leanproof}
+
+\begin{leandefinition}[name={lift}, kind={def}]
+\leandoc{Evaluate representatives using a valuation that satisfies the defining pairs.}
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Define a homomorphism $\presLift{R}{a}{\rho}{h}\colon \presMod[X]{T}{R}\to a$ as $\quoLift{\relCong{T}{R}}{\freeLift{a}{\rho}}{\leanprf{(congruence\_le\_iff R (Free.lift a ρ).ker).mpr h}}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={lift_ofTerm}, kind={theorem}, attr={simp}]
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Let $t\in \TermsOn{S}{X}$. Then $\presLift{R}{a}{\rho}{h}(\presClass{T}{R}{t})= \evalOnIn{A}{a}{\rho}{t}$.
+\leansketch{By definition.}
+\end{leanlemma}
+\begin{leanproof}
+:= rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={lift_gen}, kind={theorem}, attr={simp}]
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Let $x\in X$. Then $\presLift{R}{a}{\rho}{h}(\presGen{T}{R}{x})= \rho(x)$.
+\leansketch{By definition.}
+\end{leanlemma}
+\begin{leanproof}
+:= rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={hom_ext}, kind={theorem}]
+Let $\impl{a}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \presMod[X]{T}{R}\to a$ be homomorphisms. Assume that for all $x\in X$, $f(\presGen{T}{R}{x})= g(\presGen{T}{R}{x})$ \leanhyp{h}. Then $f= g$.
+\leansketch{From \leanname{Congruence.cancel_mkQ} and \leanname{Free.hom_ext}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (congruence T R).cancel_mkQ (Free.hom_ext h)
+\end{leanproof}
+
+\begin{leanlemma}[name={lift_unique}, kind={theorem}]
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Let $f\colon \presMod[X]{T}{R}\to a$ be a homomorphism. Assume that for all $x\in X$, $f(\presGen{T}{R}{x})= \rho(x)$ \leanhyp{hf}. Then $f= \presLift{R}{a}{\rho}{h}$.
+\leansketch{From \leancite{Lemma}{hom_ext}.}
+\end{leanlemma}
+\begin{leanproof}
+:= hom_ext hf
+\end{leanproof}
+
+\begin{leanlemma}[name={respects_iff_extends}, kind={theorem}]
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Then $\rho$ respects the relations $R$ in $a$ if and only if there is $f\in \Homs{\presMod[X]{T}{R}}{a}$ such that for all $x\in X$, $f(\presGen{T}{R}{x})= \rho(x)$.
+\leansketch{From \leancite{Lemma}{lift_gen}, \leanname{Free.lift_unique} and \leancite{Lemma}{rel}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  constructor
+  · exact fun h => ⟨lift R a ρ h, lift_gen R a ρ h⟩
+  · rintro ⟨f, hf⟩ p q hr
+    have he := Free.lift_unique a ρ (f.comp (congruence T R).mkQ) hf
+    have h : f.comp (congruence T R).mkQ (Free.ofTerm T p) =
+        f.comp (congruence T R).mkQ (Free.ofTerm T q) := congrArg f.toFun (rel T hr)
+    rw [he] at h
+    exact h
+\end{leanproof}
+
+\begin{leandefinition}[name={Entails}, kind={def}]
+\leandoc{Local semantic consequence in the carrier universe containing the presentation.}
+Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ and let $p,q\in \TermsOn{S}{X}$. We write $\presEntl{T}{R}{p}{q}$ if for all $\impl{B}\in \leansort{Type (max s u)}$, all $b\in \Mod{T}{B}$ and all $\rho\in X\to B$, if $\rho$ respects the relations $R$ in $b$, then $\evalOnIn{B}{b}{\rho}{p}= \evalOnIn{B}{b}{\rho}{q}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={ofTerm_eq_iff}, kind={theorem}]
+Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ and let $p,q\in \TermsOn{S}{X}$. Then $\presClass{T}{R}{p}= \presClass{T}{R}{q}$ if and only if $\presEntl{T}{R}{p}{q}$.
+\leansketch{From \leancite{Lemma}{eval_gen} and \leancite{Lemma}{respects_gen}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  constructor
+  · exact fun h {_} a ρ hr => congrArg (lift R a ρ hr).toFun h
+  · intro h
+    simpa only [eval_gen] using h (model T R) (gen T R) (respects_gen T R)
+\end{leanproof}
+
+\begin{leanlemma}[name={Entails.inModel}, kind={theorem}]
+\leandoc{Equalities in the presentation therefore hold for satisfying valuations
+in models of any size.}
+Let $\impl{p,q}\in \TermsOn{S}{X}$. Assume that $\presEntl{T}{R}{p}{q}$ \leanhyp{e}. Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Then $\evalOnIn{A}{a}{\rho}{p}= \evalOnIn{A}{a}{\rho}{q}$.
+\leansketch{From \leancite{Lemma}{ofTerm_eq_iff}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  congrArg (lift R a ρ h).toFun ((ofTerm_eq_iff T R p q).mpr e)
+\end{leanproof}
+
+\leanend{Presented}
+
+\leanend{Equational}
+\end{document}

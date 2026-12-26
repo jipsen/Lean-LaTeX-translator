@@ -1,0 +1,12 @@
+names in the module: Mathlib 518, returned 518
+names only in Mathlib: []
+names only in the returned file: []
+named declarations of the section, with the duals and helpers Lean makes: 120
+section: compared 120
+  all the same: type, binder kinds, argument names, universe names, value or proof, protected, reducibility, docstring
+whole file: compared 518
+  all the same: type, binder kinds, argument names, universe names, value or proof, protected, reducibility, docstring
+kinds of attribute data recorded: 46; kinds whose number of entries differs: #[(Lean.Compiler.LCNF.monoExt, (139, 138)), (Lean.Compiler.LCNF.impureSigExt, (158, 157)), (Lean.Compiler.LCNF.UnreachableBranches.functionSummariesExt, (133, 132))]
+attributes, name by name (simp, instance and priority, dual, reducibility):
+TOTAL simp 47, instances 40, with a dual 297
+  no differences

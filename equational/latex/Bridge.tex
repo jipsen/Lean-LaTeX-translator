@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Bridge}
+\date{From \texttt{Equational/Bridge.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Core
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{The class–model correspondence}
+
+A representation packages two inverse maps for each carrier. The generated
+proofs refer to the specific class projections and the specific reflected laws.
+No instance from models back to classes is registered, avoiding search cycles.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u v
+\end{leancommand}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T}$ be a theory of signature $S$ and let $\impl{A}$ be a set\univ{Type u}.
+\end{leansetting}
+
+\begin{leanclass}[name={Representation}, kind={structure}]
+Let $C$ be a family of sets indexed by $\leansort{Type u}$\univ{Sort v}, let $\impl{S}$ be a signature\univ{Type s} and let $T$ be a theory of signature $S$. An element of $\Repr{C}{T}$ consists of the following:
+\begin{leanfields}
+\leanfield{toModel} $\textstyle\prod_{\impl{A}\in \leansort{Type u}}(C(A)\to \Mod{T}{A})$.
+\leanfield{ofModel} $\textstyle\prod_{\impl{A}\in \leansort{Type u}}(\Mod{T}{A}\to C(A))$.
+\leanfield{of\_to} For all $\impl{A}\in \leansort{Type u}$ and all $c\in C(A)$, $\mathit{ofModel}(\mathit{toModel}(c))= c$.
+\leanfield{to\_of} For all $\impl{A}\in \leansort{Type u}$ and all $M\in \Mod{T}{A}$, $\mathit{toModel}(\mathit{ofModel}(M))= M$.
+\end{leanfields}
+\end{leanclass}
+
+\begin{leanlemma}[name={Model.ext}, kind={theorem}]
+Let $\impl{a,b}$ be models of $T$ on $A$. Assume that for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $\mathit{xs}\in A^{n}$, $\actIn{a}{f}{\mathit{xs}}= \actIn{b}{f}{\mathit{xs}}$ \leanhyp{eq}. Then $a= b$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  cases a with | mk oa ha =>
+  cases b with | mk ob hb =>
+  have h : oa = ob := by
+    cases oa
+    cases ob
+    congr
+    funext n f xs
+    exact eq f xs
+  cases h
+  rfl
+\end{leanproof}
+
+\begin{leandefinition}[name={nil}, kind={def}]
+\leandoc{A tuple builder whose projections reduce definitionally at numerals.}
+Define $\nilT{}\in A^{0}$ as $\NoTuple{}$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={cons}, kind={def}]
+Let $\impl{n}\in \Nats{}$, let $x\in A$ and let $\mathit{xs}\in A^{n}$. Define $\consT{x}{\mathit{xs}}\in A^{n+ 1}$ as $\Front{x}{\mathit{xs}}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={nil_ext}, kind={theorem}]
+Let $\mathit{ys}\in A^{0}$. Then $\nilT{}= \mathit{ys}$.
+\end{leanlemma}
+\begin{leanproof}
+:= funext fun i => nomatch i
+\end{leanproof}
+
+\begin{leanlemma}[name={cons_ext}, kind={theorem}]
+Let $\impl{n}\in \Nats{}$, let $\impl{x}\in A$, let $\impl{\mathit{xs}}\in A^{n}$ and let $\impl{\mathit{ys}}\in A^{n+ 1}$. Assume that $x= \mathit{ys}(0)$ \leanhyp{h}. Assume that $\mathit{xs}= (j\mapsto \mathit{ys}_{\Succ{j}})$ \leanhyp{t}. Then $\consT{x}{\mathit{xs}}= \mathit{ys}$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  funext i
+  cases i using Fin.cases with
+  | zero => exact h
+  | succ j => exact congrFun t j
+\end{leanproof}
+
+\begin{leansetting}
+Let $\impl{m,n}\in \Nats{}$, let $A$ be an $S$-algebra and let $\rho\in A^{m}$.
+\end{leansetting}
+
+\begin{leanlemma}[name={eval_nil}, kind={theorem}]
+$(i\mapsto \eval{\rho}{\leanas{\nilT{}}{\Terms{S}{m}^{0}}(i)})= \nilT{}$.
+\leansketch{From \leancite{Lemma}{nil_ext}.}
+\end{leanlemma}
+\begin{leanproof}
+:= (nil_ext _).symm
+\end{leanproof}
+
+\begin{leanlemma}[name={eval_cons}, kind={theorem}]
+Let $t\in \Terms{S}{m}$ and let $\mathit{ts}\in \Terms{S}{m}^{n}$. Then $(i\mapsto \eval{\rho}{\consT{t}{\mathit{ts}}(i)})= \consT{\eval{\rho}{t}}{i\mapsto \eval{\rho}{\mathit{ts}_{i}}}$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  funext i
+  cases i using Fin.cases <;> rfl
+\end{leanproof}
+
+\leanend{Equational}
+\end{document}

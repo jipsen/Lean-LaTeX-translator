@@ -1,0 +1,77 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{twoway}[2026/12/25 page layout of the two-way Lean format, for general Lean files]
+\RequirePackage{amsmath,amssymb,xcolor,xparse,comment,newunicodechar,keyval,fancyvrb,fvextra,etoolbox}
+\RequirePackage[colorlinks,linkcolor=blue!50!black]{hyperref}
+\RequirePackage{words}
+% \leandocsfalse hides the comments of the Lean file, \leansketchesfalse the proof sketches
+\newif\ifleandocs \leandocstrue
+\newif\ifleansketches \leansketchestrue
+\newif\ifleanattrs \leanattrsfalse
+\newcounter{leanitem}
+\newcommand{\leanunit}{}
+\newcommand{\leantag}[1]{{\footnotesize\ttfamily\color{gray}\catcode`\_=12 \endlinechar=-1 \scantokens{#1}}}
+\define@key{lean}{name}{\def\lean@name{#1}}
+\define@key{lean}{attr}{\ifleanattrs\def\lean@attr{\detokenize{#1}}\fi}
+\define@key{lean}{kind}{}\define@key{lean}{private}{}\define@key{lean}{style}{}
+\newcommand{\lean@head}[2]{\par\medskip\def\lean@name{}\let\lean@attr\@empty\setkeys{lean}{#2}%
+  \refstepcounter{leanitem}\noindent\textbf{#1 \theleanitem.}%
+  \ifx\lean@name\@empty\else\expandafter\lean@lab\expandafter{\lean@name}\hfill\expandafter\leantag\expandafter{\lean@name}\fi
+  \ifx\lean@attr\@empty\else\par\nobreak\noindent{\footnotesize\ttfamily\color{gray}@[\lean@attr]}\fi
+  \par\nobreak\noindent\ignorespaces}
+\newcommand{\lean@lab}[1]{\label{lean:\leanunit:\detokenize{#1}}}
+\NewDocumentEnvironment{leanlemma}{O{}}{\lean@head{Lemma}{#1}}{\par}
+\NewDocumentEnvironment{leandefinition}{O{}}{\lean@head{Definition}{#1}}{\par}
+\NewDocumentEnvironment{leaninstance}{O{}}{\lean@head{Proposition}{#1}}{\par}
+\NewDocumentEnvironment{leanclass}{O{}}{\lean@head{Definition}{#1}}{\par}
+\NewDocumentEnvironment{leaninductive}{O{}}{\lean@head{Definition}{#1}}{\par}
+\newenvironment{leansetting}{\par\medskip\noindent\textbf{Setting.}\ \itshape\ignorespaces}{\par}
+\newenvironment{leanfields}{\begin{list}{}{\leftmargin=6.8em \labelwidth=6.4em \labelsep=.4em \itemsep=1pt \parsep=0pt \topsep=3pt \def\makelabel##1{##1\hfil}}}{\end{list}}
+\newcommand{\leanfield}[1]{\item[\leantag{#1}]}
+\newcommand{\leanline}{\item[]\hskip-3.8em\ignorespaces}
+\newcommand{\leandoc}[1]{\ifleandocs{\par\noindent\footnotesize\color{black!65}\ignorespaces#1\par}\noindent\fi\ignorespaces}
+\newcommand{\leancode}[1]{{\ttfamily #1}}
+\newcommand{\leantick}{\textasciigrave}
+\newcommand{\leanhyp}[1]{{\footnotesize\ttfamily\color{gray}(#1)}}
+\newcommand{\leanhypi}[2]{\leanhyp{#2}}
+\newcommand{\leangives}[1]{This gives #1}
+\newcommand{\leanname}[1]{\leantag{#1}}
+\newcommand{\leancite}[2]{#1~\ref{lean:\leanunit:\detokenize{#2}}}
+\newcommand{\leansketch}[1]{\ifleansketches\par\nobreak\noindent{\small\color{black!65}\textit{Proof sketch.} #1\par}\fi}
+% what the format keeps and the page does not show: kinds of brackets and universes
+\newcommand{\impl}[1]{#1}
+\newcommand{\strict}[1]{#1}
+\newcommand{\univ}[1]{}
+% terms
+\newcommand{\leanblank}[1]{\ifblank{#1}{\_}{#1}}
+\newcommand{\leanslot}[1]{\cdot}
+\newcommand{\leanmem}{\in}
+\newcommand{\leanas}[2]{#1}
+\newcommand{\leanop}[1]{\mathrm{#1}}
+\newcommand{\leansort}[1]{\ifstrequal{#1}{Prop}{\mathrm{Prop}}{\mathrm{Set}}}
+\newcommand{\leanprf}[1]{{\color{gray}\checkmark}}
+\newcommand{\leanterm}[1]{\text{\ttfamily\footnotesize #1}}
+\newenvironment{leanremark}[1][]{\par\medskip\begingroup\small\color{black!75}\noindent\ignorespaces}{\par\endgroup}
+\newcommand{\leanhead}[2]{\par\smallskip\noindent{\normalsize\color{black}\textbf{#2}}\par\noindent}
+\newcommand{\leannamespace}[1]{\par\bigskip\noindent{\footnotesize\color{gray}\textsc{names in} \texttt{#1}\ \hrulefill}\par}
+\newcommand{\leansection}[1]{\par\bigskip\noindent{\footnotesize\color{gray}\textsc{section} \texttt{#1}\ \hrulefill}\par}
+\newcommand{\leanend}[1]{\par\medskip\noindent{\footnotesize\color{gray}\hrulefill\ \textsc{end of} \texttt{#1}}\par}
+\newenvironment{leannosentence}[1][]{\lean@head{Lean code}{#1}}{\par}
+\newcommand{\leanwhy}[1]{{\small\color{black!65}Shown as code: #1.}}
+\DefineVerbatimEnvironment{leansource}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,xleftmargin=1em}
+\excludecomment{leanproof}
+\excludecomment{leancommand}
+\excludecomment{leanheader}
+\excludecomment{leanstamps}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+% long formulas may break after a comma
+\AtBeginDocument{\mathchardef\leancomma=\mathcode`\, \mathcode`\,="8000 }
+{\catcode`\,=\active \gdef,{\leancomma\penalty200 }}
+\relpenalty=50 \binoppenalty=100
+\newcommand{\lean@u}[2]{\newunicodechar{#1}{\ensuremath{#2}}}
+\lean@u{⊔}{\sqcup}\lean@u{⊓}{\sqcap}\lean@u{≤}{\le}\lean@u{≥}{\ge}\lean@u{≠}{\ne}\lean@u{∈}{\in}
+\lean@u{∧}{\wedge}\lean@u{∨}{\vee}\lean@u{→}{\to}\lean@u{←}{\leftarrow}\lean@u{↔}{\leftrightarrow}\lean@u{↦}{\mapsto}
+\lean@u{∀}{\forall}\lean@u{∃}{\exists}\lean@u{⟨}{\langle}\lean@u{⟩}{\rangle}\lean@u{↑}{\uparrow}\lean@u{×}{\times}\lean@u{∘}{\circ}\lean@u{¬}{\lnot}
+\lean@u{⦃}{\{\!|}\lean@u{⦄}{|\!\}}\lean@u{α}{\alpha}\lean@u{β}{\beta}\lean@u{γ}{\gamma}\lean@u{ι}{\iota}\lean@u{π}{\pi}\lean@u{φ}{\varphi}
+\lean@u{ρ}{\rho}\lean@u{σ}{\sigma}\lean@u{τ}{\tau}\lean@u{θ}{\theta}\lean@u{ν}{\nu}\lean@u{∪}{\cup}\lean@u{⊆}{\subseteq}\lean@u{𝕍}{\mathbb V}\lean@u{⊢}{\vdash}
+\lean@u{₀}{_0}\lean@u{₁}{_1}\lean@u{₂}{_2}\lean@u{ℕ}{\mathbb N}\lean@u{ℤ}{\mathbb Z}\lean@u{·}{\cdot}\lean@u{▸}{\triangleright}\lean@u{«}{\ll}\lean@u{»}{\gg}

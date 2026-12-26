@@ -1,0 +1,45 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{twoway}[2026/12/25 page layout of the two-way Lean format, second trial]
+\RequirePackage{amsmath,amssymb,xcolor,xparse,comment,newunicodechar,keyval}
+\RequirePackage[colorlinks,linkcolor=blue!50!black]{hyperref}
+% \leandocsfalse hides Mathlib's own remarks
+\newif\ifleandocs \leandocstrue
+\newcounter{leanitem}[section]
+\renewcommand{\theleanitem}{\thesection.\arabic{leanitem}}
+% names are read again with _ as an ordinary character, so that h₁ and le_sup_left both print
+\newcommand{\leantag}[1]{{\footnotesize\ttfamily\color{gray}\catcode`\_=12 \endlinechar=-1 \scantokens{#1}}}
+% The options are read by Lean. The reader sees only the Lean name, in gray.
+\define@key{lean}{name}{\def\lean@name{#1}}
+\define@key{lean}{attr}{}\define@key{lean}{carrier}{}\define@key{lean}{universe}{}
+\define@key{lean}{instance}{}\define@key{lean}{implicit}{}\define@key{lean}{explicit}{}
+\define@key{lean}{order}{}\define@key{lean}{protected}{}
+\newcommand{\lean@head}[2]{\par\medskip\def\lean@name{}\setkeys{lean}{#2}%
+  \refstepcounter{leanitem}\noindent\textbf{#1 \theleanitem.}%
+  \ifx\lean@name\@empty\hfill\leantag{unnamed instance}\else
+    \expandafter\lean@lab\expandafter{\lean@name}\hfill\expandafter\leantag\expandafter{\lean@name}\fi
+  \par\nobreak\noindent\ignorespaces}
+\newcommand{\lean@lab}[1]{\label{lean:\detokenize{#1}}}
+\NewDocumentEnvironment{leanlemma}{O{}}{\lean@head{Lemma}{#1}}{\par}
+\NewDocumentEnvironment{leandefinition}{O{}}{\lean@head{Construction}{#1}}{\par}
+\NewDocumentEnvironment{leaninstance}{O{}}{\lean@head{Proposition}{#1}}{\par}
+\NewDocumentEnvironment{leanclass}{O{}}{\lean@head{Definition}{#1}}{\par}
+\NewDocumentEnvironment{leanalias}{O{}}{\lean@head{Names}{#1}}{\par}
+\newenvironment{leanfields}{\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}{\end{itemize}}
+\newcommand{\leanfield}[1]{\item[]\hskip-\leftmargin\makebox[7.2em][l]{\leantag{#1}}\ignorespaces}
+\newcommand{\leandoc}[1]{\ifleandocs{\par\noindent\footnotesize\color{black!65}\ignorespaces#1\par}\noindent\fi\ignorespaces}
+\newcommand{\leancode}[1]{{\ttfamily #1}}
+\newcommand{\leantick}{\textasciigrave}
+\newcommand{\leanhyp}[1]{\leantag{(#1)}}
+\newcommand{\leanname}[1]{\leantag{#1}}
+\newcommand{\leanref}[1]{Lemma~\ref{lean:\detokenize{#1}}}
+\newcommand{\leangenerated}[1]{#1}
+\newcommand{\leandual}[2]{\par\nobreak\noindent{\small\textit{Dual} \leantag{#1}. #2}}
+\newcommand{\leansays}[2]{\par\nobreak\noindent{\small\leantag{#1}. #2}}
+\newcommand{\leanite}[3]{\left(#2\text{ if }#1,\text{ else }#3\right)}
+% Lean proofs and Lean set-up commands stay in the file and are not printed
+\excludecomment{leanproof}
+\excludecomment{leancommand}
+\setlength{\emergencystretch}{2em}
+\newunicodechar{⊔}{\ensuremath{\vee}}\newunicodechar{⊓}{\ensuremath{\wedge}}
+\newunicodechar{≤}{\ensuremath{\le}}\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{₁}{\ensuremath{_1}}\newunicodechar{₂}{\ensuremath{_2}}

@@ -1,0 +1,57 @@
+theorems written in Mathlib/Order/Lattice.lean: 102
+statement comes back identical: 49
+of these, attributes and proof are also accepted by Lean: 49
+needed no note on binder kind or order: 46; a note on kinds: 3; a note on order: 2
+  outside: Antitone.map_sup: variable f of type α → β
+  outside: Antitone.map_sup_le: variable f of type α → β
+  outside: Antitone.max: variable f of type α → β
+  outside: Antitone.sup: variable f of type α → β
+  outside: AntitoneOn.map_sup: variable f of type α → β
+  outside: AntitoneOn.max: variable f of type α → β
+  outside: AntitoneOn.of_map_inf: variable f of type α → β
+  outside: AntitoneOn.sup: variable f of type α → β
+  outside: Function.update_sup: variable π of type ι → Type u_2
+  outside: Lattice.ext: variable A of type Lattice α
+  outside: Monotone.le_map_sup: variable f of type α → β
+  outside: Monotone.map_sup: variable f of type α → β
+  outside: Monotone.max: variable f of type α → β
+  outside: Monotone.of_le_map_sup: variable f of type α → β
+  outside: Monotone.of_left_le_map_sup: variable f of type α → β
+  outside: Monotone.of_map_sup: variable f of type α → β
+  outside: Monotone.sup: variable f of type α → β
+  outside: MonotoneOn.map_sup: variable f of type α → β
+  outside: MonotoneOn.max: variable f of type α → β
+  outside: MonotoneOn.of_map_sup: variable f of type α → β
+  outside: MonotoneOn.sup: variable f of type α → β
+  outside: Pi.sup_apply: variable α' of type ι → Type u_2
+  outside: Pi.sup_def: variable α' of type ι → Type u_2
+  outside: Prod.fst_sup: explicit carrier α
+  outside: Prod.mk_sup_mk: explicit carrier α
+  outside: Prod.snd_sup: explicit carrier α
+  outside: Prod.sup_def: explicit carrier α
+  outside: Prod.swap_sup: explicit carrier α
+  outside: SemilatticeSup.dual_dual: explicit carrier α
+  outside: SemilatticeSup.ext: variable A of type SemilatticeSup α
+  outside: SemilatticeSup.ext_sup: variable A of type SemilatticeSup α
+  outside: Subtype.coe_sup: variable P of type α → Prop
+  outside: Subtype.mk_sup_mk: variable P of type α → Prop
+  outside: exists_and_iff_of_antitone: variable P of type α → Prop
+  outside: exists_and_iff_of_monotone: variable P of type α → Prop
+  outside: exists_ge_and_iff_exists: variable P of type α → Prop
+  outside: exists_le_and_iff_exists: variable P of type α → Prop
+  outside: inf_eq_minDefault: instance DecidableLE α
+  outside: ite_le_sup: variable P of type Prop
+  outside: le_iff_exists_sup: no LaTeX for the construction «term∃_,_»
+  outside: le_sup_iff: no LaTeX for the construction Lean.Parser.Term.app
+  outside: left_lt_sup: no LaTeX for the construction «term¬_»
+  outside: lt_sup_iff: no LaTeX for the construction Lean.Parser.Term.app
+  outside: max_max_max_comm: no LaTeX for the construction Lean.Parser.Term.app
+  outside: ofDual_max: variable a of type αᵒᵈ
+  outside: ofDual_sup: no noun for the class Min
+  outside: right_lt_sup: no LaTeX for the construction «term¬_»
+  outside: semilatticeSup_mk'_partialOrder_eq_semilatticeInf_mk'_partialOrder: no noun for the class Max
+  outside: sup_eq_maxDefault: instance DecidableLE α
+  outside: sup_ind: variable p of type α → Prop
+  outside: sup_lt_iff: no LaTeX for the construction Lean.Parser.Term.app
+  outside: toDual_max: no LaTeX for the construction Lean.Parser.Term.app
+  outside: toDual_sup: no noun for the class Max

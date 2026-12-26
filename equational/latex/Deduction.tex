@@ -1,0 +1,218 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{\vspace{-3.5em}Deduction}
+\date{From \texttt{Equational/Deduction.lean}, printed by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+import Equational.Core
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{Terms on arbitrary generators and equational deduction}
+
+Each defining identity still has its original finite context. Substituting
+terms for those variables lets the same theory act on any generator type.
+The deduction rules include all substitution instances of the axioms.
+Substitution in an entire derivation is then an admissible rule.
+\end{leanremark}
+
+\leannamespace{Equational}
+
+\begin{leancommand}
+universe s u v w
+\end{leancommand}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{X}$ be a set\univ{Type u}, let $\impl{Y}$ be a set\univ{Type v}, let $\impl{Z}$ be a set\univ{Type w}, let $\impl{A}$ be a set\univ{Type v}, let $\impl{B}$ be a set\univ{Type w} and let $\impl{n}\in \Nats{}$.
+\end{leansetting}
+
+\begin{leaninductive}[name={TermOn}, kind={inductive}]
+\leandoc{Finitary terms with variables ranging over an arbitrary type.}
+Let $S$ be a signature\univ{Type s} and let $X$ be a set\univ{Type u}. Define $\TermsOn{S}{X}$ by the rules:
+\begin{leanfields}
+\leanfield{var} Let $x\in X$. \leangives{$\genVar{x}$}.
+\leanfield{app} Let $\impl{n}\in \Nats{}$, let $f\in S_{n}$ and let $\mathit{args}\in \TermsOn{S}{X}^{n}$. \leangives{$\genApp{f}{\mathit{args}}$}.
+\end{leanfields}
+\end{leaninductive}
+
+\begin{leaninstance}[name={TermOn.ops}, kind={instance}]
+Define $\leanop{TermOn.ops}$, an $S$-algebra structure on $\TermsOn{S}{X}$, by setting:
+\begin{leanfields}
+\leanline $\leanop{act}:=\genApp{\leanslot{}}{\leanslot{}}$.
+\end{leanfields}
+\end{leaninstance}
+
+\begin{leandefinition}[name={Term.instantiate}, kind={def}]
+\leandoc{Replace each variable of a defining term by a term on X.}
+Let $\sigma\in \TermsOn{S}{X}^{n}$ and let $t\in \Terms{S}{n}$. Define $\inst{\sigma}{t}\in \TermsOn{S}{X}$ as $\eval{\sigma}{t}$.
+\end{leandefinition}
+
+\leannamespace{TermOn}
+
+\begin{leandefinition}[name={eval}, kind={def}]
+Let $A$ be an $S$-algebra and let $\rho\colon X\to A$. Define $\evalOn{\rho}{\leanslot{}}\colon \TermsOn{S}{X}\to A$ by the equations:
+\begin{leanfields}
+\leanline $\evalOn{\rho}{\genVar{x}}:=\rho(x)$.
+\leanline $\evalOn{\rho}{\genApp{f}{\mathit{ts}}}:=\act{f}{j\mapsto \evalOn{\rho}{\mathit{ts}_{j}}}$.
+\end{leanfields}
+\end{leandefinition}
+
+\begin{leandefinition}[name={subst}, kind={def}]
+Let $\sigma\colon X\to \TermsOn{S}{Y}$ and let $t\in \TermsOn{S}{X}$. Define $\subst{\sigma}{t}\in \TermsOn{S}{Y}$ as $\evalOn{\sigma}{t}$.
+\end{leandefinition}
+
+\begin{leanlemma}[name={eval_preserves}, kind={theorem}]
+Let $A$ be an $S$-algebra and let $\rho\colon X\to A$. Then $\leanas{\evalOn{\rho}{\leanslot{}}}{\TermsOn{S}{X}\to A}$ preserves the operations of $S$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  fun {_} _ _ => rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={map_eval}, kind={theorem}]
+Let $A$ be an $S$-algebra, let $B$ be an $S$-algebra and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{hh}. Let $\rho\colon X\to A$ and let $t\in \TermsOn{S}{X}$. Then $h(\evalOn{\rho}{t})= \evalOn{h\circ \rho}{t}$.
+\leansketch{Induction on $t$.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction t with
+  | var => rfl
+  | app f ts ih =>
+    exact (hh f (fun j => eval ρ (ts j))).trans (congrArg (Ops.act f) (funext ih))
+\end{leanproof}
+
+\begin{leanlemma}[name={eval_instantiate}, kind={theorem}]
+Let $A$ be an $S$-algebra, let $\rho\colon X\to A$, let $\sigma\in \TermsOn{S}{X}^{n}$ and let $t\in \Terms{S}{n}$. Then $\evalOn{\rho}{\inst{\sigma}{t}}= \eval{\evalOn{\rho}{\leanslot{}}\circ \sigma}{t}$.
+\leansketch{From \leanname{map_eval} and \leancite{Lemma}{eval_preserves}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  Equational.map_eval _ (eval_preserves ρ) σ t
+\end{leanproof}
+
+\begin{leanlemma}[name={eval_subst}, kind={theorem}]
+Let $\impl{D}$ be a set\univ{Type w}, let $D$ be an $S$-algebra, let $\rho\colon Y\to D$, let $\sigma\colon X\to \TermsOn{S}{Y}$ and let $t\in \TermsOn{S}{X}$. Then $\evalOn{\rho}{\subst{\sigma}{t}}= \evalOn{\evalOn{\rho}{\leanslot{}}\circ \sigma}{t}$.
+\leansketch{From \leancite{Lemma}{map_eval} and \leancite{Lemma}{eval_preserves}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  map_eval _ (eval_preserves ρ) σ t
+\end{leanproof}
+
+\begin{leanlemma}[name={subst_var}, kind={theorem}, attr={simp}]
+Let $\sigma\colon X\to \TermsOn{S}{Y}$ and let $x\in X$. Then $\subst{\sigma}{\genVar{x}}= \sigma(x)$.
+\leansketch{By definition.}
+\end{leanlemma}
+\begin{leanproof}
+:= rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={subst_id}, kind={theorem}, attr={simp}]
+Let $t\in \TermsOn{S}{X}$. Then $\subst{\genVar{\leanslot{}}}{t}= t$.
+\leansketch{Induction on $t$.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction t with
+  | var => rfl
+  | app f ts ih => exact congrArg (app f) (funext ih)
+\end{leanproof}
+
+\begin{leanlemma}[name={subst_subst}, kind={theorem}]
+Let $\sigma\colon X\to \TermsOn{S}{Y}$, let $\tau\colon Y\to \TermsOn{S}{Z}$ and let $t\in \TermsOn{S}{X}$. Then $\subst{\tau}{\subst{\sigma}{t}}= \subst{\subst{\tau}{\leanslot{}}\circ \sigma}{t}$.
+\leansketch{From \leancite{Lemma}{eval_subst}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eval_subst τ σ t
+\end{leanproof}
+
+\begin{leanlemma}[name={subst_instantiate}, kind={theorem}]
+Let $\tau\colon X\to \TermsOn{S}{Y}$, let $\sigma\in \TermsOn{S}{X}^{n}$ and let $t\in \Terms{S}{n}$. Then $\subst{\tau}{\inst{\sigma}{t}}= \inst{\subst{\tau}{\leanslot{}}\circ \sigma}{t}$.
+\leansketch{From \leancite{Lemma}{eval_instantiate}.}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eval_instantiate τ σ t
+\end{leanproof}
+
+\leanend{TermOn}
+
+\begin{leaninductive}[name={Derives}, kind={inductive}]
+\leandoc{Equational proofs, with arbitrary simultaneous instantiation of axioms.}
+Let $\impl{S}$ be a signature\univ{Type s}, let $T$ be a theory of signature $S$ and let $\impl{X}$ be a set\univ{Type u}. Define $\Proves{T}{\leanslot{}}{\leanslot{}}\colon \TermsOn{S}{X}\to \TermsOn{S}{X}\to \leansort{Prop}$ by the rules:
+\begin{leanfields}
+\leanfield{axiom\_} Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Assume that $\Axm{T}{n}{l}{r}$ \leanhyp{e}. Let $\sigma\in \TermsOn{S}{X}^{n}$. Then $\Proves{T}{\inst{\sigma}{l}}{\inst{\sigma}{r}}$.
+\leanfield{refl} Let $t\in \TermsOn{S}{X}$. Then $\Proves{T}{t}{t}$.
+\leanfield{symm} Let $\impl{p,q}\in \TermsOn{S}{X}$. Then if $\Proves{T}{p}{q}$, then $\Proves{T}{q}{p}$.
+\leanfield{trans} Let $\impl{p,q,r}\in \TermsOn{S}{X}$. Then if $\Proves{T}{p}{q}$ and $\Proves{T}{q}{r}$, then $\Proves{T}{p}{r}$.
+\leanfield{congr} Let $\impl{n}\in \Nats{}$, let $f\in S_{n}$ and let $\impl{p,q}\in \TermsOn{S}{X}^{n}$. Assume that for all $i\in \Below{n}$, $\Proves{T}{p_{i}}{q_{i}}$ \leanhyp{h}. Then $\Proves{T}{\genApp{f}{p}}{\genApp{f}{q}}$.
+\end{leanfields}
+\end{leaninductive}
+
+\leannamespace{Derives}
+
+\begin{leansetting}
+Let $\impl{T,U}$ be theories of signature $S$ and let $\impl{l,r}\in \TermsOn{S}{X}$.
+\end{leansetting}
+
+\begin{leanlemma}[name={subst}, kind={theorem}]
+\leandoc{A proof remains valid after substituting terms in a new variable type.}
+Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Let $\sigma\colon X\to \TermsOn{S}{Y}$. Then $\Proves{T}{\subst{\sigma}{l}}{\subst{\sigma}{r}}$.
+\leansketch{Induction on $d$, with \leancite{Lemma}{subst_instantiate}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction d with
+  | axiom_ e τ =>
+    rw [TermOn.subst_instantiate, TermOn.subst_instantiate]
+    exact .axiom_ e _
+  | refl => exact .refl _
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  | congr f _ ih => exact .congr f ih
+\end{leanproof}
+
+\begin{leanlemma}[name={mono}, kind={theorem}]
+Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Assume that for all $\strict{m}\in \Nats{}$ and all $\strict{a,b}\in \Terms{S}{m}$, if $\Axm{T}{m}{a}{b}$, then $\Axm{U}{m}{a}{b}$ \leanhyp{incl}. Then $\Proves{U}{l}{r}$.
+\leansketch{Induction on $d$.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  induction d with
+  | axiom_ e τ => exact .axiom_ (incl e) τ
+  | refl => exact .refl _
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  | congr f _ ih => exact .congr f ih
+\end{leanproof}
+
+\begin{leanlemma}[name={sound}, kind={theorem}]
+\leandoc{Every derivation is valid under every valuation in every model,
+independently of the universes of the signature, variables and carrier.}
+Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Then $\evalOnIn{A}{a}{\rho}{l}= \evalOnIn{A}{a}{\rho}{r}$.
+\leansketch{Induction on $d$, with \leancite{Lemma}{eval_instantiate}, \leanname{Models.holds} and \leanname{Model.laws}.}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  letI := a.ops
+  induction d with
+  | axiom_ e τ =>
+    rw [TermOn.eval_instantiate, TermOn.eval_instantiate]
+    exact @Models.holds S T A a.ops a.laws _ _ _ e _
+  | refl => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  | congr f _ ih => exact congrArg (Ops.act f) (funext ih)
+\end{leanproof}
+
+\leanend{Derives}
+
+\leanend{Equational}
+\end{document}

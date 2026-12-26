@@ -1,0 +1,471 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{roundtrip}
+\newunicodechar{₁}{\ensuremath{_1}}\newunicodechar{₂}{\ensuremath{_2}}
+\title{Trial of the two-way format}
+\date{Lemmas of Mathlib's \texttt{Order/Lattice.lean}, printed by Lean and read back by Lean}
+\author{}
+\begin{document}
+\maketitle
+\leannames{L=α}{u}
+\begin{leanlemma}[name={le_sup_left}, attr={to_dual (attr := simp) inf_le_left}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\le a\vee b$.
+\leangenerated{\leandual{inf_le_left}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b\le a$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  SemilatticeSup.le_sup_left a b
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={le_sup_right}, attr={to_dual (attr := simp) inf_le_right}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $b\le a\vee b$.
+\leangenerated{\leandual{inf_le_right}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b\le b$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  SemilatticeSup.le_sup_right a b
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_le}, attr={to_dual (reorder := a b c) le_inf}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le c$ and $b\le c$, then $a\vee b\le c$.
+\leangenerated{\leandual{le_inf}{Let $L$ be a meet-semilattice and let $c,a,b\in L$. If $c\le a$ and $c\le b$, then $c\le a\wedge b$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  SemilatticeSup.sup_le a b c
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={le_sup_of_le_left}, attr={to_dual inf_le_of_left_le}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $c\le a$ \leanhyp{h}, then $c\le a\vee b$.
+\leangenerated{\leandual{inf_le_of_left_le}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $a\le c$ \leanhyp{h}, then $a\wedge b\le c$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_trans h le_sup_left
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={le_sup_of_le_right}, attr={to_dual inf_le_of_right_le}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $c\le b$ \leanhyp{h}, then $c\le a\vee b$.
+\leangenerated{\leandual{inf_le_of_right_le}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $b\le c$ \leanhyp{h}, then $a\wedge b\le c$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_trans h le_sup_right
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={lt_sup_of_lt_left}, attr={to_dual inf_lt_of_left_lt}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $c<a$ \leanhyp{h}, then $c<a\vee b$.
+\leangenerated{\leandual{inf_lt_of_left_lt}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $a<c$ \leanhyp{h}, then $a\wedge b<c$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  h.trans_le le_sup_left
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={lt_sup_of_lt_right}, attr={to_dual inf_lt_of_right_lt}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $c<b$ \leanhyp{h}, then $c<a\vee b$.
+\leangenerated{\leandual{inf_lt_of_right_lt}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $b<c$ \leanhyp{h}, then $a\wedge b<c$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  h.trans_le le_sup_right
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_le_iff}, attr={to_dual (attr := simp) (reorder := a b c) le_inf_iff}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee b\le c$ if and only if $a\le c$ and $b\le c$.
+\leangenerated{\leandual{le_inf_iff}{Let $L$ be a meet-semilattice and let $c,a,b\in L$. Then $c\le a\wedge b$ if and only if $c\le a$ and $c\le b$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun h : a ⊔ b ≤ c => ⟨le_trans le_sup_left h, le_trans le_sup_right h⟩,
+   fun ⟨h₁, h₂⟩ => sup_le h₁ h₂⟩
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_eq_left}, attr={to_dual (attr := simp)}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\vee b=a$ if and only if $b\le a$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_antisymm_iff.trans <| by simp
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_eq_right}, attr={to_dual (attr := simp)}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\vee b=b$ if and only if $a\le b$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_antisymm_iff.trans <| by simp
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={left_eq_sup}, attr={to_dual (attr := simp)}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a=a\vee b$ if and only if $b\le a$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eq_comm.trans sup_eq_left
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={right_eq_sup}, attr={to_dual (attr := simp)}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $b=a\vee b$ if and only if $a\le b$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eq_comm.trans sup_eq_right
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={left_or_right_lt_sup}, attr={to_dual inf_lt_left_or_right}]
+Let $L$ be a join-semilattice and let $a,b\in L$. If $a\ne b$ \leanhyp{h}, then $a<a\vee b\mathbin{\mathrm{or}} b<a\vee b$.
+\leangenerated{\leandual{inf_lt_left_or_right}{Let $L$ be a meet-semilattice and let $a,b\in L$. If $a\ne b$ \leanhyp{h}, then $a\wedge b<a\mathbin{\mathrm{or}} a\wedge b<b$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  h.not_le_or_not_ge.symm.imp left_lt_sup.2 right_lt_sup.2
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_le_sup}, attr={to_dual (attr := gcongr)}]
+Let $L$ be a join-semilattice and let $a,b,c,d\in L$. If $a\le b$ \leanhyp{h₁} and $c\le d$ \leanhyp{h₂}, then $a\vee c\le b\vee d$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_le (le_sup_of_le_left h₁) (le_sup_of_le_right h₂)
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_le_sup_left}, attr={to_dual (reorder := h₁ c)}, explicit={c}, order={a,b,h₁,c}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le b$ \leanhyp{h₁}, then $c\vee a\le c\vee b$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_le_sup le_rfl h₁
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_le_sup_right}, attr={to_dual (reorder := h₁ c)}, explicit={c}, order={a,b,h₁,c}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le b$ \leanhyp{h₁}, then $a\vee c\le b\vee c$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_le_sup h₁ le_rfl
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_idem}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a\in L$. Then $a\vee a=a$.
+\end{leanlemma}
+\begin{leanproof}
+:= by simp
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_comm}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\vee b=b\vee a$.
+\end{leanlemma}
+\begin{leanproof}
+:= by apply le_antisymm <;> simp
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_assoc}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=a\vee (b\vee c)$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eq_of_forall_ge_iff fun x => by simp only [sup_le_iff]; rw [and_assoc]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_left_right_swap}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=(c\vee b)\vee a$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_comm, sup_comm a, sup_assoc]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_left_idem}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\vee (a\vee b)=a\vee b$.
+\end{leanlemma}
+\begin{leanproof}
+:= by simp
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_right_idem}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $(a\vee b)\vee b=a\vee b$.
+\end{leanlemma}
+\begin{leanproof}
+:= by simp
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_left_comm}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee (b\vee c)=b\vee (a\vee c)$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [← sup_assoc, ← sup_assoc, @sup_comm α _ a]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_right_comm}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=(a\vee c)\vee b$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_assoc, sup_assoc, sup_comm b]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_sup_sup_comm}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c,d\in L$. Then $(a\vee b)\vee (c\vee d)=(a\vee c)\vee (b\vee d)$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_assoc, sup_left_comm b, ← sup_assoc]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_rotate}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=(b\vee c)\vee a$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_assoc, sup_comm]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_rotate'}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee (b\vee c)=b\vee (c\vee a)$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_comm, sup_assoc]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_sup_distrib_left}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee (b\vee c)=(a\vee b)\vee (a\vee c)$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_sup_sup_comm, sup_idem]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_sup_distrib_right}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=(a\vee c)\vee (b\vee c)$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_sup_sup_comm, sup_idem]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_congr_left}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $b\le a\vee c$ \leanhyp{hb} and $c\le a\vee b$ \leanhyp{hc}, then $a\vee b=a\vee c$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (sup_le le_sup_left hb).antisymm <| sup_le le_sup_left hc
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_congr_right}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le b\vee c$ \leanhyp{ha} and $b\le a\vee c$ \leanhyp{hb}, then $a\vee c=b\vee c$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (sup_le ha le_sup_right).antisymm <| sup_le hb le_sup_right
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_eq_sup_iff_left}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee b=a\vee c$ if and only if $b\le a\vee c$ and $c\le a\vee b$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun h => ⟨h ▸ le_sup_right, h.symm ▸ le_sup_right⟩, fun h => sup_congr_left h.1 h.2⟩
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_eq_sup_iff_right}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee c=b\vee c$ if and only if $a\le b\vee c$ and $b\le a\vee c$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun h => ⟨h ▸ le_sup_left, h.symm ▸ le_sup_left⟩, fun h => sup_congr_right h.1 h.2⟩
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_eq_sup_mono_left}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c,d\in L$. If $a\vee b=a\vee c$ \leanhyp{h} and $a\le d$ \leanhyp{had}, then $d\vee b=d\vee c$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_eq_sup_iff_left] at *
+  exact h.imp (le_trans · (sup_le_sup_right had _)) (le_trans · (sup_le_sup_right had _))
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_eq_sup_mono_right}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c,d\in L$. If $a\vee c=b\vee c$ \leanhyp{h} and $c\le d$ \leanhyp{hcd}, then $a\vee d=b\vee d$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_eq_sup_iff_right] at *
+  refine h.imp ?_ ?_ <;> intro h' <;> grw [hcd] at h' <;> assumption
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={Ne.lt_sup_or_lt_sup}, attr={to_dual inf_lt_or_inf_lt}]
+Let $L$ be a join-semilattice and let $a,b\in L$. If $a\ne b$ \leanhyp{hab}, then $a<a\vee b\mathbin{\mathrm{or}} b<a\vee b$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  hab.symm.not_le_or_not_ge.imp left_lt_sup.2 right_lt_sup.2
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={inf_le_sup}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\wedge b\le a\vee b$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  inf_le_left.trans le_sup_left
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_le_inf}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\vee b\le a\wedge b$ if and only if $a=b$.
+\end{leanlemma}
+\begin{leanproof}
+:= by simp [le_antisymm_iff, and_comm]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_inf_le}, attr={to_dual le_inf_sup}]
+Let $L$ be a lattice and let $a,b,c\in L$. Then $a\vee (b\wedge c)\le (a\vee b)\wedge (a\vee c)$.
+\leangenerated{\leandual{le_inf_sup}{Let $L$ be a lattice and let $a,b,c\in L$. Then $(a\wedge b)\vee (a\wedge c)\le a\wedge (b\vee c)$.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_inf (sup_le_sup_left inf_le_left _) (sup_le_sup_left inf_le_right _)
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={inf_sup_self}, attr={to_dual}, implicit={a,b}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\wedge (a\vee b)=a$.
+\end{leanlemma}
+\begin{leanproof}
+:= by simp
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_eq_iff_inf_eq}, attr={to_dual}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\vee b=b$ if and only if $a\wedge b=a$.
+\end{leanlemma}
+\begin{leanproof}
+:= by rw [sup_eq_right, ← inf_eq_left]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={le_sup_inf}]
+Let $L$ be a distributive lattice and let $x,y,z\in L$. Then $(x\vee y)\wedge (x\vee z)\le x\vee (y\wedge z)$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  DistribLattice.le_sup_inf x y z
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_inf_left}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $a\vee (b\wedge c)=(a\vee b)\wedge (a\vee c)$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_antisymm sup_inf_le le_sup_inf
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={sup_inf_right}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $(a\wedge b)\vee c=(a\vee c)\wedge (b\vee c)$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  simp only [sup_inf_left, sup_comm _ c]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={inf_sup_left}, attr={to_dual existing}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $a\wedge (b\vee c)=(a\wedge b)\vee (a\wedge c)$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  calc
+    a ⊓ (b ⊔ c) = a ⊓ (a ⊔ c) ⊓ (b ⊔ c) := by rw [inf_sup_self]
+    _ = a ⊓ (a ⊓ b ⊔ c) := by simp only [inf_assoc, sup_inf_right]
+    _ = (a ⊔ a ⊓ b) ⊓ (a ⊓ b ⊔ c) := by rw [sup_inf_self]
+    _ = (a ⊓ b ⊔ a) ⊓ (a ⊓ b ⊔ c) := by rw [sup_comm]
+    _ = a ⊓ b ⊔ a ⊓ c := by rw [sup_inf_left]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={inf_sup_le}, attr={to_dual existing le_sup_inf}]
+Let $L$ be a distributive lattice and let $x,y,z\in L$. Then $x\wedge (y\vee z)\le (x\wedge y)\vee (x\wedge z)$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [inf_sup_left]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={inf_sup_right}, attr={to_dual existing}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $(a\vee b)\wedge c=(a\wedge c)\vee (b\wedge c)$.
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  simp only [inf_sup_left, inf_comm _ c]
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={le_of_inf_le_sup_le}, attr={to_dual self (reorder := x y, h₁ h₂)}]
+Let $L$ be a distributive lattice and let $x,y,z\in L$. If $x\wedge z\le y\wedge z$ \leanhyp{h₁} and $x\vee z\le y\vee z$ \leanhyp{h₂}, then $x\le y$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  calc
+    x ≤ y ⊓ z ⊔ x := le_sup_right
+    _ = (y ⊔ x) ⊓ (x ⊔ z) := by rw [sup_inf_right, sup_comm x]
+    _ ≤ (y ⊔ x) ⊓ (y ⊔ z) := inf_le_inf_left _ h₂
+    _ = y ⊔ x ⊓ z := by rw [← sup_inf_left]
+    _ ≤ y ⊔ y ⊓ z := sup_le_sup_left h₁ _
+    _ ≤ _ := sup_le (le_refl y) inf_le_left
+\end{leanproof}
+
+\leannames{L=α}{u}
+\begin{leanlemma}[name={eq_of_inf_eq_sup_eq}, attr={to_dual self (reorder := h₁ h₂)}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. If $b\wedge a=c\wedge a$ \leanhyp{h₁} and $b\vee a=c\vee a$ \leanhyp{h₂}, then $b=c$.
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_antisymm (le_of_inf_le_sup_le (le_of_eq h₁) (le_of_eq h₂))
+    (le_of_inf_le_sup_le (le_of_eq h₁.symm) (le_of_eq h₂.symm))
+\end{leanproof}
+\end{document}

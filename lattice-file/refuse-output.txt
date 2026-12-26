@@ -1,0 +1,36 @@
+undeclared letter in a lemma
+   \begin{leanlemma}[name={sup_le}, attr={to_dual (reorder := a b c) le_i: d is not declared
+undeclared structure under ≤
+   \begin{leanlemma}[name={SemilatticeSup.ext}, attr={to_dual (reorder :=: C is not declared as a structure
+unknown symbol
+   \begin{leanlemma}[name={le_sup_left}, attr={to_dual (attr := simp) inf: + is not in the symbol table
+two relations in a row
+   \begin{leanlemma}[name={le_sup_right}, attr={to_dual (attr := simp) in: two relations in a row
+a noun outside the table
+   \begin{leandefinition}[name={SemilatticeSup.mk'}, attr={instance_reduc: expected a noun of the table, found: commutative band . If for all
+an axiom with a letter that has no "for all"
+   \begin{leanclass}[name={SemilatticeSup}, fields={le_sup_left,le_sup_ri: b is not declared in the axiom le_sup_left
+an adjective outside the table
+   \begin{leaninstance}[attr={to_dual}]: expected an adjective of the table, found: self-absorbing .
+a missing full stop
+   \begin{leanlemma}[name={SemilatticeSup.dual_dual}, attr={to_dual}, uni: expected ".", found: the end
+free prose added after a lemma
+   \begin{leanlemma}[name={le_sup_right}, attr={to_dual (attr := simp) in: expected the end of the item, found: This is clear .
+text between items
+   cannot read: Next we name the two directions.
+   Text of your own goes between \begin{leanremark} and \end{leanremark}.
+a set that is not declared
+   \begin{leanlemma}[name={Monotone.le_map_sup}, attr={to_dual map_inf_le: N is not declared as a set
+a member of a family with the wrong index
+   \begin{leaninstance}[attr={to_dual}, carrier={L=α'}, universe={*}]: the product runs over i, but its member has the index j
+an element of a subset, with two readings
+   \begin{leanlemma}[name={MonotoneOn.map_sup}, attr={to_dual}, order={L,: $x,y\in s$ has two readings: an element of the whole set with the hypothesis $x,y\in s$, or an element of s taken as a set of its own. For the first write "let $x,y\in L$", with the whole set in place of L, and "If $x,y\in s$"; for the second write "let $x,y\in \{x\in L\mid x\in s\}$" (s is a subset)
+a function outside the table
+   \begin{leanlemma}[name={ofDual_sup}, attr={to_dual (attr := simp)}]: flip is not a function of the table
+a relation without words
+   \begin{leandefinition}[name={Lattice.toLinearOrder}, kind={abbrev}, ex: expected a condition on ≤, found: dense . Then $L$ is a
+an option with an unknown name
+   \begin{leanlemma}[name={inf_le_sup}, simp={yes}]: unknown option simp
+a lemma without its Lean proof
+   \begin{leanlemma}[name={inf_le_sup}]: leanproof must follow the item at once
+refused: 17 of 17

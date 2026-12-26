@@ -1,0 +1,2306 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{twoway}
+\title{Lattices}
+\date{From Mathlib's \texttt{Order/Lattice.lean}, printed by Lean and read back by Lean}
+\author{}
+\begin{document}
+\maketitle
+\begin{leanheader}
+/-
+Copyright (c) 2017 Johannes Hölzl. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Johannes Hölzl
+-/
+module
+
+public import Mathlib.Data.Bool.Basic
+public import Mathlib.Logic.Pairwise
+public import Mathlib.Order.Monotone.Basic
+public import Mathlib.Order.ULift
+
+import Mathlib.Tactic.GRewrite
+\end{leanheader}
+
+\begin{leanremark}[style={module}]
+\leanhead{1}{(Semi-)lattices}
+
+Semilattices are partially ordered sets with join (least upper bound, or \leancode{sup}) or meet (greatest
+lower bound, or \leancode{inf}) operations. Lattices are posets that are both join-semilattices and
+meet-semilattices.
+
+Distributive lattices are lattices which satisfy any of four equivalent distributivity properties,
+of \leancode{sup} over \leancode{inf}, on the left or on the right.
+
+\leanhead{2}{Main declarations}
+
+\leanitem{}\leancode{SemilatticeSup}: a type class for join semilattices
+\leanitem{}\leancode{SemilatticeSup.mk'}: an alternative constructor for \leancode{SemilatticeSup} via proofs that \leancode{⊔} is
+  commutative, associative and idempotent.
+\leanitem{}\leancode{SemilatticeInf}: a type class for meet semilattices
+\leanitem{}\leancode{SemilatticeSup.mk'}: an alternative constructor for \leancode{SemilatticeInf} via proofs that \leancode{⊓} is
+  commutative, associative and idempotent.
+
+\leanitem{}\leancode{Lattice}: a type class for lattices
+\leanitem{}\leancode{Lattice.mk'}: an alternative constructor for \leancode{Lattice} via proofs that \leancode{⊔} and \leancode{⊓} are
+  commutative, associative and satisfy a pair of "absorption laws".
+
+\leanitem{}\leancode{DistribLattice}: a type class for distributive lattices.
+
+\leanhead{2}{Notation}
+
+\leanitem{}\leancode{a ⊔ b}: the supremum or join of \leancode{a} and \leancode{b}
+\leanitem{}\leancode{a ⊓ b}: the infimum or meet of \leancode{a} and \leancode{b}
+
+\leanhead{2}{TODO}
+
+\leanitem{}(Semi-)lattice homomorphisms
+\leanitem{}Alternative constructors for distributive lattices from the other distributive properties
+
+\leanhead{2}{Tags}
+
+semilattice, lattice
+\end{leanremark}
+
+\begin{leancommand}
+@[expose] public section
+\end{leancommand}
+
+\begin{leancommand}
+universe u v w
+\end{leancommand}
+
+\begin{leancommand}
+variable {α : Type u} {β : Type v}
+\end{leancommand}
+
+\section{Join-semilattices}
+
+\begin{leanclass}[name={SemilatticeSup}, fields={le_sup_left,le_sup_right,sup_le}]
+\leandoc{ A \leancode{SemilatticeSup} is a join-semilattice, that is, a partial order
+  with a join (a.k.a. lub / least upper bound, sup / supremum) operation
+  \leancode{⊔} which is the least element larger than both factors. }
+A \emph{join-semilattice} is a partially ordered set $L$ with
+\begin{leanfields}
+\leanfield{sup} a binary operation $\operatorname{sup}$ on $L$.
+\leandoc{ The binary supremum, used to derive \leancode{Max α} }
+\leanfield{le_sup_left} for all $a,b\in L$, $a\le \operatorname{sup}(a,b)$.
+\leandoc{ The supremum is an upper bound on the first argument }
+\leanfield{le_sup_right} for all $a,b\in L$, $b\le \operatorname{sup}(a,b)$.
+\leandoc{ The supremum is an upper bound on the second argument }
+\leanfield{sup_le} for all $a,b,c\in L$, if $a\le c$ and $b\le c$, then $\operatorname{sup}(a,b)\le c$.
+\leandoc{ The supremum is the \emph{least} upper bound }
+\end{leanfields}
+\end{leanclass}
+
+\begin{leanclass}[name={SemilatticeInf}, attr={to_dual}, fields={inf_le_left,inf_le_right,le_inf}]
+\leandoc{ A \leancode{SemilatticeInf} is a meet-semilattice, that is, a partial order
+  with a meet (a.k.a. glb / greatest lower bound, inf / infimum) operation
+  \leancode{⊓} which is the greatest element smaller than both factors. }
+A \emph{meet-semilattice} is a partially ordered set $L$ with
+\begin{leanfields}
+\leanfield{inf} a binary operation $\operatorname{inf}$ on $L$.
+\leandoc{ The binary infimum, used to derive \leancode{Min α} }
+\leanfield{inf_le_left} for all $a,b\in L$, $\operatorname{inf}(a,b)\le a$.
+\leandoc{ The infimum is a lower bound on the first argument }
+\leanfield{inf_le_right} for all $a,b\in L$, $\operatorname{inf}(a,b)\le b$.
+\leandoc{ The infimum is a lower bound on the second argument }
+\leanfield{le_inf} for all $a,b,c\in L$, if $a\le b$ and $a\le c$, then $a\le \operatorname{inf}(b,c)$.
+\leandoc{ The infimum is the \emph{greatest} lower bound }
+\end{leanfields}
+\end{leanclass}
+
+\begin{leancommand}
+attribute [to_dual existing] SemilatticeSup.casesOn
+\end{leancommand}
+
+\begin{leaninstance}[name={SemilatticeSup.toMax}, attr={to_dual}]
+Let $L$ be a join-semilattice. Then $L$ is a set with a join operation, where $a\vee b:=\operatorname{sup}(a,b)$.
+\leangenerated{\leandual{SemilatticeInf.toMin}{Let $L$ be a meet-semilattice. Then $L$ is a set with a meet operation, where $a\wedge b:=\operatorname{inf}(a,b)$.}}
+\end{leaninstance}
+\begin{leanproof}
+
+\end{leanproof}
+
+\begin{leanremark}[style={line}]
+Note: it is not possible for \leancode{to\_dual} to translate \leancode{le a b := a ⊔ b = b} consistently.
+\end{leanremark}
+
+\begin{leandefinition}[name={SemilatticeSup.mk'}, attr={instance_reducible}, universe={L=*}]
+\leandoc{
+A type with a commutative, associative and idempotent binary \leancode{sup} operation has the structure of a
+join-semilattice.
+
+The partial order is defined so that \leancode{a ≤ b} unfolds to \leancode{a ⊔ b = b}; cf. \leancode{sup\_eq\_right}.
+}
+Let $L$ be a set with a join operation. If for all $a,b\in L$, $a\vee b=b\vee a$ \leanhyp{sup_comm} and for all $a,b,c\in L$, $(a\vee b)\vee c=a\vee (b\vee c)$ \leanhyp{sup_assoc} and for all $a\in L$, $a\vee a=a$ \leanhyp{sup_idem}, then $L$ is a join-semilattice, where $\operatorname{sup}(a,b):=a\vee b$ and $a\le b:\Leftrightarrow a\vee b=b$.
+\end{leandefinition}
+\begin{leanproof}
+  le_refl := sup_idem
+  le_trans a b c hab hbc := by rw [← hbc, ← sup_assoc, hab]
+  le_antisymm a b hab hba := by rwa [← hba, sup_comm]
+  le_sup_left a b := by rw [← sup_assoc, sup_idem]
+  le_sup_right a b := by rw [sup_comm, sup_assoc, sup_idem]
+  sup_le a b c hac hbc := by rwa [sup_assoc, hbc]
+\end{leanproof}
+
+\begin{leandefinition}[name={SemilatticeInf.mk'}, attr={instance_reducible}, universe={L=*}]
+\leandoc{
+A type with a commutative, associative and idempotent binary \leancode{inf} operation has the structure of a
+meet-semilattice.
+
+The partial order is defined so that \leancode{a ≤ b} unfolds to \leancode{b ⊓ a = a}; cf. \leancode{inf\_eq\_right}.
+}
+Let $L$ be a set with a meet operation. If for all $a,b\in L$, $a\wedge b=b\wedge a$ \leanhyp{inf_comm} and for all $a,b,c\in L$, $(a\wedge b)\wedge c=a\wedge (b\wedge c)$ \leanhyp{inf_assoc} and for all $a\in L$, $a\wedge a=a$ \leanhyp{inf_idem}, then $L$ is a meet-semilattice, where $\operatorname{inf}(a,b):=a\wedge b$ and $b\le a:\Leftrightarrow a\wedge b=b$.
+\end{leandefinition}
+\begin{leanproof}
+  le_refl := inf_idem
+  le_trans c b a hbc hab := by rw [← hbc, ← inf_assoc, hab]
+  le_antisymm a b hba hab := by rwa [← hba, inf_comm]
+  inf_le_left a b := by rw [← inf_assoc, inf_idem]
+  inf_le_right a b := by rw [inf_comm, inf_assoc, inf_idem]
+  le_inf a b c hac hbc := by rwa [inf_assoc, hbc]
+\end{leanproof}
+
+\begin{leancommand}
+section SemilatticeSup
+\end{leancommand}
+
+\begin{leancommand}
+variable [SemilatticeSup α] {a b c d : α}
+\end{leancommand}
+
+\begin{leanlemma}[name={le_sup_left}, attr={to_dual (attr := simp) inf_le_left}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\le a\vee b$.
+\leangenerated{\leandual{inf_le_left}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b\le a$.}}
+\leangenerated{\leansketch{From \leancite{Definition}{SemilatticeSup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  SemilatticeSup.le_sup_left a b
+\end{leanproof}
+
+\begin{leanlemma}[name={le_sup_right}, attr={to_dual (attr := simp) inf_le_right}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $b\le a\vee b$.
+\leangenerated{\leandual{inf_le_right}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b\le b$.}}
+\leangenerated{\leansketch{From \leancite{Definition}{SemilatticeSup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  SemilatticeSup.le_sup_right a b
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_le}, attr={to_dual (reorder := a b c) le_inf}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le c$ and $b\le c$, then $a\vee b\le c$.
+\leangenerated{\leandual{le_inf}{Let $L$ be a meet-semilattice and let $c,a,b\in L$. If $c\le a$ and $c\le b$, then $c\le a\wedge b$.}}
+\leangenerated{\leansketch{From \leancite{Definition}{SemilatticeSup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  SemilatticeSup.sup_le a b c
+\end{leanproof}
+
+\begin{leanlemma}[name={le_sup_of_le_left}, attr={to_dual inf_le_of_left_le}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $c\le a$ \leanhyp{h}, then $c\le a\vee b$.
+\leangenerated{\leandual{inf_le_of_left_le}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $a\le c$ \leanhyp{h}, then $a\wedge b\le c$.}}
+\leangenerated{\leansketch{From \leanname{le_trans} and \leancite{Lemma}{le_sup_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_trans h le_sup_left
+\end{leanproof}
+
+\begin{leanlemma}[name={le_sup_of_le_right}, attr={to_dual inf_le_of_right_le}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $c\le b$ \leanhyp{h}, then $c\le a\vee b$.
+\leangenerated{\leandual{inf_le_of_right_le}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $b\le c$ \leanhyp{h}, then $a\wedge b\le c$.}}
+\leangenerated{\leansketch{From \leanname{le_trans} and \leancite{Lemma}{le_sup_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_trans h le_sup_right
+\end{leanproof}
+
+\begin{leanlemma}[name={lt_sup_of_lt_left}, attr={to_dual inf_lt_of_left_lt}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $c<a$ \leanhyp{h}, then $c<a\vee b$.
+\leangenerated{\leandual{inf_lt_of_left_lt}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $a<c$ \leanhyp{h}, then $a\wedge b<c$.}}
+\leangenerated{\leansketch{From \leanname{LT.lt.trans_le} and \leancite{Lemma}{le_sup_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  h.trans_le le_sup_left
+\end{leanproof}
+
+\begin{leanlemma}[name={lt_sup_of_lt_right}, attr={to_dual inf_lt_of_right_lt}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $c<b$ \leanhyp{h}, then $c<a\vee b$.
+\leangenerated{\leandual{inf_lt_of_right_lt}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $b<c$ \leanhyp{h}, then $a\wedge b<c$.}}
+\leangenerated{\leansketch{From \leanname{LT.lt.trans_le} and \leancite{Lemma}{le_sup_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  h.trans_le le_sup_right
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_le_iff}, attr={to_dual (attr := simp) (reorder := a b c) le_inf_iff}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee b\le c$ if and only if $a\le c$ and $b\le c$.
+\leangenerated{\leandual{le_inf_iff}{Let $L$ be a meet-semilattice and let $c,a,b\in L$. Then $c\le a\wedge b$ if and only if $c\le a$ and $c\le b$.}}
+\leangenerated{\leansketch{From \leanname{le_trans}, \leancite{Lemma}{le_sup_left}, \leancite{Lemma}{le_sup_right} and \leancite{Lemma}{sup_le}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun h : a ⊔ b ≤ c => ⟨le_trans le_sup_left h, le_trans le_sup_right h⟩,
+   fun ⟨h₁, h₂⟩ => sup_le h₁ h₂⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_eq_left}, attr={to_dual (attr := simp)}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\vee b=a$ if and only if $b\le a$.
+\leangenerated{\leandual{inf_eq_left}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b=a$ if and only if $a\le b$.}}
+\leangenerated{\leansketch{From \leanname{le_antisymm_iff}, by simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_antisymm_iff.trans <| by simp
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_eq_right}, attr={to_dual (attr := simp)}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\vee b=b$ if and only if $a\le b$.
+\leangenerated{\leandual{inf_eq_right}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b=b$ if and only if $b\le a$.}}
+\leangenerated{\leansketch{From \leanname{le_antisymm_iff}, by simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_antisymm_iff.trans <| by simp
+\end{leanproof}
+
+\begin{leanlemma}[name={left_eq_sup}, attr={to_dual (attr := simp)}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a=a\vee b$ if and only if $b\le a$.
+\leangenerated{\leandual{left_eq_inf}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a=a\wedge b$ if and only if $a\le b$.}}
+\leangenerated{\leansketch{From \leanname{eq_comm} and \leancite{Lemma}{sup_eq_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eq_comm.trans sup_eq_left
+\end{leanproof}
+
+\begin{leanlemma}[name={right_eq_sup}, attr={to_dual (attr := simp)}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $b=a\vee b$ if and only if $a\le b$.
+\leangenerated{\leandual{right_eq_inf}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $b=a\wedge b$ if and only if $b\le a$.}}
+\leangenerated{\leansketch{From \leanname{eq_comm} and \leancite{Lemma}{sup_eq_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eq_comm.trans sup_eq_right
+\end{leanproof}
+
+\begin{leanalias}[name={le_of_sup_eq'}]
+The two directions of \leanref{sup_eq_left} are \leanname{le_of_sup_eq'} and, conversely, \leanname{sup_of_le_left}.
+\leangenerated{\leansays{le_of_sup_eq'}{Let $L$ be a join-semilattice and let $a,b\in L$. If $a\vee b=a$, then $b\le a$.}}
+\leangenerated{\leansays{sup_of_le_left}{Let $L$ be a join-semilattice and let $a,b\in L$. If $b\le a$, then $a\vee b=a$.}}
+\end{leanalias}
+
+\begin{leanalias}[name={le_of_sup_eq}]
+The two directions of \leanref{sup_eq_right} are \leanname{le_of_sup_eq} and, conversely, \leanname{sup_of_le_right}.
+\leangenerated{\leansays{le_of_sup_eq}{Let $L$ be a join-semilattice and let $a,b\in L$. If $a\vee b=b$, then $a\le b$.}}
+\leangenerated{\leansays{sup_of_le_right}{Let $L$ be a join-semilattice and let $a,b\in L$. If $a\le b$, then $a\vee b=b$.}}
+\end{leanalias}
+
+\begin{leancommand}
+attribute [to_dual (attr := simp)] sup_of_le_left sup_of_le_right
+\end{leancommand}
+
+\begin{leancommand}
+attribute [to_dual le_of_inf_eq'] le_of_sup_eq
+\end{leancommand}
+
+\begin{leancommand}
+attribute [to_dual le_of_inf_eq] le_of_sup_eq'
+\end{leancommand}
+
+\begin{leanlemma}[name={left_lt_sup}, attr={to_dual (attr := simp) inf_lt_left}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a<a\vee b$ if and only if $b\nleq a$.
+\leangenerated{\leandual{inf_lt_left}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b<a$ if and only if $a\nleq b$.}}
+\leangenerated{\leansketch{From \leanname{LE.le.lt_iff_ne}, \leancite{Lemma}{le_sup_left}, \leanname{not_congr} and \leancite{Lemma}{left_eq_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_sup_left.lt_iff_ne.trans <| not_congr left_eq_sup
+\end{leanproof}
+
+\begin{leanlemma}[name={right_lt_sup}, attr={to_dual (attr := simp) inf_lt_right}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $b<a\vee b$ if and only if $a\nleq b$.
+\leangenerated{\leandual{inf_lt_right}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b<b$ if and only if $b\nleq a$.}}
+\leangenerated{\leansketch{From \leanname{LE.le.lt_iff_ne}, \leancite{Lemma}{le_sup_right}, \leanname{not_congr} and \leancite{Lemma}{right_eq_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_sup_right.lt_iff_ne.trans <| not_congr right_eq_sup
+\end{leanproof}
+
+\begin{leanlemma}[name={left_or_right_lt_sup}, attr={to_dual inf_lt_left_or_right}]
+Let $L$ be a join-semilattice and let $a,b\in L$. If $a\ne b$ \leanhyp{h}, then $a<a\vee b$ or $b<a\vee b$.
+\leangenerated{\leandual{inf_lt_left_or_right}{Let $L$ be a meet-semilattice and let $a,b\in L$. If $a\ne b$ \leanhyp{h}, then $a\wedge b<a$ or $a\wedge b<b$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{left_lt_sup} and \leancite{Lemma}{right_lt_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  h.not_le_or_not_ge.symm.imp left_lt_sup.2 right_lt_sup.2
+\end{leanproof}
+
+\begin{leanlemma}[name={le_iff_exists_sup}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\le b$ if and only if there is $c\in L$ with $b=a\vee c$.
+\leangenerated{\leandual{le_iff_exists_inf}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $b\le a$ if and only if there is $c\in L$ with $b=a\wedge c$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_eq_right} and \leancite{Lemma}{le_sup_left}, by a distinction of cases.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  constructor
+  · intro h
+    exact ⟨b, (sup_eq_right.mpr h).symm⟩
+  · rintro ⟨c, rfl : _ = _ ⊔ _⟩
+    exact le_sup_left
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_le_sup}, attr={to_dual (attr := gcongr)}]
+Let $L$ be a join-semilattice and let $a,b,c,d\in L$. If $a\le b$ \leanhyp{h₁} and $c\le d$ \leanhyp{h₂}, then $a\vee c\le b\vee d$.
+\leangenerated{\leandual{inf_le_inf}{Let $L$ be a meet-semilattice and let $a,b,c,d\in L$. If $b\le a$ \leanhyp{h₁} and $d\le c$ \leanhyp{h₂}, then $b\wedge d\le a\wedge c$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_le}, \leancite{Lemma}{le_sup_of_le_left} and \leancite{Lemma}{le_sup_of_le_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_le (le_sup_of_le_left h₁) (le_sup_of_le_right h₂)
+\end{leanproof}
+
+\begin{leanremark}[style={line}]
+FIXME: these theorems use the wrong \leancode{left}/\leancode{right} naming convention.
+FIXME: the fact that the following theorems use \leancode{(reorder := h₁ c)} is not good.
+Instead, we should use a consistent argument ordering.
+\end{leanremark}
+
+\begin{leanlemma}[name={sup_le_sup_left}, attr={to_dual (reorder := h₁ c)}, explicit={c}, order={L,L.SemilatticeSup,a,b,h₁,c}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le b$ \leanhyp{h₁}, then $c\vee a\le c\vee b$.
+\leangenerated{\leandual{inf_le_inf_left}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $b\le a$ \leanhyp{h₁}, then $c\wedge b\le c\wedge a$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_le_sup} and \leanname{le_rfl}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_le_sup le_rfl h₁
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_le_sup_right}, attr={to_dual (reorder := h₁ c)}, explicit={c}, order={L,L.SemilatticeSup,a,b,h₁,c}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le b$ \leanhyp{h₁}, then $a\vee c\le b\vee c$.
+\leangenerated{\leandual{inf_le_inf_right}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $b\le a$ \leanhyp{h₁}, then $b\wedge c\le a\wedge c$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_le_sup} and \leanname{le_rfl}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_le_sup h₁ le_rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_idem}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a\in L$. Then $a\vee a=a$.
+\leangenerated{\leandual{inf_idem}{Let $L$ be a meet-semilattice and let $a\in L$. Then $a\wedge a=a$.}}
+\leangenerated{\leansketch{By simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by simp
+\end{leanproof}
+
+\begin{leaninstance}[attr={to_dual}]
+Let $L$ be a join-semilattice. Then the operation $\vee$ on $L$ is idempotent.
+\leangenerated{\leandual{instIdempotentOpMin_mathlib}{Let $L$ be a meet-semilattice. Then the operation $\wedge$ on $L$ is idempotent.}}
+\end{leaninstance}
+\begin{leanproof}
+:= ⟨sup_idem⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_comm}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\vee b=b\vee a$.
+\leangenerated{\leandual{inf_comm}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge b=b\wedge a$.}}
+\leangenerated{\leansketch{From \leanname{le_antisymm}, by simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by apply le_antisymm <;> simp
+\end{leanproof}
+
+\begin{leaninstance}[attr={to_dual}]
+Let $L$ be a join-semilattice. Then the operation $\vee$ on $L$ is commutative.
+\leangenerated{\leandual{instCommutativeMin_mathlib}{Let $L$ be a meet-semilattice. Then the operation $\wedge$ on $L$ is commutative.}}
+\end{leaninstance}
+\begin{leanproof}
+:= ⟨sup_comm⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_assoc}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=a\vee (b\vee c)$.
+\leangenerated{\leandual{inf_assoc}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $(a\wedge b)\wedge c=a\wedge (b\wedge c)$.}}
+\leangenerated{\leansketch{From \leanname{eq_of_forall_ge_iff} and \leanname{and_assoc}, by simplification and rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eq_of_forall_ge_iff fun x => by simp only [sup_le_iff]; rw [and_assoc]
+\end{leanproof}
+
+\begin{leaninstance}[attr={to_dual}]
+Let $L$ be a join-semilattice. Then the operation $\vee$ on $L$ is associative.
+\leangenerated{\leandual{instAssociativeMin_mathlib}{Let $L$ be a meet-semilattice. Then the operation $\wedge$ on $L$ is associative.}}
+\end{leaninstance}
+\begin{leanproof}
+:= ⟨sup_assoc⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_left_right_swap}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=(c\vee b)\vee a$.
+\leangenerated{\leandual{inf_left_right_swap}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $(a\wedge b)\wedge c=(c\wedge b)\wedge a$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_comm} and \leancite{Lemma}{sup_assoc}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_comm, sup_comm a, sup_assoc]
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_left_idem}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $a\vee (a\vee b)=a\vee b$.
+\leangenerated{\leandual{inf_left_idem}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $a\wedge (a\wedge b)=a\wedge b$.}}
+\leangenerated{\leansketch{By simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by simp
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_right_idem}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b\in L$. Then $(a\vee b)\vee b=a\vee b$.
+\leangenerated{\leandual{inf_right_idem}{Let $L$ be a meet-semilattice and let $a,b\in L$. Then $(a\wedge b)\wedge b=a\wedge b$.}}
+\leangenerated{\leansketch{By simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by simp
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_left_comm}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee (b\vee c)=b\vee (a\vee c)$.
+\leangenerated{\leandual{inf_left_comm}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $a\wedge (b\wedge c)=b\wedge (a\wedge c)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_assoc} and \leancite{Lemma}{sup_comm}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [← sup_assoc, ← sup_assoc, @sup_comm α _ a]
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_right_comm}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=(a\vee c)\vee b$.
+\leangenerated{\leandual{inf_right_comm}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $(a\wedge b)\wedge c=(a\wedge c)\wedge b$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_assoc} and \leancite{Lemma}{sup_comm}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_assoc, sup_assoc, sup_comm b]
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_sup_sup_comm}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c,d\in L$. Then $(a\vee b)\vee (c\vee d)=(a\vee c)\vee (b\vee d)$.
+\leangenerated{\leandual{inf_inf_inf_comm}{Let $L$ be a meet-semilattice and let $a,b,c,d\in L$. Then $(a\wedge b)\wedge (c\wedge d)=(a\wedge c)\wedge (b\wedge d)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_assoc} and \leancite{Lemma}{sup_left_comm}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_assoc, sup_left_comm b, ← sup_assoc]
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_rotate}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=(b\vee c)\vee a$.
+\leangenerated{\leandual{inf_rotate}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $(a\wedge b)\wedge c=(b\wedge c)\wedge a$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_assoc} and \leancite{Lemma}{sup_comm}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_assoc, sup_comm]
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_rotate'}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee (b\vee c)=b\vee (c\vee a)$.
+\leangenerated{\leandual{inf_rotate'}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $a\wedge (b\wedge c)=b\wedge (c\wedge a)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_comm} and \leancite{Lemma}{sup_assoc}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_comm, sup_assoc]
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_sup_distrib_left}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee (b\vee c)=(a\vee b)\vee (a\vee c)$.
+\leangenerated{\leandual{inf_inf_distrib_left}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $a\wedge (b\wedge c)=(a\wedge b)\wedge (a\wedge c)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_sup_sup_comm} and \leancite{Lemma}{sup_idem}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_sup_sup_comm, sup_idem]
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_sup_distrib_right}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $(a\vee b)\vee c=(a\vee c)\vee (b\vee c)$.
+\leangenerated{\leandual{inf_inf_distrib_right}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $(a\wedge b)\wedge c=(a\wedge c)\wedge (b\wedge c)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_sup_sup_comm} and \leancite{Lemma}{sup_idem}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_sup_sup_comm, sup_idem]
+\end{leanproof}
+
+\begin{leanremark}[style={line}]
+FIXME: These theorems use the wrong \leancode{left}/\leancode{right} naming convention.
+\end{leanremark}
+
+\begin{leanlemma}[name={sup_congr_left}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $b\le a\vee c$ \leanhyp{hb} and $c\le a\vee b$ \leanhyp{hc}, then $a\vee b=a\vee c$.
+\leangenerated{\leandual{inf_congr_left}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $a\wedge c\le b$ \leanhyp{hb} and $a\wedge b\le c$ \leanhyp{hc}, then $a\wedge b=a\wedge c$.}}
+\leangenerated{\leansketch{From \leanname{LE.le.antisymm}, \leancite{Lemma}{sup_le} and \leancite{Lemma}{le_sup_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (sup_le le_sup_left hb).antisymm <| sup_le le_sup_left hc
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_congr_right}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. If $a\le b\vee c$ \leanhyp{ha} and $b\le a\vee c$ \leanhyp{hb}, then $a\vee c=b\vee c$.
+\leangenerated{\leandual{inf_congr_right}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. If $b\wedge c\le a$ \leanhyp{ha} and $a\wedge c\le b$ \leanhyp{hb}, then $a\wedge c=b\wedge c$.}}
+\leangenerated{\leansketch{From \leanname{LE.le.antisymm}, \leancite{Lemma}{sup_le} and \leancite{Lemma}{le_sup_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (sup_le ha le_sup_right).antisymm <| sup_le hb le_sup_right
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_eq_sup_iff_left}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee b=a\vee c$ if and only if $b\le a\vee c$ and $c\le a\vee b$.
+\leangenerated{\leandual{inf_eq_inf_iff_left}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $a\wedge b=a\wedge c$ if and only if $a\wedge c\le b$ and $a\wedge b\le c$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{le_sup_right} and \leancite{Lemma}{sup_congr_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun h => ⟨h ▸ le_sup_right, h.symm ▸ le_sup_right⟩, fun h => sup_congr_left h.1 h.2⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_eq_sup_iff_right}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c\in L$. Then $a\vee c=b\vee c$ if and only if $a\le b\vee c$ and $b\le a\vee c$.
+\leangenerated{\leandual{inf_eq_inf_iff_right}{Let $L$ be a meet-semilattice and let $a,b,c\in L$. Then $a\wedge c=b\wedge c$ if and only if $b\wedge c\le a$ and $a\wedge c\le b$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{le_sup_left} and \leancite{Lemma}{sup_congr_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun h => ⟨h ▸ le_sup_left, h.symm ▸ le_sup_left⟩, fun h => sup_congr_right h.1 h.2⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_eq_sup_mono_left}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c,d\in L$. If $a\vee b=a\vee c$ \leanhyp{h} and $a\le d$ \leanhyp{had}, then $d\vee b=d\vee c$.
+\leangenerated{\leandual{inf_eq_inf_mono_left}{Let $L$ be a meet-semilattice and let $a,b,c,d\in L$. If $a\wedge b=a\wedge c$ \leanhyp{h} and $d\le a$ \leanhyp{had}, then $d\wedge b=d\wedge c$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_eq_sup_iff_left}, \leanname{le_trans} and \leancite{Lemma}{sup_le_sup_right}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_eq_sup_iff_left] at *
+  exact h.imp (le_trans · (sup_le_sup_right had _)) (le_trans · (sup_le_sup_right had _))
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_eq_sup_mono_right}, attr={to_dual}]
+Let $L$ be a join-semilattice and let $a,b,c,d\in L$. If $a\vee c=b\vee c$ \leanhyp{h} and $c\le d$ \leanhyp{hcd}, then $a\vee d=b\vee d$.
+\leangenerated{\leandual{inf_eq_inf_mono_right}{Let $L$ be a meet-semilattice and let $a,b,c,d\in L$. If $a\wedge c=b\wedge c$ \leanhyp{h} and $d\le c$ \leanhyp{hcd}, then $a\wedge d=b\wedge d$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_eq_sup_iff_right}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [sup_eq_sup_iff_right] at *
+  refine h.imp ?_ ?_ <;> intro h' <;> grw [hcd] at h' <;> assumption
+\end{leanproof}
+
+\begin{leanlemma}[name={Ne.lt_sup_or_lt_sup}, attr={to_dual inf_lt_or_inf_lt}]
+Let $L$ be a join-semilattice and let $a,b\in L$. If $a\ne b$ \leanhyp{hab}, then $a<a\vee b$ or $b<a\vee b$.
+\leangenerated{\leandual{Ne.inf_lt_or_inf_lt}{Let $L$ be a meet-semilattice and let $a,b\in L$. If $a\ne b$ \leanhyp{hab}, then $a\wedge b<a$ or $a\wedge b<b$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{left_lt_sup} and \leancite{Lemma}{right_lt_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  hab.symm.not_le_or_not_ge.imp left_lt_sup.2 right_lt_sup.2
+\end{leanproof}
+
+\begin{leanlemma}[name={ite_le_sup}, attr={to_dual inf_le_ite}, explicit={a,b}]
+Let $L$ be a join-semilattice, let $a,b\in L$ and let $P$ be a decidable statement. Then $\leanite{P}{a}{b}\le a\vee b$.
+\leangenerated{\leandual{inf_le_ite}{Let $L$ be a meet-semilattice, let $a,b\in L$ and let $P$ be a decidable statement. Then $a\wedge b\le \leanite{P}{a}{b}$.}}
+\leangenerated{\leansketch{From \leanname{ite_eq_left}, \leancite{Lemma}{le_sup_left}, \leanname{ite_eq_right} and \leancite{Lemma}{le_sup_right}, by a distinction of cases.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  if h : P then (ite_eq_left h).trans_le le_sup_left else (ite_eq_right h).trans_le le_sup_right
+\end{leanproof}
+
+\begin{leanlemma}[name={SemilatticeSup.ext_sup}, attr={to_dual (reorder := H (x y))}, universe={L=*}, implicit={A,B}, order={L,A,B,H,x,y}]
+Let $L$ be a set, let $A,B$ be join-semilattice structures on $L$ and let $x,y\in L$. If for all $x,y\in L$, $x\le_{A}y$ if and only if $x\le_{B}y$ \leanhyp{H}, then $x\vee_{A}y=x\vee_{B}y$.
+\leangenerated{\leandual{SemilatticeInf.ext_inf}{Let $L$ be a set, let $A,B$ be meet-semilattice structures on $L$ and let $x,y\in L$. If for all $y,x\in L$, $y\le_{A}x$ if and only if $y\le_{B}x$ \leanhyp{H}, then $x\wedge_{A}y=x\wedge_{B}y$.}}
+\leangenerated{\leansketch{From \leanname{eq_of_forall_ge_iff} and \leancite{Lemma}{sup_le_iff}, by simplification and rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  eq_of_forall_ge_iff fun c => by simp only [sup_le_iff]; rw [← H, @sup_le_iff α A, H, H]
+\end{leanproof}
+
+\begin{leanlemma}[name={SemilatticeSup.ext}, attr={to_dual (reorder := H (x y))}, universe={L=*}, implicit={A,B}]
+Let $L$ be a set and let $A,B$ be join-semilattice structures on $L$. If for all $x,y\in L$, $x\le_{A}y$ if and only if $x\le_{B}y$ \leanhyp{H}, then $A=B$.
+\leangenerated{\leandual{SemilatticeInf.ext}{Let $L$ be a set and let $A,B$ be meet-semilattice structures on $L$. If for all $y,x\in L$, $y\le_{A}x$ if and only if $y\le_{B}x$ \leanhyp{H}, then $A=B$.}}
+\leangenerated{\leansketch{From \leanname{PartialOrder.ext} and \leancite{Lemma}{SemilatticeSup.ext_sup}, by a distinction of cases.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  cases A
+  cases B
+  cases PartialOrder.ext H
+  congr
+  ext; apply SemilatticeSup.ext_sup H
+\end{leanproof}
+
+\begin{leaninstance}[name={OrderDual.instSemilatticeSup}, attr={to_dual}, universe={L=*}, instance={L=h}, explicit={L}]
+Let $L$ be a meet-semilattice. Then $L^{\partial}$ is a join-semilattice, where $\operatorname{sup}(a,b):=\operatorname{inf}(a,b)$.
+\leangenerated{\leandual{OrderDual.instSemilatticeInf}{Let $L$ be a join-semilattice. Then $L^{\partial}$ is a meet-semilattice, where $\operatorname{inf}(a,b):=\operatorname{sup}(a,b)$.}}
+\end{leaninstance}
+\begin{leanproof}
+  le_sup_left := h.inf_le_left
+  le_sup_right := h.inf_le_right
+  sup_le _ _ _ := h.le_inf _ _ _
+\end{leanproof}
+
+\begin{leanlemma}[name={SemilatticeSup.dual_dual}, attr={to_dual}, universe={L=*}, instance={L=H}, explicit={L}]
+Let $L$ be a join-semilattice. Then $L^{\partial\partial}=L$ as join-semilattices.
+\leangenerated{\leandual{SemilatticeInf.dual_dual}{Let $L$ be a meet-semilattice. Then $L^{\partial\partial}=L$ as meet-semilattices.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{SemilatticeSup.ext}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  SemilatticeSup.ext fun _ _ => Iff.rfl
+\end{leanproof}
+
+\begin{leancommand}
+end SemilatticeSup
+\end{leancommand}
+
+\section{Lattices}
+
+\begin{leanclass}[name={Lattice}]
+\leandoc{ A lattice is a join-semilattice which is also a meet-semilattice. }
+A \emph{lattice} is a join-semilattice $L$ that is also a meet-semilattice.
+\end{leanclass}
+
+\begin{leancommand}
+attribute [to_dual existing] Lattice.toSemilatticeInf
+\end{leancommand}
+
+\begin{leandefinition}[name={Lattice.mkDual}, attr={to_dual existing mk, instance_reducible}, universe={L=*}, explicit={sup}]
+\leandoc{ Auxiliary constructor for \leancode{to\_dual}. }
+Let $L$ be a meet-semilattice and let $\operatorname{sup}$ be a binary operation on $L$. If for all $a,b\in L$, $a\le \operatorname{sup}(a,b)$ \leanhyp{le_sup_left} and for all $a,b\in L$, $b\le \operatorname{sup}(a,b)$ \leanhyp{le_sup_right} and for all $a,b,c\in L$, if $a\le c$ and $b\le c$, then $\operatorname{sup}(a,b)\le c$ \leanhyp{sup_le}, then $L$ is a lattice.
+\leangenerated{\leandual{Lattice.mk}{Let $L$ be a join-semilattice and let $\operatorname{inf}$ be a binary operation on $L$. If for all $a,b\in L$, $\operatorname{inf}(a,b)\le a$ \leanhyp{inf_le_left} and for all $a,b\in L$, $\operatorname{inf}(a,b)\le b$ \leanhyp{inf_le_right} and for all $a,b,c\in L$, if $a\le b$ and $a\le c$, then $a\le \operatorname{inf}(b,c)$ \leanhyp{le_inf}, then $L$ is a lattice.}}
+\end{leandefinition}
+\begin{leanproof}
+  sup
+  le_sup_left
+  le_sup_right
+  sup_le
+\end{leanproof}
+
+\begin{leaninstance}[name={OrderDual.instLattice}, universe={L=*}, explicit={L}]
+Let $L$ be a lattice. Then $L^{\partial}$ is a lattice.
+\end{leaninstance}
+\begin{leanproof}
+
+\end{leanproof}
+
+\begin{leannosentence}[name={semilatticeSup_mk'_partialOrder_eq_semilatticeInf_mk'_partialOrder}]
+\leanwhy{no words for this equality of structures}
+\end{leannosentence}
+\begin{leansource}
+/-- The partial orders from `SemilatticeSup_mk'` and `SemilatticeInf_mk'` agree
+if `sup` and `inf` satisfy the lattice absorption laws `sup_inf_self` (`a ⊔ a ⊓ b = a`)
+and `inf_sup_self` (`a ⊓ (a ⊔ b) = a`). -/
+theorem semilatticeSup_mk'_partialOrder_eq_semilatticeInf_mk'_partialOrder
+    {α : Type*} [Max α] [Min α]
+    (sup_comm : ∀ a b : α, a ⊔ b = b ⊔ a) (sup_assoc : ∀ a b c : α, a ⊔ b ⊔ c = a ⊔ (b ⊔ c))
+    (sup_idem : ∀ a : α, a ⊔ a = a) (inf_comm : ∀ a b : α, a ⊓ b = b ⊓ a)
+    (inf_assoc : ∀ a b c : α, a ⊓ b ⊓ c = a ⊓ (b ⊓ c)) (inf_idem : ∀ a : α, a ⊓ a = a)
+    (sup_inf_self : ∀ a b : α, a ⊔ a ⊓ b = a) (inf_sup_self : ∀ a b : α, a ⊓ (a ⊔ b) = a) :
+    @SemilatticeSup.toPartialOrder _ (SemilatticeSup.mk' sup_comm sup_assoc sup_idem) =
+      @SemilatticeInf.toPartialOrder _ (SemilatticeInf.mk' inf_comm inf_assoc inf_idem) :=
+  PartialOrder.ext fun a b =>
+    show a ⊔ b = b ↔ b ⊓ a = a from
+      ⟨fun h => by rw [← h, inf_comm, inf_sup_self], fun h => by rw [← h, sup_comm, sup_inf_self]⟩
+\end{leansource}
+
+\begin{leandefinition}[name={Lattice.mk'}, attr={instance_reducible}, universe={L=*}]
+\leandoc{ A type with a pair of commutative and associative binary operations which satisfy two absorption
+laws relating the two operations has the structure of a lattice.
+
+The partial order is defined so that \leancode{a ≤ b} unfolds to \leancode{a ⊔ b = b}; cf. \leancode{sup\_eq\_right}.
+}
+Let $L$ be a set with a join operation and a meet operation. If for all $a,b\in L$, $a\vee b=b\vee a$ \leanhyp{sup_comm} and for all $a,b,c\in L$, $(a\vee b)\vee c=a\vee (b\vee c)$ \leanhyp{sup_assoc} and for all $a,b\in L$, $a\wedge b=b\wedge a$ \leanhyp{inf_comm} and for all $a,b,c\in L$, $(a\wedge b)\wedge c=a\wedge (b\wedge c)$ \leanhyp{inf_assoc} and for all $a,b\in L$, $a\vee (a\wedge b)=a$ \leanhyp{sup_inf_self} and for all $a,b\in L$, $a\wedge (a\vee b)=a$ \leanhyp{inf_sup_self}, then $L$ is a lattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:=
+  have sup_idem : ∀ b : α, b ⊔ b = b := fun b =>
+    calc
+      b ⊔ b = b ⊔ b ⊓ (b ⊔ b) := by rw [inf_sup_self]
+      _ = b := by rw [sup_inf_self]
+  have inf_idem : ∀ b : α, b ⊓ b = b := fun b =>
+    calc
+      b ⊓ b = b ⊓ (b ⊔ b ⊓ b) := by rw [sup_inf_self]
+      _ = b := by rw [inf_sup_self]
+  let semilatt_inf_inst := SemilatticeInf.mk' inf_comm inf_assoc inf_idem
+  let semilatt_sup_inst := SemilatticeSup.mk' sup_comm sup_assoc sup_idem
+  have partial_order_eq : @SemilatticeSup.toPartialOrder _ semilatt_sup_inst =
+                          @SemilatticeInf.toPartialOrder _ semilatt_inf_inst :=
+    semilatticeSup_mk'_partialOrder_eq_semilatticeInf_mk'_partialOrder _ _ _ _ _ _
+      sup_inf_self inf_sup_self
+  { semilatt_sup_inst, semilatt_inf_inst with
+    inf_le_left := fun a b => by
+      rw [partial_order_eq]
+      apply inf_le_left,
+    inf_le_right := fun a b => by
+      rw [partial_order_eq]
+      apply inf_le_right,
+    le_inf := fun a b c => by
+      rw [partial_order_eq]
+      apply le_inf }
+\end{leanproof}
+
+\begin{leancommand}
+section Lattice
+\end{leancommand}
+
+\begin{leancommand}
+variable [Lattice α] {a b c : α}
+\end{leancommand}
+
+\begin{leanlemma}[name={inf_le_sup}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\wedge b\le a\vee b$.
+\leangenerated{\leansketch{From \leanname{LE.le.trans}, \leancite{the dual of Lemma}{le_sup_left} and \leancite{Lemma}{le_sup_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  inf_le_left.trans le_sup_left
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_le_inf}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\vee b\le a\wedge b$ if and only if $a=b$.
+\leangenerated{\leansketch{By simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by simp [le_antisymm_iff, and_comm]
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_eq_sup}, attr={to_dual (attr := simp)}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\wedge b=a\vee b$ if and only if $a=b$.
+\leangenerated{\leandual{sup_eq_inf}{Let $L$ be a lattice and let $a,b\in L$. Then $a\vee b=a\wedge b$ if and only if $a=b$.}}
+\leangenerated{\leansketch{From \leanname{LE.le.ge_iff_eq}, \leancite{Lemma}{inf_le_sup} and \leancite{Lemma}{sup_le_inf}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by rw [← inf_le_sup.ge_iff_eq, sup_le_inf]
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_lt_sup}, attr={simp}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\wedge b<a\vee b$ if and only if $a\ne b$.
+\leangenerated{\leansketch{From \leanname{LE.le.lt_iff_ne}, \leancite{Lemma}{inf_le_sup} and \leancite{Lemma}{inf_eq_sup}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by rw [inf_le_sup.lt_iff_ne, Ne, inf_eq_sup]
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_left_le_sup_right}, attr={to_dual (attr := simp) inf_right_le_sup_left}]
+Let $L$ be a lattice and let $a,b,c\in L$. Then $a\wedge b\le b\vee c$.
+\leangenerated{\leandual{inf_right_le_sup_left}{Let $L$ be a lattice and let $a,b,c\in L$. Then $b\wedge c\le a\vee b$.}}
+\leangenerated{\leansketch{From \leanname{le_trans}, \leancite{the dual of Lemma}{le_sup_right} and \leancite{Lemma}{le_sup_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:= le_trans inf_le_right le_sup_left
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_right_le_sup_right}, attr={simp, to_dual self}]
+Let $L$ be a lattice and let $a,b,c\in L$. Then $b\wedge a\le b\vee c$.
+\leangenerated{\leansketch{From \leanname{le_trans}, \leancite{the dual of Lemma}{le_sup_left} and \leancite{Lemma}{le_sup_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:= le_trans inf_le_left le_sup_left
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_left_le_sup_left}, attr={simp, to_dual self}]
+Let $L$ be a lattice and let $a,b,c\in L$. Then $a\wedge b\le c\vee b$.
+\leangenerated{\leansketch{From \leanname{le_trans}, \leancite{the dual of Lemma}{le_sup_right} and \leancite{Lemma}{le_sup_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:= le_trans inf_le_right le_sup_right
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_eq_and_sup_eq_iff}, attr={to_dual}]
+Let $L$ be a lattice and let $a,b,c\in L$. Then $a\wedge b=c$ and $a\vee b=c$ if and only if $a=c$ and $b=c$.
+\leangenerated{\leandual{sup_eq_and_inf_eq_iff}{Let $L$ be a lattice and let $a,b,c\in L$. Then $a\vee b=c$ and $a\wedge b=c$ if and only if $a=c$ and $b=c$.}}
+\leangenerated{\leansketch{From \leancite{the dual of Lemma}{inf_eq_sup}, \leancite{the dual of Lemma}{sup_idem} and \leancite{Lemma}{sup_idem}, by a distinction of cases and simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · obtain rfl := sup_eq_inf.1 (h.2.trans h.1.symm)
+    simpa using h
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨inf_idem _, sup_idem _⟩
+\end{leanproof}
+
+\subsection{Distributivity laws}
+
+\begin{leanremark}[style={line}]
+TODO: better names?
+\end{leanremark}
+
+\begin{leanlemma}[name={sup_inf_le}, attr={to_dual le_inf_sup}]
+Let $L$ be a lattice and let $a,b,c\in L$. Then $a\vee (b\wedge c)\le (a\vee b)\wedge (a\vee c)$.
+\leangenerated{\leandual{le_inf_sup}{Let $L$ be a lattice and let $a,b,c\in L$. Then $(a\wedge b)\vee (a\wedge c)\le a\wedge (b\vee c)$.}}
+\leangenerated{\leansketch{From \leancite{the dual of Lemma}{sup_le}, \leancite{Lemma}{sup_le_sup_left}, \leancite{the dual of Lemma}{le_sup_left} and \leancite{the dual of Lemma}{le_sup_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_inf (sup_le_sup_left inf_le_left _) (sup_le_sup_left inf_le_right _)
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_sup_self}, attr={to_dual}, implicit={a,b}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\wedge (a\vee b)=a$.
+\leangenerated{\leandual{sup_inf_self}{Let $L$ be a lattice and let $a,b\in L$. Then $a\vee (a\wedge b)=a$.}}
+\leangenerated{\leansketch{By simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by simp
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_eq_iff_inf_eq}, attr={to_dual}]
+Let $L$ be a lattice and let $a,b\in L$. Then $a\vee b=b$ if and only if $a\wedge b=a$.
+\leangenerated{\leandual{inf_eq_iff_sup_eq}{Let $L$ be a lattice and let $a,b\in L$. Then $a\wedge b=b$ if and only if $a\vee b=a$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_eq_right} and \leancite{the dual of Lemma}{sup_eq_left}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by rw [sup_eq_right, ← inf_eq_left]
+\end{leanproof}
+
+\begin{leanlemma}[name={Lattice.ext}, attr={to_dual self}, universe={L=*}, implicit={A,B}]
+Let $L$ be a set and let $A,B$ be lattice structures on $L$. If for all $x,y\in L$, $x\le_{A}y$ if and only if $x\le_{B}y$ \leanhyp{H}, then $A=B$.
+\leangenerated{\leansketch{From \leancite{Lemma}{SemilatticeSup.ext} and \leancite{the dual of Lemma}{SemilatticeSup.ext}, by a distinction of cases.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  cases A
+  cases B
+  cases SemilatticeSup.ext H
+  cases SemilatticeInf.ext H
+  congr
+\end{leanproof}
+
+\begin{leancommand}
+end Lattice
+\end{leancommand}
+
+\section{Distributive lattices}
+
+\begin{leanclass}[name={DistribLattice}, universe={L=*}, fields={le_sup_inf}]
+\leandoc{ A distributive lattice is a lattice that satisfies any of four
+equivalent distributive properties (of \leancode{sup} over \leancode{inf} or \leancode{inf} over \leancode{sup},
+on the left or right).
+
+The definition here chooses \leancode{le\_sup\_inf}: \leancode{(x ⊔ y) ⊓ (x ⊔ z) ≤ x ⊔ (y ⊓ z)}. To prove distributivity
+from the dual law, use \leancode{DistribLattice.of\_inf\_sup\_le}.
+
+A classic example of a distributive lattice
+is the lattice of subsets of a set, and in fact this example is
+generic in the sense that every distributive lattice is realizable
+as a sublattice of a powerset lattice. }
+A \emph{distributive lattice} is a lattice $L$ with
+\begin{leanfields}
+\leanfield{le_sup_inf} for all $x,y,z\in L$, $(x\vee y)\wedge (x\vee z)\le x\vee (y\wedge z)$.
+\leandoc{ The infimum distributes over the supremum }
+\end{leanfields}
+\end{leanclass}
+
+\begin{leancommand}
+section DistribLattice
+\end{leancommand}
+
+\begin{leancommand}
+variable [DistribLattice α] {x y z : α}
+\end{leancommand}
+
+\begin{leanlemma}[name={le_sup_inf}]
+Let $L$ be a distributive lattice and let $x,y,z\in L$. Then $(x\vee y)\wedge (x\vee z)\le x\vee (y\wedge z)$.
+\leangenerated{\leansketch{From \leancite{Definition}{DistribLattice}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  DistribLattice.le_sup_inf x y z
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_inf_left}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $a\vee (b\wedge c)=(a\vee b)\wedge (a\vee c)$.
+\leangenerated{\leansketch{From \leanname{le_antisymm}, \leancite{Lemma}{sup_inf_le} and \leancite{Lemma}{le_sup_inf}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_antisymm sup_inf_le le_sup_inf
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_inf_right}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $(a\wedge b)\vee c=(a\vee c)\wedge (b\vee c)$.
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_comm} and \leancite{Lemma}{sup_inf_left}, by simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  simp only [sup_inf_left, sup_comm _ c]
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_sup_left}, attr={to_dual existing}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $a\wedge (b\vee c)=(a\wedge b)\vee (a\wedge c)$.
+\leangenerated{\leandual{sup_inf_left}{Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $a\vee (b\wedge c)=(a\vee b)\wedge (a\vee c)$.}}
+\leangenerated{\leansketch{\leanchain{a\wedge (b\vee c)&= (a\wedge (a\vee c))\wedge (b\vee c)&&\text{by \leancite{Lemma}{inf_sup_self}}\\&= a\wedge ((a\wedge b)\vee c)&&\text{by \leancite{the dual of Lemma}{sup_assoc} and \leancite{Lemma}{sup_inf_right}}\\&= (a\vee (a\wedge b))\wedge ((a\wedge b)\vee c)&&\text{by \leancite{the dual of Lemma}{inf_sup_self}}\\&= ((a\wedge b)\vee a)\wedge ((a\wedge b)\vee c)&&\text{by \leancite{Lemma}{sup_comm}}\\&= (a\wedge b)\vee (a\wedge c)&&\text{by \leancite{Lemma}{sup_inf_left}}}}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  calc
+    a ⊓ (b ⊔ c) = a ⊓ (a ⊔ c) ⊓ (b ⊔ c) := by rw [inf_sup_self]
+    _ = a ⊓ (a ⊓ b ⊔ c) := by simp only [inf_assoc, sup_inf_right]
+    _ = (a ⊔ a ⊓ b) ⊓ (a ⊓ b ⊔ c) := by rw [sup_inf_self]
+    _ = (a ⊓ b ⊔ a) ⊓ (a ⊓ b ⊔ c) := by rw [sup_comm]
+    _ = a ⊓ b ⊔ a ⊓ c := by rw [sup_inf_left]
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_sup_le}, attr={to_dual existing le_sup_inf}]
+Let $L$ be a distributive lattice and let $x,y,z\in L$. Then $x\wedge (y\vee z)\le (x\wedge y)\vee (x\wedge z)$.
+\leangenerated{\leandual{le_sup_inf}{Let $L$ be a distributive lattice and let $x,y,z\in L$. Then $(x\vee y)\wedge (x\vee z)\le x\vee (y\wedge z)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{inf_sup_left}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  rw [inf_sup_left]
+\end{leanproof}
+
+\begin{leaninstance}[name={OrderDual.instDistribLattice}, universe={L=*}, explicit={L}]
+Let $L$ be a distributive lattice. Then $L^{\partial}$ is a distributive lattice.
+\end{leaninstance}
+\begin{leanproof}
+  le_sup_inf _ _ _ := inf_sup_le
+\end{leanproof}
+
+\begin{leanlemma}[name={inf_sup_right}, attr={to_dual existing}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $(a\vee b)\wedge c=(a\wedge c)\vee (b\wedge c)$.
+\leangenerated{\leandual{sup_inf_right}{Let $L$ be a distributive lattice and let $a,b,c\in L$. Then $(a\wedge b)\vee c=(a\vee c)\wedge (b\vee c)$.}}
+\leangenerated{\leansketch{From \leancite{the dual of Lemma}{sup_comm} and \leancite{Lemma}{inf_sup_left}, by simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  simp only [inf_sup_left, inf_comm _ c]
+\end{leanproof}
+
+\begin{leanlemma}[name={le_of_inf_le_sup_le}, attr={to_dual self (reorder := x y, h₁ h₂)}]
+Let $L$ be a distributive lattice and let $x,y,z\in L$. If $x\wedge z\le y\wedge z$ \leanhyp{h₁} and $x\vee z\le y\vee z$ \leanhyp{h₂}, then $x\le y$.
+\leangenerated{\leansketch{\leanchain{x&\le (y\wedge z)\vee x&&\text{by \leancite{Lemma}{le_sup_right}}\\&= (y\vee x)\wedge (x\vee z)&&\text{by \leancite{Lemma}{sup_inf_right} and \leancite{Lemma}{sup_comm}}\\&\le (y\vee x)\wedge (y\vee z)&&\text{by \leancite{the dual of Lemma}{sup_le_sup_left}}\\&= y\vee (x\wedge z)&&\text{by \leancite{Lemma}{sup_inf_left}}\\&\le y\vee (y\wedge z)&&\text{by \leancite{Lemma}{sup_le_sup_left}}\\&\le y&&\text{by \leancite{Lemma}{sup_le}, \leanname{le_refl} and \leancite{the dual of Lemma}{le_sup_left}}}}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  calc
+    x ≤ y ⊓ z ⊔ x := le_sup_right
+    _ = (y ⊔ x) ⊓ (x ⊔ z) := by rw [sup_inf_right, sup_comm x]
+    _ ≤ (y ⊔ x) ⊓ (y ⊔ z) := inf_le_inf_left _ h₂
+    _ = y ⊔ x ⊓ z := by rw [← sup_inf_left]
+    _ ≤ y ⊔ y ⊓ z := sup_le_sup_left h₁ _
+    _ ≤ _ := sup_le (le_refl y) inf_le_left
+\end{leanproof}
+
+\begin{leanlemma}[name={eq_of_inf_eq_sup_eq}, attr={to_dual self (reorder := h₁ h₂)}]
+Let $L$ be a distributive lattice and let $a,b,c\in L$. If $b\wedge a=c\wedge a$ \leanhyp{h₁} and $b\vee a=c\vee a$ \leanhyp{h₂}, then $b=c$.
+\leangenerated{\leansketch{From \leanname{le_antisymm}, \leancite{Lemma}{le_of_inf_le_sup_le} and \leanname{le_of_eq}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  le_antisymm (le_of_inf_le_sup_le (le_of_eq h₁) (le_of_eq h₂))
+    (le_of_inf_le_sup_le (le_of_eq h₁.symm) (le_of_eq h₂.symm))
+\end{leanproof}
+
+\begin{leancommand}
+end DistribLattice
+\end{leancommand}
+
+\begin{leanremark}[style={line}]
+See note [reducible non-instances]
+\end{leanremark}
+
+\begin{leandefinition}[name={DistribLattice.ofInfSupLe}, kind={abbrev}, attr={to_dual existing mk}]
+\leandoc{ Prove distributivity of an existing lattice from the dual distributive law. }
+Let $L$ be a lattice. If for all $a,b,c\in L$, $a\wedge (b\vee c)\le (a\wedge b)\vee (a\wedge c)$ \leanhyp{inf_sup_le}, then $L$ is a distributive lattice.
+\leangenerated{\leandual{DistribLattice.mk}{Let $L$ be a lattice. If for all $x,y,z\in L$, $(x\vee y)\wedge (x\vee z)\le x\vee (y\wedge z)$ \leanhyp{le_sup_inf}, then $L$ is a distributive lattice.}}
+\end{leandefinition}
+\begin{leanproof}
+  le_sup_inf := (@OrderDual.instDistribLattice αᵒᵈ { (inferInstance : Lattice αᵒᵈ) with
+      le_sup_inf := inf_sup_le }).le_sup_inf
+\end{leanproof}
+
+\section{Lattices derived from linear orders}
+
+\begin{leanremark}[style={line}]
+see Note [lower instance priority]
+\end{leanremark}
+
+\begin{leaninstance}[name={LinearOrder.toLattice}, priority={100}]
+Let $L$ be a linearly ordered set. Then $L$ is a lattice, where $\operatorname{sup}:=\vee$ and $\operatorname{inf}:=\wedge$.
+\end{leaninstance}
+\begin{leanproof}
+  le_sup_left := le_max_left
+  le_sup_right := le_max_right
+  sup_le _ _ _ := max_le
+  inf_le_left := min_le_left
+  inf_le_right := min_le_right
+  le_inf _ _ _ := le_min
+\end{leanproof}
+
+\begin{leancommand}
+section LinearOrder
+\end{leancommand}
+
+\begin{leancommand}
+variable [LinearOrder α] {a b c d : α}
+\end{leancommand}
+
+\begin{leanlemma}[name={sup_ind}, attr={to_dual}, explicit={a,b}]
+Let $L$ be a linearly ordered set, let $a,b\in L$ and let $p$ be a property of elements of $L$. If $p(a)$ \leanhyp{ha} and $p(b)$ \leanhyp{hb}, then $p(a\vee b)$.
+\leangenerated{\leandual{inf_ind}{Let $L$ be a linearly ordered set, let $a,b\in L$ and let $p$ be a property of elements of $L$. If $p(a)$ \leanhyp{ha} and $p(b)$ \leanhyp{hb}, then $p(a\wedge b)$.}}
+\leangenerated{\leansketch{From \leanname{Std.Total.total}, \leancite{Lemma}{sup_eq_right} and \leancite{Lemma}{sup_eq_left}, by a distinction of cases and rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (Std.Total.total a b).elim (fun h : a ≤ b => by rwa [sup_eq_right.2 h]) fun h => by
+  rwa [sup_eq_left.2 h]
+\end{leanproof}
+
+\begin{leanlemma}[name={le_sup_iff}, attr={to_dual inf_le_iff}]
+Let $L$ be a linearly ordered set and let $a,b,c\in L$. Then $a\le b\vee c$ if and only if $a\le b$ or $a\le c$.
+\leangenerated{\leandual{inf_le_iff}{Let $L$ be a linearly ordered set and let $a,b,c\in L$. Then $b\wedge c\le a$ if and only if $b\le a$ or $c\le a$.}}
+\leangenerated{\leansketch{By an automatic search.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  grind
+\end{leanproof}
+
+\begin{leanlemma}[name={lt_sup_iff}, attr={to_dual inf_lt_iff}]
+Let $L$ be a linearly ordered set and let $a,b,c\in L$. Then $a<b\vee c$ if and only if $a<b$ or $a<c$.
+\leangenerated{\leandual{inf_lt_iff}{Let $L$ be a linearly ordered set and let $a,b,c\in L$. Then $b\wedge c<a$ if and only if $b<a$ or $c<a$.}}
+\leangenerated{\leansketch{By an automatic search.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  grind
+\end{leanproof}
+
+\begin{leanlemma}[name={sup_lt_iff}, attr={to_dual lt_inf_iff}]
+Let $L$ be a linearly ordered set and let $a,b,c\in L$. Then $b\vee c<a$ if and only if $b<a$ and $c<a$.
+\leangenerated{\leandual{lt_inf_iff}{Let $L$ be a linearly ordered set and let $a,b,c\in L$. Then $a<b\wedge c$ if and only if $a<b$ and $a<c$.}}
+\leangenerated{\leansketch{From \leanname{LE.le.trans_lt}, \leancite{Lemma}{le_sup_left}, \leancite{Lemma}{le_sup_right} and \leancite{Lemma}{sup_ind}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun h => ⟨le_sup_left.trans_lt h, le_sup_right.trans_lt h⟩,
+   fun h => sup_ind (p := (· < a)) b c h.1 h.2⟩
+\end{leanproof}
+
+\begin{leancommand}
+variable (a b c d)
+\end{leancommand}
+
+\begin{leanlemma}[name={max_max_max_comm}, attr={to_dual}]
+Let $L$ be a linearly ordered set and let $a,b,c,d\in L$. Then $(a\vee b)\vee (c\vee d)=(a\vee c)\vee (b\vee d)$.
+\leangenerated{\leandual{min_min_min_comm}{Let $L$ be a linearly ordered set and let $a,b,c,d\in L$. Then $(a\wedge b)\wedge (c\wedge d)=(a\wedge c)\wedge (b\wedge d)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_sup_sup_comm}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_sup_sup_comm _ _ _ _
+\end{leanproof}
+
+\begin{leancommand}
+end LinearOrder
+\end{leancommand}
+
+\begin{leannosentence}[name={sup_eq_maxDefault}]
+\leanwhy{a function whose variable has no name}
+\end{leannosentence}
+\begin{leansource}
+theorem sup_eq_maxDefault [SemilatticeSup α] [DecidableLE α] [@Std.Total α (· ≤ ·)] :
+    (· ⊔ ·) = (maxDefault : α → α → α) := by
+  ext x y
+  unfold maxDefault
+  split_ifs with h'
+  exacts [sup_of_le_right h', sup_of_le_left <| (total_of (· ≤ ·) x y).resolve_left h']
+\end{leansource}
+
+\begin{leannosentence}[name={inf_eq_minDefault}]
+\leanwhy{a function whose variable has no name}
+\end{leannosentence}
+\begin{leansource}
+theorem inf_eq_minDefault [SemilatticeInf α] [DecidableLE α] [@Std.Total α (· ≤ ·)] :
+    (· ⊓ ·) = (minDefault : α → α → α) := by
+  ext x y
+  unfold minDefault
+  split_ifs with h'
+  exacts [inf_of_le_left h', inf_of_le_right <| (total_of (· ≤ ·) x y).resolve_left h']
+\end{leansource}
+
+\begin{leandefinition}[name={Lattice.toLinearOrder}, kind={abbrev}, explicit={L}]
+\leandoc{ A lattice with total order is a linear order.
+
+See note [reducible non-instances]. }
+Let $L$ be a lattice, let $=$ on $L$ be decidable, let $\le$ on $L$ be decidable, let $<$ on $L$ be decidable and let $\le$ on $L$ be total. Then $L$ is a linearly ordered set.
+\end{leandefinition}
+\begin{leanproof}
+  toDecidableLE := ‹_›
+  toDecidableEq := ‹_›
+  toDecidableLT := ‹_›
+  le_total := total_of (· ≤ ·)
+  max_def := by exact congr_fun₂ sup_eq_maxDefault
+  min_def := by exact congr_fun₂ inf_eq_minDefault
+\end{leanproof}
+
+\begin{leanremark}[style={line}]
+see Note [lower instance priority]
+\end{leanremark}
+
+\begin{leaninstance}[priority={100}]
+Let $L$ be a linearly ordered set. Then $L$ is a distributive lattice.
+\end{leaninstance}
+\begin{leanproof}
+  le_sup_inf _ b c :=
+    match le_total b c with
+    | Or.inl h => inf_le_of_left_le <| sup_le_sup_left (le_inf (le_refl b) h) _
+    | Or.inr h => inf_le_of_right_le <| sup_le_sup_left (le_inf h (le_refl c)) _
+\end{leanproof}
+
+\begin{leaninstance}
+$\mathbb{N}$ is a distributive lattice.
+\end{leaninstance}
+\begin{leanproof}
+:= inferInstance
+\end{leanproof}
+
+\begin{leaninstance}
+$\mathbb{Z}$ is a lattice.
+\end{leaninstance}
+\begin{leanproof}
+:= inferInstance
+\end{leanproof}
+
+\section{Dual order}
+
+\begin{leancommand}
+open OrderDual
+\end{leancommand}
+
+\begin{leanlemma}[name={ofDual_sup}, attr={to_dual (attr := simp)}]
+Let $L$ be a set with a meet operation and let $a,b\in L^{\partial}$. Then $\operatorname{ofDual}(a\vee b)=\operatorname{ofDual}(a)\wedge \operatorname{ofDual}(b)$.
+\leangenerated{\leandual{ofDual_inf}{Let $L$ be a set with a join operation and let $a,b\in L^{\partial}$. Then $\operatorname{ofDual}(a\wedge b)=\operatorname{ofDual}(a)\vee \operatorname{ofDual}(b)$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={toDual_sup}, attr={to_dual (attr := simp)}]
+Let $L$ be a set with a join operation and let $a,b\in L$. Then $\operatorname{toDual}(a\vee b)=\operatorname{toDual}(a)\wedge \operatorname{toDual}(b)$.
+\leangenerated{\leandual{toDual_inf}{Let $L$ be a set with a meet operation and let $a,b\in L$. Then $\operatorname{toDual}(a\wedge b)=\operatorname{toDual}(a)\vee \operatorname{toDual}(b)$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leancommand}
+section LinearOrder
+\end{leancommand}
+
+\begin{leancommand}
+variable [LinearOrder α]
+\end{leancommand}
+
+\begin{leanlemma}[name={ofDual_max}, attr={to_dual}]
+Let $L$ be a linearly ordered set and let $a,b\in L^{\partial}$. Then $\operatorname{ofDual}(a\vee b)=\operatorname{ofDual}(a)\wedge \operatorname{ofDual}(b)$.
+\leangenerated{\leandual{ofDual_min}{Let $L$ be a linearly ordered set and let $a,b\in L^{\partial}$. Then $\operatorname{ofDual}(a\wedge b)=\operatorname{ofDual}(a)\vee \operatorname{ofDual}(b)$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={toDual_max}, attr={to_dual}]
+Let $L$ be a linearly ordered set and let $a,b\in L$. Then $\operatorname{toDual}(a\vee b)=\operatorname{toDual}(a)\wedge \operatorname{toDual}(b)$.
+\leangenerated{\leandual{toDual_min}{Let $L$ be a linearly ordered set and let $a,b\in L$. Then $\operatorname{toDual}(a\wedge b)=\operatorname{toDual}(a)\vee \operatorname{toDual}(b)$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leancommand}
+end LinearOrder
+\end{leancommand}
+
+\section{Function lattices}
+
+\begin{leancommand}
+namespace Pi
+\end{leancommand}
+
+\begin{leancommand}
+variable {ι : Type*} {α' : ι → Type*}
+\end{leancommand}
+
+\begin{leaninstance}[attr={to_dual}, carrier={L=α'}, universe={*}]
+Let $I$ be a set and let $(L_{i})_{i\in I}$ be a family of sets with a join operation. Then $\prod_{i\in I}L_{i}$ is a set with a join operation, where $(f\vee g)(i):=f(i)\vee g(i)$.
+\leangenerated{\leandual{Pi.instMinForall_mathlib}{Let $I$ be a set and let $(L_{i})_{i\in I}$ be a family of sets with a meet operation. Then $\prod_{i\in I}L_{i}$ is a set with a meet operation, where $(f\wedge g)(i):=f(i)\wedge g(i)$.}}
+\end{leaninstance}
+\begin{leanproof}
+
+\end{leanproof}
+
+\begin{leanlemma}[name={Pi.sup_apply}, attr={to_dual (attr := simp)}, carrier={L=α'}, universe={*}]
+Let $I$ be a set, let $(L_{i})_{i\in I}$ be a family of sets with a join operation, let $f,g\in \prod_{i\in I}L_{i}$ and let $i\in I$. Then $(f\vee g)(i)=f(i)\vee g(i)$.
+\leangenerated{\leandual{Pi.inf_apply}{Let $I$ be a set, let $(L_{i})_{i\in I}$ be a family of sets with a meet operation, let $f,g\in \prod_{i\in I}L_{i}$ and let $i\in I$. Then $(f\wedge g)(i)=f(i)\wedge g(i)$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={Pi.sup_def}, attr={to_dual (attr := push ←)}, carrier={L=α'}, universe={*}]
+Let $I$ be a set, let $(L_{i})_{i\in I}$ be a family of sets with a join operation and let $f,g\in \prod_{i\in I}L_{i}$. Then $f\vee g=(f(i)\vee g(i))_{i\in I}$.
+\leangenerated{\leandual{Pi.inf_def}{Let $I$ be a set, let $(L_{i})_{i\in I}$ be a family of sets with a meet operation and let $f,g\in \prod_{i\in I}L_{i}$. Then $f\wedge g=(f(i)\wedge g(i))_{i\in I}$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leaninstance}[name={Pi.instSemilatticeSup}, attr={to_dual}, carrier={L=α'}, universe={*}]
+Let $I$ be a set and let $(L_{i})_{i\in I}$ be a family of join-semilattices. Then $\prod_{i\in I}L_{i}$ is a join-semilattice, where $\operatorname{sup}(x,y)(i):=x(i)\vee y(i)$.
+\leangenerated{\leandual{Pi.instSemilatticeInf}{Let $I$ be a set and let $(L_{i})_{i\in I}$ be a family of meet-semilattices. Then $\prod_{i\in I}L_{i}$ is a meet-semilattice, where $\operatorname{inf}(x,y)(i):=x(i)\wedge y(i)$.}}
+\end{leaninstance}
+\begin{leanproof}
+  le_sup_left _ _ _ := le_sup_left
+  le_sup_right _ _ _ := le_sup_right
+  sup_le _ _ _ ac bc i := sup_le (ac i) (bc i)
+\end{leanproof}
+
+\begin{leaninstance}[name={Pi.instLattice}, carrier={L=α'}, universe={*}]
+Let $I$ be a set and let $(L_{i})_{i\in I}$ be a family of lattices. Then $\prod_{i\in I}L_{i}$ is a lattice.
+\end{leaninstance}
+\begin{leanproof}
+
+\end{leanproof}
+
+\begin{leaninstance}[name={Pi.instDistribLattice}, carrier={L=α'}, universe={*}]
+Let $I$ be a set and let $(L_{i})_{i\in I}$ be a family of distributive lattices. Then $\prod_{i\in I}L_{i}$ is a distributive lattice.
+\end{leaninstance}
+\begin{leanproof}
+  le_sup_inf _ _ _ _ := le_sup_inf
+\end{leanproof}
+
+\begin{leancommand}
+end Pi
+\end{leancommand}
+
+\begin{leancommand}
+namespace Function
+\end{leancommand}
+
+\begin{leancommand}
+variable {ι : Type*} {π : ι → Type*} [DecidableEq ι]
+\end{leancommand}
+
+\begin{leanremark}[style={line}]
+Porting note: Dot notation on \leancode{Function.update} broke
+\end{leanremark}
+
+\begin{leanlemma}[name={Function.update_sup}, attr={to_dual}, carrier={L=π}, universe={*}, order={I,L,I.DecidableEq,L.SemilatticeSup,f,i,a,b}]
+Let $I$ be a set, let $(L_{i})_{i\in I}$ be a family of join-semilattices, let $=$ on $I$ be decidable, let $f\in \prod_{i\in I}L_{i}$, let $i\in I$ and let $a,b\in L_{i}$. Then $\operatorname{update}(f,i,a\vee b)=\operatorname{update}(f,i,a)\vee \operatorname{update}(f,i,b)$.
+\leangenerated{\leandual{Function.update_inf}{Let $I$ be a set, let $(L_{i})_{i\in I}$ be a family of meet-semilattices, let $=$ on $I$ be decidable, let $f\in \prod_{i\in I}L_{i}$, let $i\in I$ and let $a,b\in L_{i}$. Then $\operatorname{update}(f,i,a\wedge b)=\operatorname{update}(f,i,a)\wedge \operatorname{update}(f,i,b)$.}}
+\leangenerated{\leansketch{From \leanname{funext}, \leanname{eq_or_ne} and \leanname{Function.update_of_ne}, by a distinction of cases and simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  funext fun j => by obtain rfl | hji := eq_or_ne j i <;> simp [update_of_ne, *]
+\end{leanproof}
+
+\begin{leancommand}
+end Function
+\end{leancommand}
+
+\section{Monotone functions and lattices}
+
+\begin{leancommand}
+namespace Monotone
+\end{leancommand}
+
+\begin{leanlemma}[name={Monotone.sup}, protected={yes}, attr={to_dual /-- Pointwise infimum of two monotone functions is a monotone function. -/}]
+\leandoc{ Pointwise supremum of two monotone functions is a monotone function. }
+Let $L$ be a preordered set, let $M$ be a join-semilattice and let $f,g\colon L\to M$. If $f$ is monotone \leanhyp{hf} and $g$ is monotone \leanhyp{hg}, then $f\vee g$ is monotone.
+\leangenerated{\leandual{Monotone.inf}{Let $L$ be a preordered set, let $M$ be a meet-semilattice and let $f,g\colon L\to M$. If $f$ is monotone \leanhyp{hf} and $g$ is monotone \leanhyp{hg}, then $f\wedge g$ is monotone.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_le_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:= fun _ _ h => sup_le_sup (hf h) (hg h)
+\end{leanproof}
+
+\begin{leanlemma}[name={Monotone.max}, protected={yes}, attr={to_dual /-- Pointwise minimum of two monotone functions is a monotone function. -/}]
+\leandoc{ Pointwise maximum of two monotone functions is a monotone function. }
+Let $L$ be a preordered set, let $M$ be a linearly ordered set and let $f,g\colon L\to M$. If $f$ is monotone \leanhyp{hf} and $g$ is monotone \leanhyp{hg}, then $x\mapsto f(x)\vee g(x)$ is monotone.
+\leangenerated{\leandual{Monotone.min}{Let $L$ be a preordered set, let $M$ be a linearly ordered set and let $f,g\colon L\to M$. If $f$ is monotone \leanhyp{hf} and $g$ is monotone \leanhyp{hg}, then $x\mapsto f(x)\wedge g(x)$ is monotone.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{Monotone.sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  hf.sup hg
+\end{leanproof}
+
+\begin{leanlemma}[name={Monotone.le_map_sup}, attr={to_dual map_inf_le}, explicit={x,y}, order={L,M,L.SemilatticeSup,M.SemilatticeSup,f,h,x,y}]
+Let $L$ be a join-semilattice, let $M$ be a join-semilattice, let $f\colon L\to M$ and let $x,y\in L$. If $f$ is monotone \leanhyp{h}, then $f(x)\vee f(y)\le f(x\vee y)$.
+\leangenerated{\leandual{Monotone.map_inf_le}{Let $L$ be a meet-semilattice, let $M$ be a meet-semilattice, let $f\colon L\to M$ and let $x,y\in L$. If $f$ is monotone \leanhyp{h}, then $f(x\wedge y)\le f(x)\wedge f(y)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_le}, \leancite{Lemma}{le_sup_left} and \leancite{Lemma}{le_sup_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  sup_le (h le_sup_left) (h le_sup_right)
+\end{leanproof}
+
+\begin{leanlemma}[name={Monotone.of_left_le_map_sup}, attr={to_dual of_map_inf_le_left}]
+Let $L$ be a join-semilattice, let $M$ be a preordered set and let $f\colon L\to M$. If for all $x,y\in L$, $f(x)\le f(x\vee y)$ \leanhyp{h}, then $f$ is monotone.
+\leangenerated{\leandual{Monotone.of_map_inf_le_left}{Let $L$ be a meet-semilattice, let $M$ be a preordered set and let $f\colon L\to M$. If for all $x,y\in L$, $f(x\wedge y)\le f(x)$ \leanhyp{h}, then $f$ is monotone.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_eq_right}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  intro x y hxy
+  rw [← sup_eq_right.2 hxy]
+  apply h
+\end{leanproof}
+
+\begin{leanlemma}[name={Monotone.of_le_map_sup}, attr={to_dual of_map_inf_le}]
+Let $L$ be a join-semilattice, let $M$ be a join-semilattice and let $f\colon L\to M$. If for all $x,y\in L$, $f(x)\vee f(y)\le f(x\vee y)$ \leanhyp{h}, then $f$ is monotone.
+\leangenerated{\leandual{Monotone.of_map_inf_le}{Let $L$ be a meet-semilattice, let $M$ be a meet-semilattice and let $f\colon L\to M$. If for all $x,y\in L$, $f(x\wedge y)\le f(x)\wedge f(y)$ \leanhyp{h}, then $f$ is monotone.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{Monotone.of_left_le_map_sup}, \leanname{LE.le.trans} and \leancite{Lemma}{le_sup_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  of_left_le_map_sup fun x y ↦ le_sup_left.trans (h x y)
+\end{leanproof}
+
+\begin{leanlemma}[name={Monotone.of_map_sup}, attr={to_dual}]
+Let $L$ be a join-semilattice, let $M$ be a join-semilattice and let $f\colon L\to M$. If for all $x,y\in L$, $f(x\vee y)=f(x)\vee f(y)$ \leanhyp{h}, then $f$ is monotone.
+\leangenerated{\leandual{Monotone.of_map_inf}{Let $L$ be a meet-semilattice, let $M$ be a meet-semilattice and let $f\colon L\to M$. If for all $x,y\in L$, $f(x\wedge y)=f(x)\wedge f(y)$ \leanhyp{h}, then $f$ is monotone.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{Monotone.of_le_map_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  of_le_map_sup fun x y ↦ (h x y).ge
+\end{leanproof}
+
+\begin{leancommand}
+variable [LinearOrder α]
+\end{leancommand}
+
+\begin{leanlemma}[name={Monotone.map_sup}, attr={to_dual}, order={L,M,L.LinearOrder,M.SemilatticeSup,f,hf,x,y}]
+Let $L$ be a linearly ordered set, let $M$ be a join-semilattice, let $f\colon L\to M$ and let $x,y\in L$. If $f$ is monotone \leanhyp{hf}, then $f(x\vee y)=f(x)\vee f(y)$.
+\leangenerated{\leandual{Monotone.map_inf}{Let $L$ be a linearly ordered set, let $M$ be a meet-semilattice, let $f\colon L\to M$ and let $x,y\in L$. If $f$ is monotone \leanhyp{hf}, then $f(x\wedge y)=f(x)\wedge f(y)$.}}
+\leangenerated{\leansketch{From \leanname{Std.Total.total}, \leancite{Names}{le_of_sup_eq} and \leancite{Names}{le_of_sup_eq'}, by a distinction of cases and simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  (Std.Total.total x y).elim (fun h : x ≤ y => by simp only [h, hf h, sup_of_le_right]) fun h => by
+    simp only [h, hf h, sup_of_le_left]
+\end{leanproof}
+
+\begin{leancommand}
+end Monotone
+\end{leancommand}
+
+\begin{leanlemma}[name={exists_ge_and_iff_exists}]
+Let $L$ be a join-semilattice, let $P$ be a property of elements of $L$ and let $x_{0}\in L$. If $P$ is monotone \leanhyp{hP}, then there is $x\in L$ with $x_{0}\le x\mathbin{\&} P(x)$ if and only if there is $x\in L$ with $P(x)$.
+\leangenerated{\leansketch{From \leancite{Lemma}{le_sup_right} and \leancite{Lemma}{le_sup_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun h => h.imp fun _ h => h.2, fun ⟨x, hx⟩ => ⟨x ⊔ x₀, le_sup_right, hP le_sup_left hx⟩⟩
+\end{leanproof}
+
+\begin{leanlemma}[name={exists_and_iff_of_monotone}]
+Let $L$ be a join-semilattice and let $P,Q$ be properties of elements of $L$. If $P$ is monotone \leanhyp{hP} and $Q$ is monotone \leanhyp{hQ}, then there is $x\in L$ with $P(x)$ and there is $x\in L$ with $Q(x)$ if and only if there is $x\in L$ with $P(x)\mathbin{\&} Q(x)$.
+\leangenerated{\leansketch{From \leancite{Lemma}{le_sup_left} and \leancite{Lemma}{le_sup_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun ⟨⟨x, hPx⟩, ⟨y, hQx⟩⟩ ↦ ⟨x ⊔ y, ⟨hP le_sup_left hPx, hQ le_sup_right hQx⟩⟩,
+    fun ⟨x, hPx, hQx⟩ ↦ ⟨⟨x, hPx⟩, ⟨x, hQx⟩⟩⟩
+\end{leanproof}
+
+\begin{leancommand}
+namespace MonotoneOn
+\end{leancommand}
+
+\begin{leancommand}
+variable {f : α → β} {s : Set α} {x y : α}
+\end{leancommand}
+
+\begin{leanlemma}[name={MonotoneOn.sup}, protected={yes}, attr={to_dual /-- Pointwise infimum of two monotone functions is a monotone function. -/}]
+\leandoc{ Pointwise supremum of two monotone functions is a monotone function. }
+Let $L$ be a preordered set, let $M$ be a join-semilattice, let $f,g\colon L\to M$ and let $s\subseteq L$. If $f$ is monotone on $s$ \leanhyp{hf} and $g$ is monotone on $s$ \leanhyp{hg}, then $f\vee g$ is monotone on $s$.
+\leangenerated{\leandual{MonotoneOn.inf}{Let $L$ be a preordered set, let $M$ be a meet-semilattice, let $f,g\colon L\to M$ and let $s\subseteq L$. If $f$ is monotone on $s$ \leanhyp{hf} and $g$ is monotone on $s$ \leanhyp{hg}, then $f\wedge g$ is monotone on $s$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_le_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  fun _ hx _ hy h => sup_le_sup (hf hx hy h) (hg hx hy h)
+\end{leanproof}
+
+\begin{leanlemma}[name={MonotoneOn.max}, protected={yes}, attr={to_dual /-- Pointwise minimum of two monotone functions is a monotone function. -/}]
+\leandoc{ Pointwise maximum of two monotone functions is a monotone function. }
+Let $L$ be a preordered set, let $M$ be a linearly ordered set, let $f,g\colon L\to M$ and let $s\subseteq L$. If $f$ is monotone on $s$ \leanhyp{hf} and $g$ is monotone on $s$ \leanhyp{hg}, then $x\mapsto f(x)\vee g(x)$ is monotone on $s$.
+\leangenerated{\leandual{MonotoneOn.min}{Let $L$ be a preordered set, let $M$ be a linearly ordered set, let $f,g\colon L\to M$ and let $s\subseteq L$. If $f$ is monotone on $s$ \leanhyp{hf} and $g$ is monotone on $s$ \leanhyp{hg}, then $x\mapsto f(x)\wedge g(x)$ is monotone on $s$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{MonotoneOn.sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  hf.sup hg
+\end{leanproof}
+
+\begin{leanlemma}[name={MonotoneOn.of_map_sup}, attr={to_dual}, order={L,M,f,s,L.SemilatticeSup,M.SemilatticeSup,h}]
+Let $L$ be a join-semilattice, let $M$ be a join-semilattice, let $f\colon L\to M$ and let $s\subseteq L$. If for all $x,y\in s$, $f(x\vee y)=f(x)\vee f(y)$ \leanhyp{h}, then $f$ is monotone on $s$.
+\leangenerated{\leandual{MonotoneOn.of_map_inf}{Let $L$ be a meet-semilattice, let $M$ be a meet-semilattice, let $f\colon L\to M$ and let $s\subseteq L$. If for all $x,y\in s$, $f(x\wedge y)=f(x)\wedge f(y)$ \leanhyp{h}, then $f$ is monotone on $s$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_eq_right}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= fun x hx y hy hxy =>
+  sup_eq_right.1 <| by rw [← h _ hx _ hy, sup_eq_right.2 hxy]
+\end{leanproof}
+
+\begin{leancommand}
+variable [LinearOrder α]
+\end{leancommand}
+
+\begin{leanlemma}[name={MonotoneOn.map_sup}, attr={to_dual}, order={L,M,f,s,x,y,L.LinearOrder,M.SemilatticeSup,hf,hx,hy}]
+Let $L$ be a linearly ordered set, let $M$ be a join-semilattice, let $f\colon L\to M$, let $s\subseteq L$ and let $x,y\in L$. If $f$ is monotone on $s$ \leanhyp{hf} and $x\in s$ \leanhyp{hx} and $y\in s$ \leanhyp{hy}, then $f(x\vee y)=f(x)\vee f(y)$.
+\leangenerated{\leandual{MonotoneOn.map_inf}{Let $L$ be a linearly ordered set, let $M$ be a meet-semilattice, let $f\colon L\to M$, let $s\subseteq L$ and let $x,y\in L$. If $f$ is monotone on $s$ \leanhyp{hf} and $x\in s$ \leanhyp{hx} and $y\in s$ \leanhyp{hy}, then $f(x\wedge y)=f(x)\wedge f(y)$.}}
+\leangenerated{\leansketch{From \leanname{le_total}, \leancite{Names}{le_of_sup_eq} and \leancite{Names}{le_of_sup_eq'}, by a distinction of cases and simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  cases le_total x y <;> have := hf ?_ ?_ ‹_› <;>
+    first
+    | assumption
+    | simp only [*, sup_of_le_left, sup_of_le_right]
+\end{leanproof}
+
+\begin{leancommand}
+end MonotoneOn
+\end{leancommand}
+
+\begin{leancommand}
+namespace Antitone
+\end{leancommand}
+
+\begin{leanlemma}[name={Antitone.sup}, protected={yes}, attr={to_dual /-- Pointwise infimum of two antitone functions is an antitone function. -/}]
+\leandoc{ Pointwise supremum of two antitone functions is an antitone function. }
+Let $L$ be a preordered set, let $M$ be a join-semilattice and let $f,g\colon L\to M$. If $f$ is antitone \leanhyp{hf} and $g$ is antitone \leanhyp{hg}, then $f\vee g$ is antitone.
+\leangenerated{\leandual{Antitone.inf}{Let $L$ be a preordered set, let $M$ be a meet-semilattice and let $f,g\colon L\to M$. If $f$ is antitone \leanhyp{hf} and $g$ is antitone \leanhyp{hg}, then $f\wedge g$ is antitone.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_le_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:= fun _ _ h => sup_le_sup (hf h) (hg h)
+\end{leanproof}
+
+\begin{leanlemma}[name={Antitone.max}, protected={yes}, attr={to_dual /-- Pointwise minimum of two antitone functions is an antitone function. -/}]
+\leandoc{ Pointwise maximum of two antitone functions is an antitone function. }
+Let $L$ be a preordered set, let $M$ be a linearly ordered set and let $f,g\colon L\to M$. If $f$ is antitone \leanhyp{hf} and $g$ is antitone \leanhyp{hg}, then $x\mapsto f(x)\vee g(x)$ is antitone.
+\leangenerated{\leandual{Antitone.min}{Let $L$ be a preordered set, let $M$ be a linearly ordered set and let $f,g\colon L\to M$. If $f$ is antitone \leanhyp{hf} and $g$ is antitone \leanhyp{hg}, then $x\mapsto f(x)\wedge g(x)$ is antitone.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{Antitone.sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  hf.sup hg
+\end{leanproof}
+
+\begin{leanlemma}[name={Antitone.map_sup_le}, attr={to_dual le_map_inf}, explicit={x,y}, order={L,M,L.SemilatticeSup,M.SemilatticeInf,f,h,x,y}]
+Let $L$ be a join-semilattice, let $M$ be a meet-semilattice, let $f\colon L\to M$ and let $x,y\in L$. If $f$ is antitone \leanhyp{h}, then $f(x\vee y)\le f(x)\wedge f(y)$.
+\leangenerated{\leandual{Antitone.le_map_inf}{Let $L$ be a meet-semilattice, let $M$ be a join-semilattice, let $f\colon L\to M$ and let $x,y\in L$. If $f$ is antitone \leanhyp{h}, then $f(x)\vee f(y)\le f(x\wedge y)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{Monotone.le_map_sup} and \leanname{Antitone.dual_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  h.dual_right.le_map_sup x y
+\end{leanproof}
+
+\begin{leancommand}
+variable [LinearOrder α]
+\end{leancommand}
+
+\begin{leanlemma}[name={Antitone.map_sup}, attr={to_dual}, order={L,M,L.LinearOrder,M.SemilatticeInf,f,hf,x,y}]
+Let $L$ be a linearly ordered set, let $M$ be a meet-semilattice, let $f\colon L\to M$ and let $x,y\in L$. If $f$ is antitone \leanhyp{hf}, then $f(x\vee y)=f(x)\wedge f(y)$.
+\leangenerated{\leandual{Antitone.map_inf}{Let $L$ be a linearly ordered set, let $M$ be a join-semilattice, let $f\colon L\to M$ and let $x,y\in L$. If $f$ is antitone \leanhyp{hf}, then $f(x\wedge y)=f(x)\vee f(y)$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{Monotone.map_sup} and \leanname{Antitone.dual_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  hf.dual_right.map_sup x y
+\end{leanproof}
+
+\begin{leancommand}
+end Antitone
+\end{leancommand}
+
+\begin{leanlemma}[name={exists_le_and_iff_exists}]
+Let $L$ be a meet-semilattice, let $P$ be a property of elements of $L$ and let $x_{0}\in L$. If $P$ is antitone \leanhyp{hP}, then there is $x\in L$ with $x\le x_{0}\mathbin{\&} P(x)$ if and only if there is $x\in L$ with $P(x)$.
+\leangenerated{\leansketch{From \leancite{Lemma}{exists_ge_and_iff_exists} and \leanname{Antitone.dual_left}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  exists_ge_and_iff_exists <| hP.dual_left
+\end{leanproof}
+
+\begin{leanlemma}[name={exists_and_iff_of_antitone}]
+Let $L$ be a meet-semilattice and let $P,Q$ be properties of elements of $L$. If $P$ is antitone \leanhyp{hP} and $Q$ is antitone \leanhyp{hQ}, then there is $x\in L$ with $P(x)$ and there is $x\in L$ with $Q(x)$ if and only if there is $x\in L$ with $P(x)\mathbin{\&} Q(x)$.
+\leangenerated{\leansketch{From \leancite{the dual of Lemma}{le_sup_left} and \leancite{the dual of Lemma}{le_sup_right}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  ⟨fun ⟨⟨x, hPx⟩, ⟨y, hQx⟩⟩ ↦ ⟨x ⊓ y, ⟨hP inf_le_left hPx, hQ inf_le_right hQx⟩⟩,
+    fun ⟨x, hPx, hQx⟩ ↦ ⟨⟨x, hPx⟩, ⟨x, hQx⟩⟩⟩
+\end{leanproof}
+
+\begin{leancommand}
+namespace AntitoneOn
+\end{leancommand}
+
+\begin{leancommand}
+variable {f : α → β} {s : Set α} {x y : α}
+\end{leancommand}
+
+\begin{leanlemma}[name={AntitoneOn.sup}, protected={yes}, attr={to_dual /-- Pointwise infimum of two antitone functions is an antitone function. -/}]
+\leandoc{ Pointwise supremum of two antitone functions is an antitone function. }
+Let $L$ be a preordered set, let $M$ be a join-semilattice, let $f,g\colon L\to M$ and let $s\subseteq L$. If $f$ is antitone on $s$ \leanhyp{hf} and $g$ is antitone on $s$ \leanhyp{hg}, then $f\vee g$ is antitone on $s$.
+\leangenerated{\leandual{AntitoneOn.inf}{Let $L$ be a preordered set, let $M$ be a meet-semilattice, let $f,g\colon L\to M$ and let $s\subseteq L$. If $f$ is antitone on $s$ \leanhyp{hf} and $g$ is antitone on $s$ \leanhyp{hg}, then $f\wedge g$ is antitone on $s$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_le_sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  fun _ hx _ hy h => sup_le_sup (hf hx hy h) (hg hx hy h)
+\end{leanproof}
+
+\begin{leanlemma}[name={AntitoneOn.max}, protected={yes}, attr={to_dual /-- Pointwise minimum of two antitone functions is an antitone function. -/}]
+\leandoc{ Pointwise maximum of two antitone functions is an antitone function. }
+Let $L$ be a preordered set, let $M$ be a linearly ordered set, let $f,g\colon L\to M$ and let $s\subseteq L$. If $f$ is antitone on $s$ \leanhyp{hf} and $g$ is antitone on $s$ \leanhyp{hg}, then $x\mapsto f(x)\vee g(x)$ is antitone on $s$.
+\leangenerated{\leandual{AntitoneOn.min}{Let $L$ be a preordered set, let $M$ be a linearly ordered set, let $f,g\colon L\to M$ and let $s\subseteq L$. If $f$ is antitone on $s$ \leanhyp{hf} and $g$ is antitone on $s$ \leanhyp{hg}, then $x\mapsto f(x)\wedge g(x)$ is antitone on $s$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{AntitoneOn.sup}.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  hf.sup hg
+\end{leanproof}
+
+\begin{leanlemma}[name={AntitoneOn.of_map_inf}, attr={to_dual}, order={L,M,f,s,L.SemilatticeInf,M.SemilatticeSup,h}]
+Let $L$ be a meet-semilattice, let $M$ be a join-semilattice, let $f\colon L\to M$ and let $s\subseteq L$. If for all $x,y\in s$, $f(x\wedge y)=f(x)\vee f(y)$ \leanhyp{h}, then $f$ is antitone on $s$.
+\leangenerated{\leandual{AntitoneOn.of_map_sup}{Let $L$ be a join-semilattice, let $M$ be a meet-semilattice, let $f\colon L\to M$ and let $s\subseteq L$. If for all $x,y\in s$, $f(x\vee y)=f(x)\wedge f(y)$ \leanhyp{h}, then $f$ is antitone on $s$.}}
+\leangenerated{\leansketch{From \leancite{Lemma}{sup_eq_left} and \leancite{the dual of Lemma}{sup_eq_left}, by rewriting.}}
+\end{leanlemma}
+\begin{leanproof}
+:= fun x hx y hy hxy =>
+  sup_eq_left.1 <| by rw [← h _ hx _ hy, inf_eq_left.2 hxy]
+\end{leanproof}
+
+\begin{leancommand}
+variable [LinearOrder α]
+\end{leancommand}
+
+\begin{leanlemma}[name={AntitoneOn.map_sup}, attr={to_dual}, order={L,M,f,s,x,y,L.LinearOrder,M.SemilatticeInf,hf,hx,hy}]
+Let $L$ be a linearly ordered set, let $M$ be a meet-semilattice, let $f\colon L\to M$, let $s\subseteq L$ and let $x,y\in L$. If $f$ is antitone on $s$ \leanhyp{hf} and $x\in s$ \leanhyp{hx} and $y\in s$ \leanhyp{hy}, then $f(x\vee y)=f(x)\wedge f(y)$.
+\leangenerated{\leandual{AntitoneOn.map_inf}{Let $L$ be a linearly ordered set, let $M$ be a join-semilattice, let $f\colon L\to M$, let $s\subseteq L$ and let $x,y\in L$. If $f$ is antitone on $s$ \leanhyp{hf} and $x\in s$ \leanhyp{hx} and $y\in s$ \leanhyp{hy}, then $f(x\wedge y)=f(x)\vee f(y)$.}}
+\leangenerated{\leansketch{From \leanname{le_total}, \leancite{Names}{le_of_sup_eq}, \leanname{inf_of_le_right}, \leancite{Names}{le_of_sup_eq'} and \leanname{inf_of_le_left}, by a distinction of cases and simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  cases le_total x y <;> have := hf ?_ ?_ ‹_› <;>
+    first
+    | assumption
+    | simp only [*, sup_of_le_left, sup_of_le_right, inf_of_le_left, inf_of_le_right]
+\end{leanproof}
+
+\begin{leancommand}
+end AntitoneOn
+\end{leancommand}
+
+\section{Products of (semi-)lattices}
+
+\begin{leancommand}
+namespace Prod
+\end{leancommand}
+
+\begin{leancommand}
+variable (α β)
+\end{leancommand}
+
+\begin{leaninstance}[attr={to_dual}, explicit={L,M}]
+Let $L$ be a set with a join operation and let $M$ be a set with a join operation. Then $L\times M$ is a set with a join operation, where $p\vee q:=(\pi_{1}(p)\vee \pi_{1}(q),\pi_{2}(p)\vee \pi_{2}(q))$.
+\leangenerated{\leandual{Prod.instMin_mathlib}{Let $L$ be a set with a meet operation and let $M$ be a set with a meet operation. Then $L\times M$ is a set with a meet operation, where $p\wedge q:=(\pi_{1}(p)\wedge \pi_{1}(q),\pi_{2}(p)\wedge \pi_{2}(q))$.}}
+\end{leaninstance}
+\begin{leanproof}
+
+\end{leanproof}
+
+\begin{leanlemma}[name={Prod.mk_sup_mk}, attr={to_dual (attr := simp)}, explicit={L,M}]
+Let $L$ be a set with a join operation, let $M$ be a set with a join operation, let $a_{1},a_{2}\in L$ and let $b_{1},b_{2}\in M$. Then $(a_{1},b_{1})\vee (a_{2},b_{2})=(a_{1}\vee a_{2},b_{1}\vee b_{2})$.
+\leangenerated{\leandual{Prod.mk_inf_mk}{Let $L$ be a set with a meet operation, let $M$ be a set with a meet operation, let $a_{1},a_{2}\in L$ and let $b_{1},b_{2}\in M$. Then $(a_{1},b_{1})\wedge (a_{2},b_{2})=(a_{1}\wedge a_{2},b_{1}\wedge b_{2})$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={Prod.fst_sup}, attr={to_dual (attr := simp)}, explicit={L,M}]
+Let $L$ be a set with a join operation, let $M$ be a set with a join operation and let $p,q\in L\times M$. Then $\pi_{1}(p\vee q)=\pi_{1}(p)\vee \pi_{1}(q)$.
+\leangenerated{\leandual{Prod.fst_inf}{Let $L$ be a set with a meet operation, let $M$ be a set with a meet operation and let $p,q\in L\times M$. Then $\pi_{1}(p\wedge q)=\pi_{1}(p)\wedge \pi_{1}(q)$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={Prod.snd_sup}, attr={to_dual (attr := simp)}, explicit={L,M}]
+Let $L$ be a set with a join operation, let $M$ be a set with a join operation and let $p,q\in L\times M$. Then $\pi_{2}(p\vee q)=\pi_{2}(p)\vee \pi_{2}(q)$.
+\leangenerated{\leandual{Prod.snd_inf}{Let $L$ be a set with a meet operation, let $M$ be a set with a meet operation and let $p,q\in L\times M$. Then $\pi_{2}(p\wedge q)=\pi_{2}(p)\wedge \pi_{2}(q)$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={Prod.swap_sup}, attr={to_dual (attr := simp)}, explicit={L,M}]
+Let $L$ be a set with a join operation, let $M$ be a set with a join operation and let $p,q\in L\times M$. Then $\operatorname{swap}(p\vee q)=\operatorname{swap}(p)\vee \operatorname{swap}(q)$.
+\leangenerated{\leandual{Prod.swap_inf}{Let $L$ be a set with a meet operation, let $M$ be a set with a meet operation and let $p,q\in L\times M$. Then $\operatorname{swap}(p\wedge q)=\operatorname{swap}(p)\wedge \operatorname{swap}(q)$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leanlemma}[name={Prod.sup_def}, attr={to_dual}, explicit={L,M}]
+Let $L$ be a set with a join operation, let $M$ be a set with a join operation and let $p,q\in L\times M$. Then $p\vee q=(\pi_{1}(p)\vee \pi_{1}(q),\pi_{2}(p)\vee \pi_{2}(q))$.
+\leangenerated{\leandual{Prod.inf_def}{Let $L$ be a set with a meet operation, let $M$ be a set with a meet operation and let $p,q\in L\times M$. Then $p\wedge q=(\pi_{1}(p)\wedge \pi_{1}(q),\pi_{2}(p)\wedge \pi_{2}(q))$.}}
+\leangenerated{\leansketch{By definition.}}
+\end{leanlemma}
+\begin{leanproof}
+:=
+  rfl
+\end{leanproof}
+
+\begin{leaninstance}[name={Prod.instSemilatticeSup}, attr={to_dual}, explicit={L,M}]
+Let $L$ be a join-semilattice and let $M$ be a join-semilattice. Then $L\times M$ is a join-semilattice, where $\operatorname{sup}(a,b):=(\pi_{1}(a)\vee \pi_{1}(b),\pi_{2}(a)\vee \pi_{2}(b))$.
+\leangenerated{\leandual{Prod.instSemilatticeInf}{Let $L$ be a meet-semilattice and let $M$ be a meet-semilattice. Then $L\times M$ is a meet-semilattice, where $\operatorname{inf}(a,b):=(\pi_{1}(a)\wedge \pi_{1}(b),\pi_{2}(a)\wedge \pi_{2}(b))$.}}
+\end{leaninstance}
+\begin{leanproof}
+  sup_le _ _ _ h₁ h₂ := ⟨sup_le h₁.1 h₂.1, sup_le h₁.2 h₂.2⟩
+  le_sup_left _ _ := ⟨le_sup_left, le_sup_left⟩
+  le_sup_right _ _ := ⟨le_sup_right, le_sup_right⟩
+\end{leanproof}
+
+\begin{leaninstance}[name={Prod.instLattice}, explicit={L,M}]
+Let $L$ be a lattice and let $M$ be a lattice. Then $L\times M$ is a lattice.
+\end{leaninstance}
+\begin{leanproof}
+
+\end{leanproof}
+
+\begin{leaninstance}[name={Prod.instDistribLattice}, explicit={L,M}]
+Let $L$ be a distributive lattice and let $M$ be a distributive lattice. Then $L\times M$ is a distributive lattice.
+\end{leaninstance}
+\begin{leanproof}
+  le_sup_inf _ _ _ := ⟨le_sup_inf, le_sup_inf⟩
+\end{leanproof}
+
+\begin{leancommand}
+end Prod
+\end{leancommand}
+
+\section{Subtypes of (semi-)lattices}
+
+\begin{leancommand}
+namespace Subtype
+\end{leancommand}
+
+\begin{leandefinition}[name={Subtype.semilatticeSup}, kind={abbrev}, protected={yes}, attr={to_dual (rename := Psup → Pinf)
+/-- A subtype forms a `⊓`-semilattice if `⊓` preserves the property.
+See note [reducible non-instances]. -/}, bound={Psup=strict}]
+\leandoc{ A subtype forms a \leancode{⊔}-semilattice if \leancode{⊔} preserves the property.
+See note [reducible non-instances]. }
+Let $L$ be a join-semilattice and let $P$ be a property of elements of $L$. If for all $x,y\in L$, if $P(x)$ and $P(y)$, then $P(x\vee y)$ \leanhyp{Psup}, then $\{x\in L\mid P(x)\}$ is a join-semilattice.
+\leangenerated{\leanhidden{sup}}
+\leangenerated{\leandual{Subtype.semilatticeInf}{Let $L$ be a meet-semilattice and let $P$ be a property of elements of $L$. If for all $x,y\in L$, if $P(x)$ and $P(y)$, then $P(x\wedge y)$ \leanhyp{Pinf}, then $\{x\in L\mid P(x)\}$ is a meet-semilattice.}}
+\end{leandefinition}
+\begin{leanproof}
+  sup x y := ⟨x.1 ⊔ y.1, Psup x.2 y.2⟩
+  le_sup_left _ _ := le_sup_left
+  le_sup_right _ _ := le_sup_right
+  sup_le _ _ _ h1 h2 := sup_le h1 h2
+\end{leanproof}
+
+\begin{leandefinition}[name={Subtype.lattice}, kind={abbrev}, protected={yes}, bound={Psup=strict,Pinf=strict}]
+\leandoc{ A subtype forms a lattice if \leancode{⊔} and \leancode{⊓} preserve the property.
+See note [reducible non-instances]. }
+Let $L$ be a lattice and let $P$ be a property of elements of $L$. If for all $x,y\in L$, if $P(x)$ and $P(y)$, then $P(x\vee y)$ \leanhyp{Psup} and for all $x,y\in L$, if $P(x)$ and $P(y)$, then $P(x\wedge y)$ \leanhyp{Pinf}, then $\{x\in L\mid P(x)\}$ is a lattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+  __ := Subtype.semilatticeInf Pinf
+  __ := Subtype.semilatticeSup Psup
+\end{leanproof}
+
+\begin{leannosentence}[name={Subtype.coe_sup}]
+\leanwhy{no words for ↑(x ⊔ y)}
+\end{leannosentence}
+\begin{leansource}
+@[to_dual (attr := simp, norm_cast) (rename := Psup → Pinf)]
+theorem coe_sup [SemilatticeSup α] {P : α → Prop}
+    (Psup : ∀ ⦃x y⦄, P x → P y → P (x ⊔ y)) (x y : Subtype P) :
+    (haveI := Subtype.semilatticeSup Psup; (x ⊔ y : Subtype P) : α) = (x ⊔ y : α) :=
+  rfl
+\end{leansource}
+
+\begin{leannosentence}[name={Subtype.mk_sup_mk}]
+\leanwhy{no words for ⟨x, hx⟩}
+\end{leannosentence}
+\begin{leansource}
+@[to_dual (attr := simp) (rename := Psup → Pinf)]
+theorem mk_sup_mk [SemilatticeSup α] {P : α → Prop}
+    (Psup : ∀ ⦃x y⦄, P x → P y → P (x ⊔ y)) {x y : α} (hx : P x) (hy : P y) :
+    (haveI := Subtype.semilatticeSup Psup; (⟨x, hx⟩ ⊔ ⟨y, hy⟩ : Subtype P)) =
+      ⟨x ⊔ y, Psup hx hy⟩ :=
+  rfl
+\end{leansource}
+
+\begin{leancommand}
+end Subtype
+\end{leancommand}
+
+\begin{leancommand}
+section lift
+\end{leancommand}
+
+\begin{leandefinition}[name={Function.Injective.semilatticeSup}, kind={abbrev}, protected={yes}, attr={to_dual /-- A type endowed with `⊓` is a `SemilatticeInf`, if it admits an injective map that
+preserves `⊓` to a `SemilatticeInf`.
+See note [reducible non-instances]. -/}, explicit={f}, bound={le=implicit,lt=implicit}]
+\leandoc{ A type endowed with \leancode{⊔} is a \leancode{SemilatticeSup}, if it admits an injective map that
+preserves \leancode{⊔} to a \leancode{SemilatticeSup}.
+See note [reducible non-instances]. }
+Let $L$ be a set with a join operation, a relation $\le$ and a relation $<$, let $M$ be a join-semilattice and let $f\colon L\to M$. If $f$ is injective \leanhyp{hf_inj} and for all $x,y\in L$, $f(x)\le f(y)$ if and only if $x\le y$ \leanhyp{le} and for all $x,y\in L$, $f(x)<f(y)$ if and only if $x<y$ \leanhyp{lt} and for all $a,b\in L$, $f(a\vee b)=f(a)\vee f(b)$ \leanhyp{map_sup}, then $L$ is a join-semilattice, where $\operatorname{sup}(a,b):=a\vee b$.
+\leangenerated{\leandual{Function.Injective.semilatticeInf}{Let $L$ be a set with a meet operation, a relation $\le$ and a relation $<$, let $M$ be a meet-semilattice and let $f\colon L\to M$. If $f$ is injective \leanhyp{hf_inj} and for all $x,y\in L$, $f(y)\le f(x)$ if and only if $y\le x$ \leanhyp{le} and for all $x,y\in L$, $f(y)<f(x)$ if and only if $y<x$ \leanhyp{lt} and for all $a,b\in L$, $f(a\wedge b)=f(a)\wedge f(b)$ \leanhyp{map_inf}, then $L$ is a meet-semilattice, where $\operatorname{inf}(a,b):=a\wedge b$.}}
+\end{leandefinition}
+\begin{leanproof}
+  __ := hf_inj.partialOrder f le lt
+  le_sup_left a b := by
+    rw [← le, map_sup]
+    exact le_sup_left
+  le_sup_right a b := by
+    rw [← le, map_sup]
+    exact le_sup_right
+  sup_le a b c ha hb := by
+    rw [← le] at *
+    rw [map_sup]
+    exact sup_le ha hb
+\end{leanproof}
+
+\begin{leandefinition}[name={Function.Injective.lattice}, kind={abbrev}, protected={yes}, attr={to_dual self (reorder := 3 4, le (x y), lt (x y), map_inf map_sup)}, explicit={f}, bound={le=implicit,lt=implicit}]
+\leandoc{ A type endowed with \leancode{⊔} and \leancode{⊓} is a \leancode{Lattice}, if it admits an injective map that
+preserves \leancode{⊔} and \leancode{⊓} to a \leancode{Lattice}.
+See note [reducible non-instances]. }
+Let $L$ be a set with a join operation, a meet operation, a relation $\le$ and a relation $<$, let $M$ be a lattice and let $f\colon L\to M$. If $f$ is injective \leanhyp{hf_inj} and for all $x,y\in L$, $f(x)\le f(y)$ if and only if $x\le y$ \leanhyp{le} and for all $x,y\in L$, $f(x)<f(y)$ if and only if $x<y$ \leanhyp{lt} and for all $a,b\in L$, $f(a\vee b)=f(a)\vee f(b)$ \leanhyp{map_sup} and for all $a,b\in L$, $f(a\wedge b)=f(a)\wedge f(b)$ \leanhyp{map_inf}, then $L$ is a lattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+  __ := hf_inj.semilatticeSup f le lt map_sup
+  __ := hf_inj.semilatticeInf f le lt map_inf
+\end{leanproof}
+
+\begin{leandefinition}[name={Function.Injective.distribLattice}, kind={abbrev}, protected={yes}, attr={to_dual self (reorder := 3 4, le (x y), lt (x y), map_inf map_sup)}, explicit={f}, bound={le=implicit,lt=implicit}]
+\leandoc{ A type endowed with \leancode{⊔} and \leancode{⊓} is a \leancode{DistribLattice}, if it admits an injective map that
+preserves \leancode{⊔} and \leancode{⊓} to a \leancode{DistribLattice}.
+See note [reducible non-instances]. }
+Let $L$ be a set with a join operation, a meet operation, a relation $\le$ and a relation $<$, let $M$ be a distributive lattice and let $f\colon L\to M$. If $f$ is injective \leanhyp{hf_inj} and for all $x,y\in L$, $f(x)\le f(y)$ if and only if $x\le y$ \leanhyp{le} and for all $x,y\in L$, $f(x)<f(y)$ if and only if $x<y$ \leanhyp{lt} and for all $a,b\in L$, $f(a\vee b)=f(a)\vee f(b)$ \leanhyp{map_sup} and for all $a,b\in L$, $f(a\wedge b)=f(a)\wedge f(b)$ \leanhyp{map_inf}, then $L$ is a distributive lattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+  __ := hf_inj.lattice f le lt map_sup map_inf
+  le_sup_inf a b c := by
+    rw [← le, map_inf, map_sup, map_sup, map_sup, map_inf]
+    exact le_sup_inf
+\end{leanproof}
+
+\begin{leandefinition}[name={Subtype.distribLattice}, kind={abbrev}, protected={yes}, bound={Psup=strict,Pinf=strict}]
+\leandoc{ A subtype forms a distributive lattice if \leancode{⊔} and \leancode{⊓} preserve the property.
+See note [reducible non-instances]. }
+Let $L$ be a distributive lattice and let $P$ be a property of elements of $L$. If for all $s,t\in L$, if $P(s)$ and $P(t)$, then $P(s\vee t)$ \leanhyp{Psup} and for all $s,t\in L$, if $P(s)$ and $P(t)$, then $P(s\wedge t)$ \leanhyp{Pinf}, then $\{L\mid P\}$ is a distributive lattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:=
+  letI := Subtype.lattice Psup Pinf
+  Subtype.coe_injective.distribLattice _ coe_le_coe coe_lt_coe (coe_sup Psup) (coe_inf Pinf)
+\end{leanproof}
+
+\begin{leancommand}
+namespace Equiv
+\end{leancommand}
+
+\begin{leancommand}
+variable (e : α ≃ β)
+\end{leancommand}
+
+\begin{leandefinition}[name={Equiv.preorder}, kind={abbrev}, protected={yes}, explicit={e}, order={L,M,e,M.Preorder}]
+\leandoc{ Transfer \leancode{Preorder} across an \leancode{Equiv}. }
+Let $L$ be a set, let $M$ be a preordered set and let $e\colon L\to M$ be a bijection. Then $L$ is a preordered set.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  let le := e.le
+  let lt := e.lt
+  apply Function.Injective.preorder e <;> intros <;> rfl
+\end{leanproof}
+
+\begin{leandefinition}[name={Equiv.partialOrder}, kind={abbrev}, protected={yes}, explicit={e}, order={L,M,e,M.PartialOrder}]
+\leandoc{ Transfer \leancode{PartialOrder} across an \leancode{Equiv}. }
+Let $L$ be a set, let $M$ be a partially ordered set and let $e\colon L\to M$ be a bijection. Then $L$ is a partially ordered set.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  let preorder := e.preorder
+  apply e.injective.partialOrder <;> intros <;> rfl
+\end{leanproof}
+
+\begin{leandefinition}[name={Equiv.linearOrder}, kind={abbrev}, protected={yes}, explicit={e}, order={L,M,e,M.LinearOrder,L.DecidableEq}]
+\leandoc{ Transfer \leancode{LinearOrder} across an \leancode{Equiv}. }
+Let $L$ be a set, let $M$ be a linearly ordered set, let $=$ on $L$ be decidable and let $e\colon L\to M$ be a bijection. Then $L$ is a linearly ordered set.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  let max := e.max
+  let min := e.min
+  let preorder := e.preorder
+  let compare := e.ord
+  apply e.injective.linearOrder <;> intros <;> first | rfl | exact e.apply_symm_apply _
+\end{leanproof}
+
+\begin{leandefinition}[name={Equiv.semilatticeSup}, kind={abbrev}, protected={yes}, explicit={e}, order={L,M,e,M.SemilatticeSup}]
+\leandoc{ Transfer \leancode{SemilatticeSup} across an \leancode{Equiv}. }
+Let $L$ be a set, let $M$ be a join-semilattice and let $e\colon L\to M$ be a bijection. Then $L$ is a join-semilattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  let max := e.max
+  let partialOrder := e.partialOrder
+  apply e.injective.semilatticeSup <;> intros <;> first | rfl | exact e.apply_symm_apply _
+\end{leanproof}
+
+\begin{leandefinition}[name={Equiv.semilatticeInf}, kind={abbrev}, protected={yes}, explicit={e}, order={L,M,e,M.SemilatticeInf}]
+\leandoc{ Transfer \leancode{SemilatticeInf} across an \leancode{Equiv}. }
+Let $L$ be a set, let $M$ be a meet-semilattice and let $e\colon L\to M$ be a bijection. Then $L$ is a meet-semilattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  let min := e.min
+  let partialOrder := e.partialOrder
+  apply e.injective.semilatticeInf <;> intros <;> first | rfl | exact e.apply_symm_apply _
+\end{leanproof}
+
+\begin{leandefinition}[name={Equiv.lattice}, kind={abbrev}, protected={yes}, explicit={e}, order={L,M,e,M.Lattice}]
+\leandoc{ Transfer \leancode{Lattice} across an \leancode{Equiv}. }
+Let $L$ be a set, let $M$ be a lattice and let $e\colon L\to M$ be a bijection. Then $L$ is a lattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  let semilatticeSup := e.semilatticeSup
+  let semilatticeInf := e.semilatticeInf
+  apply e.injective.lattice <;> intros <;> first | rfl | exact e.apply_symm_apply _
+\end{leanproof}
+
+\begin{leandefinition}[name={Equiv.distribLattice}, kind={abbrev}, protected={yes}, explicit={e}, order={L,M,e,M.DistribLattice}]
+\leandoc{ Transfer \leancode{DistribLattice} across an \leancode{Equiv}. }
+Let $L$ be a set, let $M$ be a distributive lattice and let $e\colon L\to M$ be a bijection. Then $L$ is a distributive lattice.
+\leangenerated{\leanhiddenall}
+\end{leandefinition}
+\begin{leanproof}
+:= by
+  let lattice := e.lattice
+  apply e.injective.distribLattice <;> intros <;> first | rfl | exact e.apply_symm_apply _
+\end{leanproof}
+
+\begin{leancommand}
+end Equiv
+\end{leancommand}
+
+\begin{leancommand}
+end lift
+\end{leancommand}
+
+\begin{leancommand}
+namespace ULift
+\end{leancommand}
+
+\begin{leaninstance}[attr={to_dual}]
+Let $L$ be a join-semilattice. Then $\operatorname{ULift}_{v}(L)$ is a join-semilattice.
+\leangenerated{\leanhiddenall}
+\leangenerated{\leandual{ULift.instSemilatticeInf}{Let $L$ be a meet-semilattice. Then $\operatorname{ULift}_{v}(L)$ is a meet-semilattice.}}
+\end{leaninstance}
+\begin{leanproof}
+:=
+  ULift.down_injective.semilatticeSup _ .rfl .rfl down_sup
+\end{leanproof}
+
+\begin{leaninstance}
+Let $L$ be a lattice. Then $\operatorname{ULift}_{v}(L)$ is a lattice.
+\end{leaninstance}
+\begin{leanproof}
+
+\end{leanproof}
+
+\begin{leaninstance}
+Let $L$ be a distributive lattice. Then $\operatorname{ULift}_{v}(L)$ is a distributive lattice.
+\leangenerated{\leanhiddenall}
+\end{leaninstance}
+\begin{leanproof}
+:=
+  ULift.down_injective.distribLattice _ .rfl .rfl down_sup down_inf
+\end{leanproof}
+
+\begin{leaninstance}
+Let $L$ be a linearly ordered set. Then $\operatorname{ULift}_{v}(L)$ is a linearly ordered set.
+\leangenerated{\leanhiddenall}
+\end{leaninstance}
+\begin{leanproof}
+:=
+  ULift.down_injective.linearOrder _ down_le down_lt down_inf down_sup down_compare
+\end{leanproof}
+
+\begin{leancommand}
+end ULift
+\end{leancommand}
+
+\begin{leanremark}[style={line}]
+To avoid noncomputability poisoning from \leancode{Bool.completeBooleanAlgebra}
+\end{leanremark}
+
+\begin{leaninstance}[name={Bool.instPartialOrder}]
+$\mathrm{Bool}$ is a partially ordered set.
+\end{leaninstance}
+\begin{leanproof}
+:= inferInstance
+\end{leanproof}
+
+\begin{leaninstance}[name={Bool.instDistribLattice}]
+$\mathrm{Bool}$ is a distributive lattice.
+\end{leaninstance}
+\begin{leanproof}
+:= inferInstance
+\end{leanproof}
+
+\begin{leancommand}
+variable [LinearOrder α] {p : α → α → Prop}
+\end{leancommand}
+
+\begin{leanlemma}[name={pairwise_iff_lt}, bound={then=strict}, order={L,L.LinearOrder,p,p.Std.Symm}]
+Let $L$ be a linearly ordered set, let $p$ be a relation on $L$ and let $p$ be symmetric. Then $p$ is true of any two distinct elements if and only if for all $a,b\in L$, if $a<b$, then $p(a,b)$.
+\leangenerated{\leansketch{From \leanname{symm}, by simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  simpa [Pairwise, ← lt_or_lt_iff_ne, or_imp, forall_and] using fun h a b hab ↦ symm <| h _ _ hab
+\end{leanproof}
+
+\begin{leanlemma}[name={pairwise_iff_gt}, bound={then=strict}, order={L,L.LinearOrder,p,p.Std.Symm}]
+Let $L$ be a linearly ordered set, let $p$ be a relation on $L$ and let $p$ be symmetric. Then $p$ is true of any two distinct elements if and only if for all $a,b\in L$, if $b<a$, then $p(a,b)$.
+\leangenerated{\leansketch{From \leanname{symm}, by simplification.}}
+\end{leanlemma}
+\begin{leanproof}
+:= by
+  simpa [Pairwise, ← lt_or_lt_iff_ne, or_imp, forall_and] using fun h a b hab ↦ symm <| h _ _ hab
+\end{leanproof}
+
+\begin{leanalias}[name={Pairwise.of_lt}]
+The converse direction of \leanref{pairwise_iff_lt} is \leanname{Pairwise.of_lt}.
+\leangenerated{\leansays{Pairwise.of_lt}{Let $L$ be a linearly ordered set, let $p$ be a relation on $L$ and let $p$ be symmetric. If for all $a,b\in L$, if $a<b$, then $p(a,b)$, then $p$ is true of any two distinct elements.}}
+\end{leanalias}
+
+\begin{leanalias}[name={Pairwise.of_gt}]
+The converse direction of \leanref{pairwise_iff_gt} is \leanname{Pairwise.of_gt}.
+\leangenerated{\leansays{Pairwise.of_gt}{Let $L$ be a linearly ordered set, let $p$ be a relation on $L$ and let $p$ be symmetric. If for all $a,b\in L$, if $b<a$, then $p(a,b)$, then $p$ is true of any two distinct elements.}}
+\end{leanalias}
+
+\begin{leanstamps}
+3298995013811467195 header after the start
+10538047488171157991 remark after the start
+10566262170849336149 command after the start
+13706595814124466442 command after the start, number 2
+15918610320227249594 command after the start, number 3
+698874188582140057 heading after the start
+1403407876412169752 SemilatticeSup
+4061570127288143035 SemilatticeInf
+4077025611555292614 command after SemilatticeInf
+6818645645469260631 SemilatticeSup.toMax
+9510039577163094506 remark after SemilatticeSup.toMax
+10750181684345094379 SemilatticeSup.mk'
+14787088305536990218 SemilatticeInf.mk'
+8239159283434255107 command after SemilatticeInf.mk'
+12769745541494565264 command after SemilatticeInf.mk', number 2
+12690855173283431420 le_sup_left
+16976579213177264775 le_sup_right
+14047497907520177197 sup_le
+6416624831742779919 le_sup_of_le_left
+14546943284720651113 le_sup_of_le_right
+6754602686534875910 lt_sup_of_lt_left
+2874876993564990414 lt_sup_of_lt_right
+13075507645921400562 sup_le_iff
+5441859992769121148 sup_eq_left
+17318360382003130622 sup_eq_right
+7195228203790280551 left_eq_sup
+5310886968014629633 right_eq_sup
+6111644187237786801 le_of_sup_eq'
+1917248581384510465 le_of_sup_eq
+4812127706164141373 command after le_of_sup_eq
+3638493812959887350 command after le_of_sup_eq, number 2
+12109722037574433919 command after le_of_sup_eq, number 3
+9369422621445027170 left_lt_sup
+1108481430500709002 right_lt_sup
+13958730815382180973 left_or_right_lt_sup
+15180662130307389587 le_iff_exists_sup
+14541127071338203442 sup_le_sup
+10322015186933725622 remark after sup_le_sup
+9860802390963582514 sup_le_sup_left
+6975860046463025196 sup_le_sup_right
+11002316060074593771 sup_idem
+15228370025663526141 instance after sup_idem
+18415184593818879990 sup_comm
+15876965691549718341 instance after sup_comm
+987759870987535029 sup_assoc
+1171057953550394144 instance after sup_assoc
+2565163304388941105 sup_left_right_swap
+6592892313441031725 sup_left_idem
+13598635299281242449 sup_right_idem
+7025364688454345022 sup_left_comm
+1385469545370517950 sup_right_comm
+36661225180932295 sup_sup_sup_comm
+8070639769502925423 sup_rotate
+2555877173412810826 sup_rotate'
+15286446401905446062 sup_sup_distrib_left
+6243746616621452243 sup_sup_distrib_right
+8474517694427147820 remark after sup_sup_distrib_right
+13682769449709926705 sup_congr_left
+11825091331546983739 sup_congr_right
+7401868593368284299 sup_eq_sup_iff_left
+18035186765008824597 sup_eq_sup_iff_right
+3615327204813401685 sup_eq_sup_mono_left
+3197858301877365349 sup_eq_sup_mono_right
+9563127183171126920 Ne.lt_sup_or_lt_sup
+15826536896008635635 ite_le_sup
+7971095340662859435 SemilatticeSup.ext_sup
+7860520057180339394 SemilatticeSup.ext
+1869792822677499555 OrderDual.instSemilatticeSup
+8842687922325586086 SemilatticeSup.dual_dual
+16153723319458146364 command after SemilatticeSup.dual_dual
+527933798941530698 heading after SemilatticeSup.dual_dual
+806672607343452443 Lattice
+9582341479757597985 command after Lattice
+1824328144814629374 Lattice.mkDual
+119438290413407410 OrderDual.instLattice
+4925315377573184101 semilatticeSup_mk'_partialOrder_eq_semilatticeInf_mk'_partialOrder
+4003542474396048812 Lattice.mk'
+14513703071721159005 command after Lattice.mk'
+5033923794722089539 command after Lattice.mk', number 2
+4541501393228424885 inf_le_sup
+4335840040565431518 sup_le_inf
+18155062599981200329 inf_eq_sup
+6357328611492598523 inf_lt_sup
+17773216688347230852 inf_left_le_sup_right
+1761698180271603365 inf_right_le_sup_right
+7106192936112635362 inf_left_le_sup_left
+1241070375093529944 inf_eq_and_sup_eq_iff
+2741784626390882676 heading after inf_eq_and_sup_eq_iff
+15269993415285442810 remark after inf_eq_and_sup_eq_iff
+3574303493516955619 sup_inf_le
+14410861971618244714 inf_sup_self
+10537316048084371278 sup_eq_iff_inf_eq
+12207675300672363846 Lattice.ext
+15135775329979430532 command after Lattice.ext
+16917566398565629258 heading after Lattice.ext
+1281492937540562952 DistribLattice
+6190283362983313261 command after DistribLattice
+10185095273540392852 command after DistribLattice, number 2
+14665430331101825499 le_sup_inf
+11398594912634038198 sup_inf_left
+2417200691382740991 sup_inf_right
+2294409474953338926 inf_sup_left
+6790095145991909754 inf_sup_le
+625398225661415341 OrderDual.instDistribLattice
+14595758107555923864 inf_sup_right
+1452580198816493438 le_of_inf_le_sup_le
+9661369725269928273 eq_of_inf_eq_sup_eq
+4124481302762390434 command after eq_of_inf_eq_sup_eq
+7960367857484147486 remark after eq_of_inf_eq_sup_eq
+1909384696398944226 DistribLattice.ofInfSupLe
+5167492958397791006 heading after DistribLattice.ofInfSupLe
+11230775594877998518 remark after DistribLattice.ofInfSupLe
+13776089196806368424 LinearOrder.toLattice
+14889699387961253310 command after LinearOrder.toLattice
+8418912472420927392 command after LinearOrder.toLattice, number 2
+18445628143783699503 sup_ind
+7657739183389369698 le_sup_iff
+105235275022345413 lt_sup_iff
+1291095210680550085 sup_lt_iff
+15999551710187068143 command after sup_lt_iff
+10351265898394640532 max_max_max_comm
+9406515585918531467 command after max_max_max_comm
+5260317216139626507 sup_eq_maxDefault
+12712694681929282544 inf_eq_minDefault
+9607347578919188414 Lattice.toLinearOrder
+11230775594877998518 remark after Lattice.toLinearOrder
+14783720700439823311 instance after Lattice.toLinearOrder
+5852990958620204267 instance after Lattice.toLinearOrder, number 2
+13385961148264414148 instance after Lattice.toLinearOrder, number 3
+975109997583420884 heading after Lattice.toLinearOrder
+3084067797945632059 command after Lattice.toLinearOrder
+16866826930227157061 ofDual_sup
+14154032077317039175 toDual_sup
+14889699387961253310 command after toDual_sup
+10657790723008968900 command after toDual_sup, number 2
+7749768205785762768 ofDual_max
+945524682991311371 toDual_max
+9406515585918531467 command after toDual_max
+10625655825128752464 heading after toDual_max
+11215311239044023338 command after toDual_max, number 2
+6847830760252111288 command after toDual_max, number 3
+17381188537830778413 instance after toDual_max
+16726854970425894863 Pi.sup_apply
+14301652096755351020 Pi.sup_def
+11309568219412518193 Pi.instSemilatticeSup
+3438799110986791758 Pi.instLattice
+8444733639383261153 Pi.instDistribLattice
+12253611836882612168 command after Pi.instDistribLattice
+1531418717101235405 command after Pi.instDistribLattice, number 2
+11653715535938911076 command after Pi.instDistribLattice, number 3
+13303926066974710862 remark after Pi.instDistribLattice
+17874936929847561459 Function.update_sup
+6060351149677276522 command after Function.update_sup
+17495145537971263639 heading after Function.update_sup
+15932627861952364675 command after Function.update_sup, number 2
+8333403147267609639 Monotone.sup
+11436394831100164348 Monotone.max
+3576848875776280229 Monotone.le_map_sup
+4119291268813811583 Monotone.of_left_le_map_sup
+3201996107752019856 Monotone.of_le_map_sup
+18283591067542792502 Monotone.of_map_sup
+10657790723008968900 command after Monotone.of_map_sup
+4303788243852028014 Monotone.map_sup
+18395856935767472794 command after Monotone.map_sup
+15306349098271367476 exists_ge_and_iff_exists
+10747735792110308356 exists_and_iff_of_monotone
+16597087469574288725 command after exists_and_iff_of_monotone
+819488802086978580 command after exists_and_iff_of_monotone, number 2
+10692379169835230499 MonotoneOn.sup
+7941267583181926926 MonotoneOn.max
+2733979670055864512 MonotoneOn.of_map_sup
+10657790723008968900 command after MonotoneOn.of_map_sup
+14386994423976356002 MonotoneOn.map_sup
+17677397200284398623 command after MonotoneOn.map_sup
+13371920903833861003 command after MonotoneOn.map_sup, number 2
+1363754494345234459 Antitone.sup
+5003649323022346435 Antitone.max
+17193521342952654291 Antitone.map_sup_le
+10657790723008968900 command after Antitone.map_sup_le
+6466762730549760523 Antitone.map_sup
+8431431608511732620 command after Antitone.map_sup
+11165565870331843356 exists_le_and_iff_exists
+11100311822059346823 exists_and_iff_of_antitone
+8990929127859262447 command after exists_and_iff_of_antitone
+819488802086978580 command after exists_and_iff_of_antitone, number 2
+1372040050792044860 AntitoneOn.sup
+1135909117695833555 AntitoneOn.max
+10740009815549780007 AntitoneOn.of_map_inf
+10657790723008968900 command after AntitoneOn.of_map_inf
+17977510321091977409 AntitoneOn.map_sup
+16618134278601518533 command after AntitoneOn.map_sup
+12984990032148277842 heading after AntitoneOn.map_sup
+15109280490902518750 command after AntitoneOn.map_sup, number 2
+5890944331247182171 command after AntitoneOn.map_sup, number 3
+16239032498637855460 instance after AntitoneOn.map_sup
+1671730012422885382 Prod.mk_sup_mk
+7214965482195146269 Prod.fst_sup
+7378547925042833287 Prod.snd_sup
+4462630981976229327 Prod.swap_sup
+4764782778614173182 Prod.sup_def
+4242566057894290394 Prod.instSemilatticeSup
+16524533708306082920 Prod.instLattice
+7233016111392823421 Prod.instDistribLattice
+8461594717447334448 command after Prod.instDistribLattice
+17916667627599004193 heading after Prod.instDistribLattice
+15620658615442053263 command after Prod.instDistribLattice, number 2
+10560072129989307155 Subtype.semilatticeSup
+3086351630350175783 Subtype.lattice
+17449785499750670427 Subtype.coe_sup
+9349565841465096717 Subtype.mk_sup_mk
+11467968380707817850 command after Subtype.mk_sup_mk
+17730473434614817437 command after Subtype.mk_sup_mk, number 2
+6816807752422779196 Function.Injective.semilatticeSup
+13681047693768739478 Function.Injective.lattice
+685403160123626860 Function.Injective.distribLattice
+10754981690861021445 Subtype.distribLattice
+10082768216149284090 command after Subtype.distribLattice
+7256172434029837528 command after Subtype.distribLattice, number 2
+5277820344412438344 Equiv.preorder
+16931468410138020638 Equiv.partialOrder
+859221135941138646 Equiv.linearOrder
+6217088089079969199 Equiv.semilatticeSup
+7000222843752765235 Equiv.semilatticeInf
+10525622625679904940 Equiv.lattice
+2498544045922572390 Equiv.distribLattice
+12850118298105853395 command after Equiv.distribLattice
+3676534282806682369 command after Equiv.distribLattice, number 2
+17781705735980928877 command after Equiv.distribLattice, number 3
+17062220075169261324 instance after Equiv.distribLattice
+7631592115579035398 instance after Equiv.distribLattice, number 2
+1512159662911954202 instance after Equiv.distribLattice, number 3
+7241027516792908385 instance after Equiv.distribLattice, number 4
+16561313020126662675 command after Equiv.distribLattice, number 4
+8031289306642552544 remark after Equiv.distribLattice
+12862497045727144577 Bool.instPartialOrder
+14303838948463601519 Bool.instDistribLattice
+17904511097287432576 command after Bool.instDistribLattice
+12594451594768340929 pairwise_iff_lt
+11161783010918519323 pairwise_iff_gt
+10256501302835398290 Pairwise.of_lt
+11070814887195677840 Pairwise.of_gt
+\end{leanstamps}
+\end{document}

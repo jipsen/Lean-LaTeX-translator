@@ -1,0 +1,16 @@
+Lean-LaTeX translator
+
+This repository contains material derived from Mathlib
+(https://github.com/leanprover-community/mathlib4), file Mathlib/Order/Lattice.lean
+at commit 5ed2965, Copyright (c) 2017 Johannes Hölzl, author Johannes Hölzl,
+released under the Apache License 2.0. The derived files were changed by translating
+them to LaTeX and back:
+
+  lattice-file/lattice.tex, lattice.pdf, Lattice-returned.lean
+  semilattice-section/section.tex, section.pdf, section-returned.lean, Lattice-returned.lean
+  trial.tex, trial.pdf, trial-output.txt
+
+It also contains translations of 16 files of Universal Algebra in Lean by Peter Jipsen
+(https://github.com/jipsen/Universal-Algebra-in-Lean), released under the Apache License 2.0,
+in equational/latex, equational/pdf, equational/Equational.pdf, equational/markdown
+and equational/lean-returned.
