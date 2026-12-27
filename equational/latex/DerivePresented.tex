@@ -24,7 +24,7 @@ It uses the same homomorphism type as the free construction.
 \leannamespace{Equational}
 
 \begin{leanlemma}[name={Presented.hom_ext_of_eq}, kind={theorem}]
-Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T}$ be a theory of signature $S$, let $\impl{X}$ be a set\univ{Type u}, let $\impl{A}$ be a set\univ{Type v}, let $\impl{R}$ be a relation on $\TermsOn{S}{X}$ and let $\impl{a}$ be a model of $T$ on $\PresAlg[X]{T}{R}$. Assume that $a= \presMod[X]{T}{R}$ \leanhyp{e}. Let $\impl{b}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon a\to b$ be homomorphisms. Assume that for all $x\in X$, $f(\presGen{T}{R}{x})= g(\presGen{T}{R}{x})$ \leanhyp{h}. Then $f= g$.
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T}$ be a theory of signature $S$, let $\impl{X}$ be a set\univ{Type u}, let $\impl{A}$ be a set\univ{Type v}, let $\impl{R}$ be a relation on $\TermsOn{S}{X}$ and let $\impl{\alg{a}{a}}$ be a model of $T$ on $\PresAlg[X]{T}{R}$. Assume that $\alg{a}{a}= \presMod[X]{T}{R}$ \leanhyp{e}. Let $\impl{\alg{A}{b}}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \alg{a}{a}\to \alg{A}{b}$ be homomorphisms. Assume that for all $x\in X$, $f(\presGen{T}{R}{x})= g(\presGen{T}{R}{x})$ \leanhyp{h}. Then $f= g$.
 \leansketch{From \leanname{Presented.hom_ext}.}
 \end{leanlemma}
 \begin{leanproof}

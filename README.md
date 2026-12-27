@@ -16,7 +16,7 @@ To see what it produces, open one of these:
 | [`lattice-file/`](lattice-file/README.md) | The tool for Mathlib files, tested on the whole of `Order/Lattice.lean` |
 | [`semilattice-section/`](semilattice-section/README.md) | An earlier step: the semilattice section of that file |
 | [`TRIAL.md`](TRIAL.md) and the files beside it | The first step: single lemmas, starting with `sup_le` |
-| [`equational/notation/`](equational/notation/README.md) | A proposal for changed symbols, not adopted. The tool uses `equational/tool/Voc.lean` |
+| [`equational/notation/`](equational/notation/README.md) | The notation that the Equational tool prints, with the changes of December 26, 2026 |
 
 The two tools are separate and each has its own table of words and symbols: `equational/tool/Voc.lean` and `lattice-file/Words.lean`. Each folder's README gives its results and its limits.
 

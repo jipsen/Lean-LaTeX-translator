@@ -169,7 +169,7 @@ theorem models [Models T A] (hp : Closed S P) :
 
 > Restrict a model to a closed predicate, keeping all operations explicit.
 
-Let $a$ be a model of $T$ on $A$ and let $P$ be a property of elements of $A$. Assume that $P$ is closed under the operations of $S$ in $a$. Define $a\vert  _ {P}$, a model of $T$ on $\lbrace x\mid P(x)\rbrace$, in the Lean code.
+Let $\mathbf{A}$ be a model of $T$ on $A$ and let $P$ be a property of elements of $A$. Assume that $P$ is closed under the operations of $S$ in $\mathbf{A}$. Define $\mathbf{A}\vert  _ {P}$, a model of $T$ on $\lbrace x\mid P(x)\rbrace$, in the Lean code.
 
 <details><summary>Lean</summary>
 
@@ -188,7 +188,7 @@ def sub (a : Model T A) (P : A → Prop) (hp : @Closed A S a.ops P) :
 
 > Given operations on the target, transfer the laws along an onto homomorphism.
 
-Let $a$ be a model of $T$ on $A$, let $\mathit{ops}$ be an $S$-algebra structure on $B$ and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$, given by $\mathrm{ops}(a)$ and $\mathit{ops}$. Assume that for all $y\in B$, there is $x\in A$ such that $h(x)= y$. Define $h\lbrack a\rbrack$, a model of $T$ on $B$, in the Lean code.
+Let $\mathbf{A}$ be a model of $T$ on $A$, let $\mathit{ops}$ be an $S$-algebra structure on $B$ and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$, given by $\mathrm{ops}(\mathbf{A})$ and $\mathit{ops}$. Assume that for all $y\in B$, there is $x\in A$ such that $h(x)= y$. Define $h\lbrack \mathbf{A}\rbrack$, a model of $T$ on $B$, in the Lean code.
 
 <details><summary>Lean</summary>
 

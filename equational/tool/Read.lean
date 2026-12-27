@@ -54,6 +54,11 @@ def num : R String := do
   modify (·.drop d.length); return String.ofList d
 /-- a variable -/
 def var : R String := do
+  -- `\alg{A}{a}`: the reader of the page sees a bold A, Lean the name a
+  if (← command?) == some "alg" then
+    lit "\\alg"
+    let _ ← braced
+    return ← verb
   let base ← (do
     match ← get with
     | '\\' :: '_' :: r => set r; return "_"

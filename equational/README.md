@@ -1,6 +1,6 @@
 # Equational library: Lean to LaTeX and back, and a Markdown sample
 
-December 25, 2026. Input: the 16 Lean files Peter attached, which are byte for byte the same as the copies in the project zip. The zip supplied the modules they import. Nothing in the project was changed. It pins Lean 4.37.1; everything here was run with Lean 4.34.0, which compiles these files as they stand.
+December 25, 2026; notation revised December 26, 2026. Input: the 16 Lean files Peter attached, which are byte for byte the same as the copies in the project zip. The zip supplied the modules they import. Nothing in the project was changed. It pins Lean 4.37.1; everything here was run with Lean 4.34.0, which compiles these files as they stand.
 
 - `Equational.pdf`: all 16 PDFs in one file, 46 pages. `pdf/` has them one by one.
 - `pdf/BandGenerated.pdf`: the 86 declarations that `equational class Band` writes, as statements. For reading only.
@@ -8,6 +8,7 @@ December 25, 2026. Input: the 16 Lean files Peter attached, which are byte for b
 - `lean-returned/Equational/`: the Lean files made from that LaTeX.
 - `markdown/`: two samples, Closure and Quotient, with formulas between plain dollar signs. For reading only.
 - `tool/`: the tool, written in Lean. The notation table is `Voc.lean`, one line for each notation.
+- `notation/notation-sheet.pdf`: the notation in use, and what changed on December 26.
 
 ## File by file
 
@@ -41,11 +42,17 @@ The last five are mostly programs that write Lean declarations, so they appear a
 - Layout of the Lean file, and short names: the returned files write some names in full (`Equational.Model T A`). Comments inside a declaration's statement would be lost; those inside proofs stay.
 - Universe levels and kinds of brackets are in the .tex file and not on the page.
 - In SICatalogue, Lemma 5 has one term in Lean code (`@decide _ (D.sameTest E c)`).
-- The notation is a first proposal. Some of it is invented here, such as `ν_θ` for the quotient map and `N_{<n}` for `Fin n`.
+- Some of the notation is invented here, such as `ν_θ` for the quotient map and `N_{<n}` for `Fin n`.
+
+## The letter for an algebra
+
+A variable for a model on the set `A` is printed as a bold **A**, whatever its Lean name, and a second one on the same set as **A′**. The LaTeX reads `\alg{A}{a}`: the page shows the first part, Lean takes the second. The rule is `algSet` and `Style.bind` in `tool/Mid.lean`, and the notation sheet states it in full. A model that a function binds without its type (`fun a => …`) keeps its plain Lean name.
+
+After the notation was revised, the returned Lean text of all 16 files is the same as before, byte for byte, and `Compare.lean` gives the numbers in the table above again.
 
 ## Edits tried on Quotient.tex
 
-A renamed bound variable and a changed comment came through and were reported by `Compare.lean`. A false statement, and the two sides of an equivalence swapped, were rejected by Lean because the old proof no longer fits. A missing brace, an unknown phrase and an unknown symbol were refused by the reader.
+A renamed bound variable and a changed comment came through and were reported by `Compare.lean`. A false statement, and the two sides of an equivalence swapped, were rejected by Lean because the old proof no longer fits. A missing brace, an unknown phrase and an unknown symbol were refused by the reader. Another letter in the first part of `\alg` left the Lean file as it was; `\alg` with one part missing was refused.
 
 ## Formulas in Markdown
 

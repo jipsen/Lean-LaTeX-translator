@@ -694,6 +694,8 @@ unsafe def readLean (path : String) : IO (List Item × Cx) := do
   let mut items : List Item := [{ body := .header (text 0 start).trimAscii.toString }]
   -- text between the header and the first command
   let mut ns : List (List Name) := []
+  -- the models of the `variable` lines, for each open section
+  let mut algs : List Style := [{}]
   for c in cmds do
     if Parser.isTerminalCommand c then continue
     let some (a, b) := rng c | continue
@@ -702,12 +704,15 @@ unsafe def readLean (path : String) : IO (List Item × Cx) := do
     let cur := ns.foldr (fun l acc => l.foldl (· ++ ·) acc) .anonymous
     let r ← ((command c).run { cx with ns := cur }).run
     match r with
-    | .ok i => items := items ++ [{ i with src := text a b }]
+    | .ok i =>
+      let st := algs.headD {}
+      items := items ++ [{ i with src := text a b, algs := st.algs }]
+      if let .setting bs := i.body then algs := st.bind (bs.map (·.bd)) :: algs.drop 1
     | .error e => items := items ++ [{ body := .code e (text a b) }]
     match c.getKind with
-    | ``Parser.Command.namespace => ns := [c[1].getId] :: ns
-    | ``Parser.Command.section => ns := [] :: ns
-    | ``Parser.Command.end => ns := ns.drop 1
+    | ``Parser.Command.namespace => ns := [c[1].getId] :: ns; algs := algs.headD {} :: algs
+    | ``Parser.Command.section => ns := [] :: ns; algs := algs.headD {} :: algs
+    | ``Parser.Command.end => ns := ns.drop 1; algs := algs.drop 1
     | _ => pure ()
   items := items ++ comments (text pos cx.src.utf8ByteSize).toList
   return (cites items, cx)

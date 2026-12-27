@@ -151,13 +151,13 @@ Let $T$ be a theory of signature $S$ and let $t\in \TermsOn{S}{X}$. Then $\evalO
 \end{leanproof}
 
 \begin{leandefinition}[name={interpret}, kind={def}, private={yes}]
-Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Define a homomorphism $\interp{a}{\rho}\colon \rawMod{\leanas{\standard{}}{\OpsOn{S}{\TermsOn{S}{X}}}}\to \rawMod{\opsOf{a}}$ as $\langle \evalOnIn{A}{a}{\rho}{\leanslot{}}, \leanprf{fun \{\_\} \_ \_ => rfl}\rangle$.
+Let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Define a homomorphism $\interp{\alg{A}{a}}{\rho}\colon \rawMod{\leanas{\standard{}}{\OpsOn{S}{\TermsOn{S}{X}}}}\to \rawMod{\opsOf{\alg{A}{a}}}$ as $\langle \evalOnIn{A}{\alg{A}{a}}{\rho}{\leanslot{}}, \leanprf{fun \{\_\} \_ \_ => rfl}\rangle$.
 \end{leandefinition}
 
 \begin{leandefinition}[name={lift}, kind={def}]
 \leandoc{Extend an assignment on generators by evaluating representatives.
 Soundness makes this independent of the representative.}
-Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Define a homomorphism $\freeLift{a}{\rho}\colon \freeMod{T}{X}\to a$ in the Lean code.
+Let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Define a homomorphism $\freeLift{\alg{A}{a}}{\rho}\colon \freeMod{T}{X}\to \alg{A}{a}$ in the Lean code.
 \end{leandefinition}
 \begin{leanproof}
 :=
@@ -167,7 +167,7 @@ Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Define a homomorph
 \end{leanproof}
 
 \begin{leanlemma}[name={lift_ofTerm}, kind={theorem}, attr={simp}]
-Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $t\in \TermsOn{S}{X}$. Then $\freeLift{a}{\rho}(\classOf{T}{t})= \evalOnIn{A}{a}{\rho}{t}$.
+Let $\alg{A}{a}$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $t\in \TermsOn{S}{X}$. Then $\freeLift{\alg{A}{a}}{\rho}(\classOf{T}{t})= \evalOnIn{A}{\alg{A}{a}}{\rho}{t}$.
 \leansketch{By definition.}
 \end{leanlemma}
 \begin{leanproof}
@@ -175,7 +175,7 @@ Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $t\in \TermsOn
 \end{leanproof}
 
 \begin{leanlemma}[name={lift_gen}, kind={theorem}, attr={simp}]
-Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $x\in X$. Then $\freeLift{a}{\rho}(\gen{T}{x})= \rho(x)$.
+Let $\alg{A}{a}$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $x\in X$. Then $\freeLift{\alg{A}{a}}{\rho}(\gen{T}{x})= \rho(x)$.
 \leansketch{By definition.}
 \end{leanlemma}
 \begin{leanproof}
@@ -183,7 +183,7 @@ Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $x\in X$. Then
 \end{leanproof}
 
 \begin{leanlemma}[name={hom_ofTerm}, kind={theorem}]
-Let $\impl{a}$ be a model of $T$ on $A$, let $f\colon \freeMod{T}{X}\to a$ be a homomorphism and let $t\in \TermsOn{S}{X}$. Then $f(\classOf{T}{t})= \evalOnIn{A}{a}{\fnOf{f}\circ \gen{T}{\leanslot{}}}{t}$.
+Let $\impl{\alg{A}{a}}$ be a model of $T$ on $A$, let $f\colon \freeMod{T}{X}\to \alg{A}{a}$ be a homomorphism and let $t\in \TermsOn{S}{X}$. Then $f(\classOf{T}{t})= \evalOnIn{A}{\alg{A}{a}}{\fnOf{f}\circ \gen{T}{\leanslot{}}}{t}$.
 \leansketch{From \leancite{Lemma}{eval_gen}, \leanname{TermOn.map_eval} and \leanname{Hom.map_op}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -196,7 +196,7 @@ Let $\impl{a}$ be a model of $T$ on $A$, let $f\colon \freeMod{T}{X}\to a$ be a 
 
 \begin{leanlemma}[name={hom_ext}, kind={theorem}]
 \leandoc{Maps out of a free algebra are determined by their values on generators.}
-Let $\impl{a}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \freeMod{T}{X}\to a$ be homomorphisms. Assume that for all $x\in X$, $f(\gen{T}{x})= g(\gen{T}{x})$ \leanhyp{h}. Then $f= g$.
+Let $\impl{\alg{A}{a}}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \freeMod{T}{X}\to \alg{A}{a}$ be homomorphisms. Assume that for all $x\in X$, $f(\gen{T}{x})= g(\gen{T}{x})$ \leanhyp{h}. Then $f= g$.
 \leansketch{From \leanname{Hom.ext}, \leancite{Lemma}{ofTerm_surjective} and \leancite{Lemma}{hom_ofTerm}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -209,7 +209,7 @@ Let $\impl{a}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \freeMod{T}{X}
 \end{leanproof}
 
 \begin{leanlemma}[name={lift_unique}, kind={theorem}]
-Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $f\colon \freeMod{T}{X}\to a$ be a homomorphism. Assume that for all $x\in X$, $f(\gen{T}{x})= \rho(x)$ \leanhyp{h}. Then $f= \freeLift{a}{\rho}$.
+Let $\alg{A}{a}$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $f\colon \freeMod{T}{X}\to \alg{A}{a}$ be a homomorphism. Assume that for all $x\in X$, $f(\gen{T}{x})= \rho(x)$ \leanhyp{h}. Then $f= \freeLift{\alg{A}{a}}{\rho}$.
 \leansketch{From \leancite{Lemma}{hom_ext}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -220,7 +220,7 @@ Let $a$ be a model of $T$ on $A$, let $\rho\colon X\to A$ and let $f\colon \free
 \leandoc{In a theory with a model containing two distinct elements, generators
 can be separated by two-valued assignments. Decidable equality on X makes
 the assignment constructive.}
-Let equality on $X$ be decidable, let $a$ be a model of $T$ on $A$ and let $\impl{p,q}\in A$. Assume that $p\ne q$ \leanhyp{hne}. Let $\strict{x,y}\in X$. Assume that $\gen{T}{x}= \gen{T}{y}$ \leanhyp{h}. Then $x= y$.
+Let equality on $X$ be decidable, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\impl{p,q}\in A$. Assume that $p\ne q$ \leanhyp{hne}. Let $\strict{x,y}\in X$. Assume that $\gen{T}{x}= \gen{T}{y}$ \leanhyp{h}. Then $x= y$.
 \end{leanlemma}
 \begin{leanproof}
 := by

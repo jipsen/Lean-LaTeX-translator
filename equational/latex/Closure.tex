@@ -131,7 +131,7 @@ Let $A$ be a model of $T$. Assume that $P$ is closed under the operations of $S$
 
 \begin{leandefinition}[name={sub}, kind={def}]
 \leandoc{Restrict a model to a closed predicate, keeping all operations explicit.}
-Let $a$ be a model of $T$ on $A$ and let $P$ be a property of elements of $A$. Assume that $P$ is closed under the operations of $S$ in $a$ \leanhyp{hp}. Define $\modSub{a}{P}{\mathit{hp}}$, a model of $T$ on $\SubtypeOf{P}$, in the Lean code.
+Let $\alg{A}{a}$ be a model of $T$ on $A$ and let $P$ be a property of elements of $A$. Assume that $P$ is closed under the operations of $S$ in $\alg{A}{a}$ \leanhyp{hp}. Define $\modSub{\alg{A}{a}}{P}{\mathit{hp}}$, a model of $T$ on $\SubtypeOf{P}$, in the Lean code.
 \end{leandefinition}
 \begin{leanproof}
 := by
@@ -142,7 +142,7 @@ Let $a$ be a model of $T$ on $A$ and let $P$ be a property of elements of $A$. A
 
 \begin{leandefinition}[name={image}, kind={def}]
 \leandoc{Given operations on the target, transfer the laws along an onto homomorphism.}
-Let $a$ be a model of $T$ on $A$, let $\mathit{ops}$ be an $S$-algebra structure on $B$ and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$, given by $\opsOf{a}$ and $\mathit{ops}$ \leanhyp{hh}. Assume that for all $y\in B$, there is $x\in A$ such that $h(x)= y$ \leanhyp{onto}. Define $\modImage{a}{\mathit{ops}}{h}{\mathit{hh}}{\mathit{onto}}$, a model of $T$ on $B$, in the Lean code.
+Let $\alg{A}{a}$ be a model of $T$ on $A$, let $\mathit{ops}$ be an $S$-algebra structure on $B$ and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$, given by $\opsOf{\alg{A}{a}}$ and $\mathit{ops}$ \leanhyp{hh}. Assume that for all $y\in B$, there is $x\in A$ such that $h(x)= y$ \leanhyp{onto}. Define $\modImage{\alg{A}{a}}{\mathit{ops}}{h}{\mathit{hh}}{\mathit{onto}}$, a model of $T$ on $B$, in the Lean code.
 \end{leandefinition}
 \begin{leanproof}
 := by

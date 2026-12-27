@@ -41,7 +41,7 @@ Let $\impl{A}$ be a set\univ{Type u\_1} and let $c\in \leanop{Band}(A)$. Define 
 \end{leandefinition}
 
 \begin{leandefinition}[name={ofModel}, kind={def}]
-Let $\impl{A}$ be a set\univ{Type u\_1} and let $M$ be a model of $\leanop{Law}$ on $A$. Define $\leanop{ofModel}(M)\in \leanop{Band}(A)$.
+Let $\impl{A}$ be a set\univ{Type u\_1} and let $\alg{A}{M}$ be a model of $\leanop{Law}$ on $A$. Define $\leanop{ofModel}(\alg{A}{M})\in \leanop{Band}(A)$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={ofModel_toModel}, kind={theorem}]
@@ -49,7 +49,7 @@ Let $\impl{A}$ be a set\univ{Type u\_1} and let $c\in \leanop{Band}(A)$. Then $\
 \end{leanlemma}
 
 \begin{leanlemma}[name={toModel_ofModel}, kind={theorem}]
-Let $\impl{A}$ be a set\univ{Type u\_1} and let $M$ be a model of $\leanop{Law}$ on $A$. Then $\leanop{toModel}(\leanop{ofModel}(M))= M$.
+Let $\impl{A}$ be a set\univ{Type u\_1} and let $\alg{A}{M}$ be a model of $\leanop{Law}$ on $A$. Then $\leanop{toModel}(\leanop{ofModel}(\alg{A}{M}))= \alg{A}{M}$.
 \end{leanlemma}
 
 \begin{leandefinition}[name={representation}, kind={def}]

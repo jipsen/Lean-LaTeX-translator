@@ -104,7 +104,7 @@ Let $T$ be a theory of signature $S$ and let $\impl{p,q}\in \TermsOn{S}{X}$. Ass
 
 \begin{leandefinition}[name={Respects}, kind={def}]
 \leandoc{Satisfaction of the given pairs by one valuation.}
-Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. We write $\Resp{R}{a}{\rho}$ if for all $\strict{p,q}\in \TermsOn{S}{X}$, if $R(p, q)$, then $\evalOnIn{A}{a}{\rho}{p}= \evalOnIn{A}{a}{\rho}{q}$.
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. We write $\Resp{R}{\alg{A}{a}}{\rho}$ if for all $\strict{p,q}\in \TermsOn{S}{X}$, if $R(p, q)$, then $\evalOnIn{A}{\alg{A}{a}}{\rho}{p}= \evalOnIn{A}{\alg{A}{a}}{\rho}{q}$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={respects_gen}, kind={theorem}]
@@ -120,11 +120,11 @@ Let $T$ be a theory of signature $S$ and let $R$ be a relation on $\TermsOn{S}{X
 
 \begin{leandefinition}[name={lift}, kind={def}]
 \leandoc{Evaluate representatives using a valuation that satisfies the defining pairs.}
-Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Define a homomorphism $\presLift{R}{a}{\rho}{h}\colon \presMod[X]{T}{R}\to a$ as $\quoLift{\relCong{T}{R}}{\freeLift{a}{\rho}}{\leanprf{(congruence\_le\_iff R (Free.lift a ρ).ker).mpr h}}$.
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $\alg{A}{a}$ \leanhyp{h}. Define a homomorphism $\presLift{R}{\alg{A}{a}}{\rho}{h}\colon \presMod[X]{T}{R}\to \alg{A}{a}$ as $\quoLift{\relCong{T}{R}}{\freeLift{\alg{A}{a}}{\rho}}{\leanprf{(congruence\_le\_iff R (Free.lift a ρ).ker).mpr h}}$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={lift_ofTerm}, kind={theorem}, attr={simp}]
-Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Let $t\in \TermsOn{S}{X}$. Then $\presLift{R}{a}{\rho}{h}(\presClass{T}{R}{t})= \evalOnIn{A}{a}{\rho}{t}$.
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $\alg{A}{a}$ \leanhyp{h}. Let $t\in \TermsOn{S}{X}$. Then $\presLift{R}{\alg{A}{a}}{\rho}{h}(\presClass{T}{R}{t})= \evalOnIn{A}{\alg{A}{a}}{\rho}{t}$.
 \leansketch{By definition.}
 \end{leanlemma}
 \begin{leanproof}
@@ -132,7 +132,7 @@ Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and 
 \end{leanproof}
 
 \begin{leanlemma}[name={lift_gen}, kind={theorem}, attr={simp}]
-Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Let $x\in X$. Then $\presLift{R}{a}{\rho}{h}(\presGen{T}{R}{x})= \rho(x)$.
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $\alg{A}{a}$ \leanhyp{h}. Let $x\in X$. Then $\presLift{R}{\alg{A}{a}}{\rho}{h}(\presGen{T}{R}{x})= \rho(x)$.
 \leansketch{By definition.}
 \end{leanlemma}
 \begin{leanproof}
@@ -140,7 +140,7 @@ Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and 
 \end{leanproof}
 
 \begin{leanlemma}[name={hom_ext}, kind={theorem}]
-Let $\impl{a}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \presMod[X]{T}{R}\to a$ be homomorphisms. Assume that for all $x\in X$, $f(\presGen{T}{R}{x})= g(\presGen{T}{R}{x})$ \leanhyp{h}. Then $f= g$.
+Let $\impl{\alg{A}{a}}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \presMod[X]{T}{R}\to \alg{A}{a}$ be homomorphisms. Assume that for all $x\in X$, $f(\presGen{T}{R}{x})= g(\presGen{T}{R}{x})$ \leanhyp{h}. Then $f= g$.
 \leansketch{From \leanname{Congruence.cancel_mkQ} and \leanname{Free.hom_ext}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -149,7 +149,7 @@ Let $\impl{a}$ be a model of $T$ on $A$ and let $\impl{f,g}\colon \presMod[X]{T}
 \end{leanproof}
 
 \begin{leanlemma}[name={lift_unique}, kind={theorem}]
-Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Let $f\colon \presMod[X]{T}{R}\to a$ be a homomorphism. Assume that for all $x\in X$, $f(\presGen{T}{R}{x})= \rho(x)$ \leanhyp{hf}. Then $f= \presLift{R}{a}{\rho}{h}$.
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $\alg{A}{a}$ \leanhyp{h}. Let $f\colon \presMod[X]{T}{R}\to \alg{A}{a}$ be a homomorphism. Assume that for all $x\in X$, $f(\presGen{T}{R}{x})= \rho(x)$ \leanhyp{hf}. Then $f= \presLift{R}{\alg{A}{a}}{\rho}{h}$.
 \leansketch{From \leancite{Lemma}{hom_ext}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -157,7 +157,7 @@ Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and 
 \end{leanproof}
 
 \begin{leanlemma}[name={respects_iff_extends}, kind={theorem}]
-Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Then $\rho$ respects the relations $R$ in $a$ if and only if there is $f\in \Homs{\presMod[X]{T}{R}}{a}$ such that for all $x\in X$, $f(\presGen{T}{R}{x})= \rho(x)$.
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Then $\rho$ respects the relations $R$ in $\alg{A}{a}$ if and only if there is $f\in \Homs{\presMod[X]{T}{R}}{\alg{A}{a}}$ such that for all $x\in X$, $f(\presGen{T}{R}{x})= \rho(x)$.
 \leansketch{From \leancite{Lemma}{lift_gen}, \leanname{Free.lift_unique} and \leancite{Lemma}{rel}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -174,7 +174,7 @@ Let $R$ be a relation on $\TermsOn{S}{X}$, let $a$ be a model of $T$ on $A$ and 
 
 \begin{leandefinition}[name={Entails}, kind={def}]
 \leandoc{Local semantic consequence in the carrier universe containing the presentation.}
-Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ and let $p,q\in \TermsOn{S}{X}$. We write $\presEntl{T}{R}{p}{q}$ if for all $\impl{B}\in \leansort{Type (max s u)}$, all $b\in \Mod{T}{B}$ and all $\rho\in X\to B$, if $\rho$ respects the relations $R$ in $b$, then $\evalOnIn{B}{b}{\rho}{p}= \evalOnIn{B}{b}{\rho}{q}$.
+Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ and let $p,q\in \TermsOn{S}{X}$. We write $\presEntl{T}{R}{p}{q}$ if for all $\impl{B}\in \leansort{Type (max s u)}$, all $\alg{B}{b}\in \Mod{T}{B}$ and all $\rho\in X\to B$, if $\rho$ respects the relations $R$ in $\alg{B}{b}$, then $\evalOnIn{B}{\alg{B}{b}}{\rho}{p}= \evalOnIn{B}{\alg{B}{b}}{\rho}{q}$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={ofTerm_eq_iff}, kind={theorem}]
@@ -192,7 +192,7 @@ Let $T$ be a theory of signature $S$, let $R$ be a relation on $\TermsOn{S}{X}$ 
 \begin{leanlemma}[name={Entails.inModel}, kind={theorem}]
 \leandoc{Equalities in the presentation therefore hold for satisfying valuations
 in models of any size.}
-Let $\impl{p,q}\in \TermsOn{S}{X}$. Assume that $\presEntl{T}{R}{p}{q}$ \leanhyp{e}. Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $a$ \leanhyp{h}. Then $\evalOnIn{A}{a}{\rho}{p}= \evalOnIn{A}{a}{\rho}{q}$.
+Let $\impl{p,q}\in \TermsOn{S}{X}$. Assume that $\presEntl{T}{R}{p}{q}$ \leanhyp{e}. Let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Assume that $\rho$ respects the relations $R$ in $\alg{A}{a}$ \leanhyp{h}. Then $\evalOnIn{A}{\alg{A}{a}}{\rho}{p}= \evalOnIn{A}{\alg{A}{a}}{\rho}{q}$.
 \leansketch{From \leancite{Lemma}{ofTerm_eq_iff}.}
 \end{leanlemma}
 \begin{leanproof}

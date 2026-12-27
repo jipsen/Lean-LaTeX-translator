@@ -37,12 +37,12 @@ Let $C$ be a family of sets indexed by $\leansort{Type u}$\univ{Sort v}, let $\i
 \leanfield{toModel} $\textstyle\prod_{\impl{A}\in \leansort{Type u}}(C(A)\to \Mod{T}{A})$.
 \leanfield{ofModel} $\textstyle\prod_{\impl{A}\in \leansort{Type u}}(\Mod{T}{A}\to C(A))$.
 \leanfield{of\_to} For all $\impl{A}\in \leansort{Type u}$ and all $c\in C(A)$, $\mathit{ofModel}(\mathit{toModel}(c))= c$.
-\leanfield{to\_of} For all $\impl{A}\in \leansort{Type u}$ and all $M\in \Mod{T}{A}$, $\mathit{toModel}(\mathit{ofModel}(M))= M$.
+\leanfield{to\_of} For all $\impl{A}\in \leansort{Type u}$ and all $\alg{A}{M}\in \Mod{T}{A}$, $\mathit{toModel}(\mathit{ofModel}(\alg{A}{M}))= \alg{A}{M}$.
 \end{leanfields}
 \end{leanclass}
 
 \begin{leanlemma}[name={Model.ext}, kind={theorem}]
-Let $\impl{a,b}$ be models of $T$ on $A$. Assume that for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $\mathit{xs}\in A^{n}$, $\actIn{a}{f}{\mathit{xs}}= \actIn{b}{f}{\mathit{xs}}$ \leanhyp{eq}. Then $a= b$.
+Let $\impl{\alg{A}{a},\alg{A'}{b}}$ be models of $T$ on $A$. Assume that for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $\mathit{xs}\in A^{n}$, $\actIn{\alg{A}{a}}{f}{\mathit{xs}}= \actIn{\alg{A'}{b}}{f}{\mathit{xs}}$ \leanhyp{eq}. Then $\alg{A}{a}= \alg{A'}{b}$.
 \end{leanlemma}
 \begin{leanproof}
 := by

@@ -124,15 +124,15 @@ private theorem descend_mk (f : (Fin n → A) → B) (h : Invariant s f) (x : Fi
 
 *End of* `Tuple`
 
-**Setting.** Let $S$ be a signature, let $T$ be a theory of signature $S$, let $a$ be a model of $T$ on $A$ and let $b$ be a model of $T$ on $B$.
+**Setting.** Let $S$ be a signature, let $T$ be a theory of signature $S$, let $\mathbf{A}$ be a model of $T$ on $A$ and let $\mathbf{B}$ be a model of $T$ on $B$.
 
 <a id="Congruence"></a>**Definition 7** (`Congruence`)
 
 > An equivalence relation compatible with every operation on this model.
 
-Let $a$ be a model of $T$ on $A$. An element of $\mathrm{Con}(a)$ consists of an equivalence relation on $A$ and the following:
+Let $\mathbf{A}$ be a model of $T$ on $A$. An element of $\mathrm{Con}(\mathbf{A})$ consists of an equivalence relation on $A$ and the following:
 
-- `compatible`: For all $n\in \mathbb{N}$, all $f\in S_{n}$ and all $x,y\in A^{n}$, if for all $i\in \mathbb{N} _ {< n}$, $r(x_{i}, y_{i})$, then $r(f^{a}(x), f^{a}(y))$
+- `compatible`: For all $n\in \mathbb{N}$, all $f\in S_{n}$ and all $x,y\in A^{n}$, if for all $i\in \mathbb{N} _ {< n}$, $r(x_{i}, y_{i})$, then $r(f^{\mathbf{A}}(x), f^{\mathbf{A}}(y))$
 
 <details><summary>Lean</summary>
 
@@ -149,7 +149,7 @@ structure Congruence (a : Model T A) extends Setoid A where
 
 > Every homomorphism determines a congruence on its source.
 
-Let $f\colon a\to b$ be a homomorphism. Define $\ker(f)$, a congruence of $a$, by setting:
+Let $f\colon \mathbf{A}\to \mathbf{B}$ be a homomorphism. Define $\ker(f)$, a congruence of $\mathbf{A}$, by setting:
 
 - $\mathrm{r}(x, y):=f(x)= f(y)$
 
@@ -170,7 +170,7 @@ def Hom.ker (f : Hom a b) : Congruence a where
 
 <a id="ext"></a>**Lemma 9** (`ext`)
 
-Let $\theta,\varphi$ be congruences of $a$. Assume that for all $x,y\in A$, $x\mathrel{\theta}y$ if and only if $x\mathrel{\varphi}y$. Then $\theta= \varphi$.
+Let $\theta,\varphi$ be congruences of $\mathbf{A}$. Assume that for all $x,y\in A$, $x\mathrel{\theta}y$ if and only if $x\mathrel{\varphi}y$. Then $\theta= \varphi$.
 
 <details><summary>Lean</summary>
 
@@ -195,7 +195,7 @@ theorem ext {θ φ : Congruence a} (h : ∀ x y, θ.r x y ↔ φ.r x y) : θ = �
 
 > The smallest congruence.
 
-Let $a$ be a model of $T$ on $A$. Define $\Delta_{a}$, a congruence of $a$, as $\ker(\mathrm{id} _ {a})$.
+Let $\mathbf{A}$ be a model of $T$ on $A$. Define $\Delta_{\mathbf{A}}$, a congruence of $\mathbf{A}$, as $\ker(\mathrm{id} _ {\mathbf{A}})$.
 
 <details><summary>Lean</summary>
 
@@ -210,7 +210,7 @@ def diag (a : Model T A) : Congruence a := (Hom.id a).ker
 
 > The largest congruence.
 
-Let $a$ be a model of $T$ on $A$. Define $\nabla_{a}$, a congruence of $a$, by setting:
+Let $\mathbf{A}$ be a model of $T$ on $A$. Define $\nabla_{\mathbf{A}}$, a congruence of $\mathbf{A}$, by setting:
 
 - $\mathrm{r}(\underline{\hspace{0.5em}}, \underline{\hspace{0.5em}}):=\mathrm{true}$
 
@@ -230,9 +230,9 @@ def total (a : Model T A) : Congruence a where
 
 > An arbitrary intersection of congruences, including the empty family.
 
-Let $a$ be a model of $T$ on $A$ and let $P$ be a property of elements of $\mathrm{Con}(a)$. Define $\textstyle\bigcap\thinspace \lbrack P\rbrack$, a congruence of $a$, by setting:
+Let $\mathbf{A}$ be a model of $T$ on $A$ and let $P$ be a property of elements of $\mathrm{Con}(\mathbf{A})$. Define $\textstyle\bigcap P$, a congruence of $\mathbf{A}$, by setting:
 
-- $\mathrm{r}(x, y):=\forall \theta\in \mathrm{Con}(a)\colon P(\theta)\Rightarrow x\mathrel{\theta}y$
+- $\mathrm{r}(x, y):=\forall \theta\in \mathrm{Con}(\mathbf{A})\colon P(\theta)\Rightarrow x\mathrel{\theta}y$
 
 <details><summary>Lean</summary>
 
@@ -253,7 +253,7 @@ def intersection (a : Model T A) (P : Congruence a → Prop) : Congruence a wher
 
 > The least congruence containing an arbitrary binary relation.
 
-Let $a$ be a model of $T$ on $A$ and let $R$ be a relation on $A$. Define $\mathrm{Cg}^{a}(R)$, a congruence of $a$, as $\textstyle\bigcap\thinspace \lbrack \theta\mapsto \forall x,y\in A\colon R(x, y)\Rightarrow x\mathrel{\theta}y\rbrack$.
+Let $\mathbf{A}$ be a model of $T$ on $A$ and let $R$ be a relation on $A$. Define $\mathrm{Cg}^{\mathbf{A}}(R)$, a congruence of $\mathbf{A}$, as $\textstyle\bigcap (\theta\mapsto \forall x,y\in A\colon R(x, y)\Rightarrow x\mathrel{\theta}y)$.
 
 <details><summary>Lean</summary>
 
@@ -267,7 +267,7 @@ def generated (a : Model T A) (R : A → A → Prop) : Congruence a :=
 
 <a id="subset_generated"></a>**Lemma 14** (`subset_generated`)
 
-Let $a$ be a model of $T$ on $A$, let $R$ be a relation on $A$ and let $x,y\in A$. Assume that $R(x, y)$. Then $x\mathrel{\mathrm{Cg}^{a}(R)}y$.
+Let $\mathbf{A}$ be a model of $T$ on $A$, let $R$ be a relation on $A$ and let $x,y\in A$. Assume that $R(x, y)$. Then $x\mathrel{\mathrm{Cg}^{\mathbf{A}}(R)}y$.
 
 <details><summary>Lean</summary>
 
@@ -281,7 +281,7 @@ theorem subset_generated (a : Model T A) (R : A → A → Prop) ⦃x y⦄ (h : R
 
 <a id="generated_le_iff"></a>**Lemma 15** (`generated_le_iff`)
 
-Let $R$ be a relation on $A$ and let $\varphi$ be a congruence of $a$. Then $\forall x,y\in A\colon x\mathrel{\mathrm{Cg}^{a}(R)}y\Rightarrow x\mathrel{\varphi}y$ if and only if $\forall x,y\in A\colon R(x, y)\Rightarrow x\mathrel{\varphi}y$.
+Let $R$ be a relation on $A$ and let $\varphi$ be a congruence of $\mathbf{A}$. Then $\forall x,y\in A\colon x\mathrel{\mathrm{Cg}^{\mathbf{A}}(R)}y\Rightarrow x\mathrel{\varphi}y$ if and only if $\forall x,y\in A\colon R(x, y)\Rightarrow x\mathrel{\varphi}y$.
 
 *Proof sketch.* From [Lemma 14](#subset_generated).
 
@@ -296,13 +296,13 @@ theorem generated_le_iff (R : A → A → Prop) (φ : Congruence a) :
 </details>
 
 
-**Setting.** Let $\theta$ be a congruence of $a$.
+**Setting.** Let $\theta$ be a congruence of $\mathbf{A}$.
 
 <a id="compatible_term"></a>**Lemma 16** (`compatible_term`)
 
 > Congruences respect all term operations.
 
-Let $m\in \mathbb{N}$, let $t\in \mathrm{Tm} _ {S}(m)$ and let $x,y\in A^{m}$. Assume that for all $i\in \mathbb{N} _ {< m}$, $x_{i}\mathrel{\theta}y_{i}$. Then $t^{a}(x)\mathrel{\theta}t^{a}(y)$.
+Let $m\in \mathbb{N}$, let $t\in \mathrm{Tm} _ {S}(m)$ and let $x,y\in A^{m}$. Assume that for all $i\in \mathbb{N} _ {< m}$, $x_{i}\mathrel{\theta}y_{i}$. Then $t^{\mathbf{A}}(x)\mathrel{\theta}t^{\mathbf{A}}(y)$.
 
 *Proof sketch.* Induction on $t$, with `Congruence.compatible`.
 
@@ -350,7 +350,7 @@ private abbrev proj := _root_.Quotient.mk θ.toSetoid
 
 <a id="invariant"></a>**Lemma 19** (`invariant`)
 
-Let $\mathit{op}\in S_{n}$. Then $\nu_{\theta}\circ \mathit{op}^{a}(\cdot)$ is invariant under $\theta$.
+Let $\mathit{op}\in S_{n}$. Then $\nu_{\theta}\circ \mathit{op}^{\mathbf{A}}(\cdot)$ is invariant under $\theta$.
 
 *Proof sketch.* From `Congruence.compatible`.
 
@@ -371,7 +371,7 @@ private theorem invariant (op : S n) :
 
 Define $\mathrm{ops}/\theta$, an $S$-algebra structure on $A/\theta$, by setting:
 
-- $\mathrm{act}(\mathit{op}):=\overline{\nu_{\theta}\circ \mathit{op}^{a}(\cdot)}(\cdot)$
+- $\mathrm{act}(\mathit{op}):=\overline{\nu_{\theta}\circ \mathit{op}^{\mathbf{A}}(\cdot)}(\cdot)$
 
 <details><summary>Lean</summary>
 
@@ -385,7 +385,7 @@ abbrev quotientOps : Ops S θ.Quotient where
 
 <a id="preserves_proj"></a>**Lemma 21** (`preserves_proj`)
 
-$\nu_{\theta}$ preserves the operations of $S$, given by $\mathrm{ops}(a)$ and $\mathrm{ops}/\theta$.
+$\nu_{\theta}$ preserves the operations of $S$, given by $\mathrm{ops}(\mathbf{A})$ and $\mathrm{ops}/\theta$.
 
 *Proof sketch.* From [Lemma 6](#descend_mk) and [Lemma 19](#invariant).
 
@@ -403,7 +403,7 @@ private theorem preserves_proj : @Preserves A θ.Quotient S a.ops θ.quotientOps
 
 > The quotient satisfies every identity of the original algebra.
 
-Define $a/\theta$, a model of $T$ on $A/\theta$, as $\nu_{\theta}\lbrack a\rbrack$.
+Define $\mathbf{A}/\theta$, a model of $T$ on $A/\theta$, as $\nu_{\theta}\lbrack \mathbf{A}\rbrack$.
 
 <details><summary>Lean</summary>
 
@@ -419,7 +419,7 @@ def quotientModel : Model T θ.Quotient :=
 
 > Canonical projection onto the quotient.
 
-Define a homomorphism $\nu_{\theta}\colon a\to a/\theta$ as $\langle \nu_{\theta}, \checkmark\rangle$.
+Define a homomorphism $\nu_{\theta}\colon \mathbf{A}\to \mathbf{A}/\theta$ as $\langle \nu_{\theta}, \checkmark\rangle$.
 
 <details><summary>Lean</summary>
 
@@ -474,13 +474,13 @@ $\ker(\nu_{\theta})= \theta$.
 </details>
 
 
-**Setting.** Let $f\colon a\to b$ be a homomorphism. Assume that for all $x,y\in A$, if $x\mathrel{\theta}y$, then $f(x)= f(y)$.
+**Setting.** Let $f\colon \mathbf{A}\to \mathbf{B}$ be a homomorphism. Assume that for all $x,y\in A$, if $x\mathrel{\theta}y$, then $f(x)= f(y)$.
 
 <a id="lift"></a>**Definition 27** (`lift`)
 
 > Descend a homomorphism constant on the classes of θ.
 
-Assume that for all $x,y\in A$, if $x\mathrel{\theta}y$, then $f(x)= f(y)$. Define a homomorphism $f/\theta\colon a/\theta\to b$ by setting:
+Assume that for all $x,y\in A$, if $x\mathrel{\theta}y$, then $f(x)= f(y)$. Define a homomorphism $\overline{f} _ {\theta}\colon \mathbf{A}/\theta\to \mathbf{B}$ by setting:
 
 - $\mathrm{toFun}:=\overline{f}(\cdot)$
 
@@ -501,7 +501,7 @@ def lift (h : ∀ ⦃x y⦄, θ.r x y → f x = f y) : Hom θ.quotientModel b wh
 
 <a id="lift_mkQ"></a>**Lemma 28** (`lift_mkQ`)
 
-Let $x\in A$. Then $(f/\theta)(\nu_{\theta}(x))= f(x)$.
+Let $x\in A$. Then $\overline{f} _ {\theta}(\nu_{\theta}(x))= f(x)$.
 
 *Proof sketch.* By definition.
 
@@ -516,7 +516,7 @@ Let $x\in A$. Then $(f/\theta)(\nu_{\theta}(x))= f(x)$.
 
 <a id="lift_comp_mkQ"></a>**Lemma 29** (`lift_comp_mkQ`)
 
-$(f/\theta)\circ \nu_{\theta}= f$.
+$\overline{f} _ {\theta}\circ \nu_{\theta}= f$.
 
 *Proof sketch.* From `Hom.ext`.
 
@@ -534,7 +534,7 @@ $(f/\theta)\circ \nu_{\theta}= f$.
 
 > The projection is epic.
 
-Let $g,k\colon a/\theta\to b$ be homomorphisms. Assume that $g\circ \nu_{\theta}= k\circ \nu_{\theta}$. Then $g= k$.
+Let $g,k\colon \mathbf{A}/\theta\to \mathbf{B}$ be homomorphisms. Assume that $g\circ \nu_{\theta}= k\circ \nu_{\theta}$. Then $g= k$.
 
 *Proof sketch.* From `Hom.ext` and [Lemma 24](#mkQ_surjective).
 
@@ -554,7 +554,7 @@ theorem cancel_mkQ {g k : Hom θ.quotientModel b} (e : g.comp θ.mkQ = k.comp θ
 
 <a id="lift_unique"></a>**Lemma 31** (`lift_unique`)
 
-Let $g\colon a/\theta\to b$ be a homomorphism. Assume that $g\circ \nu_{\theta}= f$. Then $g= f/\theta$.
+Let $g\colon \mathbf{A}/\theta\to \mathbf{B}$ be a homomorphism. Assume that $g\circ \nu_{\theta}= f$. Then $g= \overline{f} _ {\theta}$.
 
 *Proof sketch.* From [Lemma 30](#cancel_mkQ) and [Lemma 29](#lift_comp_mkQ).
 
@@ -572,13 +572,13 @@ theorem lift_unique (g : Hom θ.quotientModel b) (e : g.comp θ.mkQ = f) : g = �
 
 ### Names in `Hom`
 
-**Setting.** Let $f\colon a\to b$ be a homomorphism.
+**Setting.** Let $f\colon \mathbf{A}\to \mathbf{B}$ be a homomorphism.
 
 <a id="factor"></a>**Definition 32** (`factor`)
 
 > The map induced by a homomorphism on its kernel quotient.
 
-Define a homomorphism $\bar{f}\colon a/\ker(f)\to b$ as $f/\ker(f)$.
+Define a homomorphism $\bar{f}\colon \mathbf{A}/\ker(f)\to \mathbf{B}$ as $\overline{f} _ {\ker(f)}$.
 
 <details><summary>Lean</summary>
 

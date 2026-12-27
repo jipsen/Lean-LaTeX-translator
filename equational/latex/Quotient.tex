@@ -100,20 +100,20 @@ Let $f\colon A^{n}\to B$. Assume that $f$ is invariant under $s$ \leanhyp{h}. Le
 \leanend{Tuple}
 
 \begin{leansetting}
-Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T}$ be a theory of signature $S$, let $\impl{a}$ be a model of $T$ on $A$ and let $\impl{b}$ be a model of $T$ on $B$.
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{T}$ be a theory of signature $S$, let $\impl{\alg{A}{a}}$ be a model of $T$ on $A$ and let $\impl{\alg{B}{b}}$ be a model of $T$ on $B$.
 \end{leansetting}
 
 \begin{leanclass}[name={Congruence}, kind={structure}]
 \leandoc{An equivalence relation compatible with every operation on this model.}
-Let $a$ be a model of $T$ on $A$. An element of $\Congs{a}$ consists of an equivalence relation on $A$ and the following:
+Let $\alg{A}{a}$ be a model of $T$ on $A$. An element of $\Congs{\alg{A}{a}}$ consists of an equivalence relation on $A$ and the following:
 \begin{leanfields}
-\leanfield{compatible} For all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $x,y\in A^{n}$, if for all $i\in \Below{n}$, $r(x_{i}, y_{i})$, then $r(\actIn{a}{f}{x}, \actIn{a}{f}{y})$.
+\leanfield{compatible} For all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $x,y\in A^{n}$, if for all $i\in \Below{n}$, $r(x_{i}, y_{i})$, then $r(\actIn{\alg{A}{a}}{f}{x}, \actIn{\alg{A}{a}}{f}{y})$.
 \end{leanfields}
 \end{leanclass}
 
 \begin{leandefinition}[name={Hom.ker}, kind={def}]
 \leandoc{Every homomorphism determines a congruence on its source.}
-Let $f\colon a\to b$ be a homomorphism. Define $\kerOf{f}$, a congruence of $a$, by setting:
+Let $f\colon \alg{A}{a}\to \alg{B}{b}$ be a homomorphism. Define $\kerOf{f}$, a congruence of $\alg{A}{a}$, by setting:
 \begin{leanfields}
 \leanline $\leanop{r}(x, y):=f(x)= f(y)$.
 \end{leanfields}
@@ -127,7 +127,7 @@ Let $f\colon a\to b$ be a homomorphism. Define $\kerOf{f}$, a congruence of $a$,
 \leannamespace{Congruence}
 
 \begin{leanlemma}[name={ext}, kind={theorem}]
-Let $\impl{\theta,\varphi}$ be congruences of $a$. Assume that for all $x,y\in A$, $\Related{\theta}{x}{y}$ if and only if $\Related{\varphi}{x}{y}$ \leanhyp{h}. Then $\theta= \varphi$.
+Let $\impl{\theta,\varphi}$ be congruences of $\alg{A}{a}$. Assume that for all $x,y\in A$, $\Related{\theta}{x}{y}$ if and only if $\Related{\varphi}{x}{y}$ \leanhyp{h}. Then $\theta= \varphi$.
 \end{leanlemma}
 \begin{leanproof}
 := by
@@ -145,12 +145,12 @@ Let $\impl{\theta,\varphi}$ be congruences of $a$. Assume that for all $x,y\in A
 
 \begin{leandefinition}[name={diag}, kind={def}]
 \leandoc{The smallest congruence.}
-Let $a$ be a model of $T$ on $A$. Define $\diag{a}$, a congruence of $a$, as $\kerOf{\idOf{a}}$.
+Let $\alg{A}{a}$ be a model of $T$ on $A$. Define $\diag{\alg{A}{a}}$, a congruence of $\alg{A}{a}$, as $\kerOf{\idOf{\alg{A}{a}}}$.
 \end{leandefinition}
 
 \begin{leandefinition}[name={total}, kind={def}]
 \leandoc{The largest congruence.}
-Let $a$ be a model of $T$ on $A$. Define $\total{a}$, a congruence of $a$, by setting:
+Let $\alg{A}{a}$ be a model of $T$ on $A$. Define $\total{\alg{A}{a}}$, a congruence of $\alg{A}{a}$, by setting:
 \begin{leanfields}
 \leanline $\leanop{r}(\_, \_):=\TrueP{}$.
 \end{leanfields}
@@ -162,9 +162,9 @@ Let $a$ be a model of $T$ on $A$. Define $\total{a}$, a congruence of $a$, by se
 
 \begin{leandefinition}[name={intersection}, kind={def}]
 \leandoc{An arbitrary intersection of congruences, including the empty family.}
-Let $a$ be a model of $T$ on $A$ and let $P$ be a property of elements of $\Congs{a}$. Define $\meetAll{a}{P}$, a congruence of $a$, by setting:
+Let $\alg{A}{a}$ be a model of $T$ on $A$ and let $P$ be a property of elements of $\Congs{\alg{A}{a}}$. Define $\meetAll{\alg{A}{a}}{P}$, a congruence of $\alg{A}{a}$, by setting:
 \begin{leanfields}
-\leanline $\leanop{r}(x, y):=\forall \theta\in \Congs{a}\colon P(\theta)\Rightarrow \Related{\theta}{x}{y}$.
+\leanline $\leanop{r}(x, y):=\forall \theta\in \Congs{\alg{A}{a}}\colon P(\theta)\Rightarrow \Related{\theta}{x}{y}$.
 \end{leanfields}
 \end{leandefinition}
 \begin{leanproof}
@@ -177,18 +177,18 @@ Let $a$ be a model of $T$ on $A$ and let $P$ be a property of elements of $\Cong
 
 \begin{leandefinition}[name={generated}, kind={def}]
 \leandoc{The least congruence containing an arbitrary binary relation.}
-Let $a$ be a model of $T$ on $A$ and let $R$ be a relation on $A$. Define $\Cg{a}{R}$, a congruence of $a$, as $\meetAll{a}{\theta\mapsto \forall \strict{x,y}\in A\colon R(x, y)\Rightarrow \Related{\theta}{x}{y}}$.
+Let $\alg{A}{a}$ be a model of $T$ on $A$ and let $R$ be a relation on $A$. Define $\Cg{\alg{A}{a}}{R}$, a congruence of $\alg{A}{a}$, as $\meetAll{\alg{A}{a}}{(\theta\mapsto \forall \strict{x,y}\in A\colon R(x, y)\Rightarrow \Related{\theta}{x}{y})}$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={subset_generated}, kind={theorem}]
-Let $a$ be a model of $T$ on $A$, let $R$ be a relation on $A$ and let $\strict{x,y}\in A$. Assume that $R(x, y)$ \leanhyp{h}. Then $\Related{\Cg{a}{R}}{x}{y}$.
+Let $\alg{A}{a}$ be a model of $T$ on $A$, let $R$ be a relation on $A$ and let $\strict{x,y}\in A$. Assume that $R(x, y)$ \leanhyp{h}. Then $\Related{\Cg{\alg{A}{a}}{R}}{x}{y}$.
 \end{leanlemma}
 \begin{leanproof}
 := fun _ hr => hr h
 \end{leanproof}
 
 \begin{leanlemma}[name={generated_le_iff}, kind={theorem}]
-Let $R$ be a relation on $A$ and let $\varphi$ be a congruence of $a$. Then $\forall \strict{x,y}\in A\colon \Related{\Cg{a}{R}}{x}{y}\Rightarrow \Related{\varphi}{x}{y}$ if and only if $\forall \strict{x,y}\in A\colon R(x, y)\Rightarrow \Related{\varphi}{x}{y}$.
+Let $R$ be a relation on $A$ and let $\varphi$ be a congruence of $\alg{A}{a}$. Then $\forall \strict{x,y}\in A\colon \Related{\Cg{\alg{A}{a}}{R}}{x}{y}\Rightarrow \Related{\varphi}{x}{y}$ if and only if $\forall \strict{x,y}\in A\colon R(x, y)\Rightarrow \Related{\varphi}{x}{y}$.
 \leansketch{From \leancite{Lemma}{subset_generated}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -197,12 +197,12 @@ Let $R$ be a relation on $A$ and let $\varphi$ be a congruence of $a$. Then $\fo
 \end{leanproof}
 
 \begin{leansetting}
-Let $\theta$ be a congruence of $a$.
+Let $\theta$ be a congruence of $\alg{A}{a}$.
 \end{leansetting}
 
 \begin{leanlemma}[name={compatible_term}, kind={theorem}]
 \leandoc{Congruences respect all term operations.}
-Let $\impl{m}\in \Nats{}$, let $t\in \Terms{S}{m}$ and let $x,y\in A^{m}$. Assume that for all $i\in \Below{m}$, $\Related{\theta}{x_{i}}{y_{i}}$ \leanhyp{h}. Then $\Related{\theta}{\evalIn{a}{x}{t}}{\evalIn{a}{y}{t}}$.
+Let $\impl{m}\in \Nats{}$, let $t\in \Terms{S}{m}$ and let $x,y\in A^{m}$. Assume that for all $i\in \Below{m}$, $\Related{\theta}{x_{i}}{y_{i}}$ \leanhyp{h}. Then $\Related{\theta}{\evalIn{\alg{A}{a}}{x}{t}}{\evalIn{\alg{A}{a}}{y}{t}}$.
 \leansketch{Induction on $t$, with \leanname{Congruence.compatible}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -222,7 +222,7 @@ Define $\quoFn{\theta}$ as $\ClassOfElt{\relOf{\theta}}{\leanslot{}}$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={invariant}, kind={theorem}, private={yes}]
-Let $\mathit{op}\in S_{n}$. Then $\quoFn{\theta}\circ \actIn{a}{\mathit{op}}{\leanslot{}}$ is invariant under $\relOf{\theta}$.
+Let $\mathit{op}\in S_{n}$. Then $\quoFn{\theta}\circ \actIn{\alg{A}{a}}{\mathit{op}}{\leanslot{}}$ is invariant under $\relOf{\theta}$.
 \leansketch{From \leanname{Congruence.compatible}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -234,12 +234,12 @@ Let $\mathit{op}\in S_{n}$. Then $\quoFn{\theta}\circ \actIn{a}{\mathit{op}}{\le
 \leandoc{Interpret each symbol on equivalence classes by finite quotient lifting.}
 Define $\quoOps{\theta}$, an $S$-algebra structure on $\Quo[A]{\theta}$, by setting:
 \begin{leanfields}
-\leanline $\leanop{act}(\mathit{op}):=\descend{\relOf{\theta}}{\leanblank{\quoFn{\theta}\circ \actIn{a}{\mathit{op}}{\leanslot{}}}}{\leanprf{θ.invariant op}}{\leanslot{}}$.
+\leanline $\leanop{act}(\mathit{op}):=\descend{\relOf{\theta}}{\leanblank{\quoFn{\theta}\circ \actIn{\alg{A}{a}}{\mathit{op}}{\leanslot{}}}}{\leanprf{θ.invariant op}}{\leanslot{}}$.
 \end{leanfields}
 \end{leandefinition}
 
 \begin{leanlemma}[name={preserves_proj}, kind={theorem}, private={yes}]
-$\quoFn{\theta}$ preserves the operations of $S$, given by $\opsOf{a}$ and $\quoOps{\theta}$.
+$\quoFn{\theta}$ preserves the operations of $S$, given by $\opsOf{\alg{A}{a}}$ and $\quoOps{\theta}$.
 \leansketch{From \leancite{Lemma}{descend_mk} and \leancite{Lemma}{invariant}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -249,12 +249,12 @@ $\quoFn{\theta}$ preserves the operations of $S$, given by $\opsOf{a}$ and $\quo
 
 \begin{leandefinition}[name={quotientModel}, kind={def}]
 \leandoc{The quotient satisfies every identity of the original algebra.}
-Define $\quoMod[a]{\theta}$, a model of $T$ on $\Quo[A]{\theta}$, as $\modImage{a}{\quoOps{\theta}}{\quoFn{\theta}}{\leanprf{θ.preserves\_proj}}{\leanprf{\_root\_.Quotient.exists\_rep}}$.
+Define $\quoMod[\alg{A}{a}]{\theta}$, a model of $T$ on $\Quo[A]{\theta}$, as $\modImage{\alg{A}{a}}{\quoOps{\theta}}{\quoFn{\theta}}{\leanprf{θ.preserves\_proj}}{\leanprf{\_root\_.Quotient.exists\_rep}}$.
 \end{leandefinition}
 
 \begin{leandefinition}[name={mkQ}, kind={def}]
 \leandoc{Canonical projection onto the quotient.}
-Define a homomorphism $\nat{\theta}\colon a\to \quoMod[a]{\theta}$ as $\langle \quoFn{\theta}, \leanprf{θ.preserves\_proj}\rangle$.
+Define a homomorphism $\nat{\theta}\colon \alg{A}{a}\to \quoMod[\alg{A}{a}]{\theta}$ as $\langle \quoFn{\theta}, \leanprf{θ.preserves\_proj}\rangle$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={mkQ_surjective}, kind={theorem}]
@@ -283,12 +283,12 @@ $\kerOf{\nat{\theta}}= \theta$.
 \end{leanproof}
 
 \begin{leansetting}
-Let $f\colon a\to b$ be a homomorphism. Assume that for all $\strict{x,y}\in A$, if $\Related{\theta}{x}{y}$, then $f(x)= f(y)$ \leanhyp{h}.
+Let $f\colon \alg{A}{a}\to \alg{B}{b}$ be a homomorphism. Assume that for all $\strict{x,y}\in A$, if $\Related{\theta}{x}{y}$, then $f(x)= f(y)$ \leanhyp{h}.
 \end{leansetting}
 
 \begin{leandefinition}[name={lift}, kind={def}]
 \leandoc{Descend a homomorphism constant on the classes of θ.}
-Assume that for all $\strict{x,y}\in A$, if $\Related{\theta}{x}{y}$, then $f(x)= f(y)$ \leanhyp{h}. Define a homomorphism $\quoLift{\theta}{f}{h}\colon \quoMod[a]{\theta}\to b$ by setting:
+Assume that for all $\strict{x,y}\in A$, if $\Related{\theta}{x}{y}$, then $f(x)= f(y)$ \leanhyp{h}. Define a homomorphism $\quoLift{\theta}{f}{h}\colon \quoMod[\alg{A}{a}]{\theta}\to \alg{B}{b}$ by setting:
 \begin{leanfields}
 \leanline $\leanop{toFun}:=\LiftFn{f}{\leanprf{fun \_ \_ r => h r}}{\leanslot{}}$.
 \end{leanfields}
@@ -302,7 +302,7 @@ Assume that for all $\strict{x,y}\in A$, if $\Related{\theta}{x}{y}$, then $f(x)
 \end{leanproof}
 
 \begin{leanlemma}[name={lift_mkQ}, kind={theorem}, attr={simp}]
-Let $x\in A$. Then $(\quoLift{\theta}{f}{h})(\nat{\theta}(x))= f(x)$.
+Let $x\in A$. Then $\quoLift{\theta}{f}{h}(\nat{\theta}(x))= f(x)$.
 \leansketch{By definition.}
 \end{leanlemma}
 \begin{leanproof}
@@ -310,7 +310,7 @@ Let $x\in A$. Then $(\quoLift{\theta}{f}{h})(\nat{\theta}(x))= f(x)$.
 \end{leanproof}
 
 \begin{leanlemma}[name={lift_comp_mkQ}, kind={theorem}, attr={simp}]
-$\after{(\quoLift{\theta}{f}{h})}{\nat{\theta}}= f$.
+$\after{\quoLift{\theta}{f}{h}}{\nat{\theta}}= f$.
 \leansketch{From \leanname{Hom.ext}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -320,7 +320,7 @@ $\after{(\quoLift{\theta}{f}{h})}{\nat{\theta}}= f$.
 
 \begin{leanlemma}[name={cancel_mkQ}, kind={theorem}]
 \leandoc{The projection is epic.}
-Let $\impl{g,k}\colon \quoMod[a]{\theta}\to b$ be homomorphisms. Assume that $\after{g}{\nat{\theta}}= \after{k}{\nat{\theta}}$ \leanhyp{e}. Then $g= k$.
+Let $\impl{g,k}\colon \quoMod[\alg{A}{a}]{\theta}\to \alg{B}{b}$ be homomorphisms. Assume that $\after{g}{\nat{\theta}}= \after{k}{\nat{\theta}}$ \leanhyp{e}. Then $g= k$.
 \leansketch{From \leanname{Hom.ext} and \leancite{Lemma}{mkQ_surjective}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -332,7 +332,7 @@ Let $\impl{g,k}\colon \quoMod[a]{\theta}\to b$ be homomorphisms. Assume that $\a
 \end{leanproof}
 
 \begin{leanlemma}[name={lift_unique}, kind={theorem}]
-Let $g\colon \quoMod[a]{\theta}\to b$ be a homomorphism. Assume that $\after{g}{\nat{\theta}}= f$ \leanhyp{e}. Then $g= \quoLift{\theta}{f}{h}$.
+Let $g\colon \quoMod[\alg{A}{a}]{\theta}\to \alg{B}{b}$ be a homomorphism. Assume that $\after{g}{\nat{\theta}}= f$ \leanhyp{e}. Then $g= \quoLift{\theta}{f}{h}$.
 \leansketch{From \leancite{Lemma}{cancel_mkQ} and \leancite{Lemma}{lift_comp_mkQ}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -345,12 +345,12 @@ Let $g\colon \quoMod[a]{\theta}\to b$ be a homomorphism. Assume that $\after{g}{
 \leannamespace{Hom}
 
 \begin{leansetting}
-Let $f\colon a\to b$ be a homomorphism.
+Let $f\colon \alg{A}{a}\to \alg{B}{b}$ be a homomorphism.
 \end{leansetting}
 
 \begin{leandefinition}[name={factor}, kind={def}]
 \leandoc{The map induced by a homomorphism on its kernel quotient.}
-Define a homomorphism $\factorOf{f}\colon \quoMod[a]{\kerOf{f}}\to b$ as $\quoLift{\kerOf{f}}{f}{\leanprf{fun ⦃\_ \_⦄ h => h}}$.
+Define a homomorphism $\factorOf{f}\colon \quoMod[\alg{A}{a}]{\kerOf{f}}\to \alg{B}{b}$ as $\quoLift{\kerOf{f}}{f}{\leanprf{fun ⦃\_ \_⦄ h => h}}$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={factor_mkQ}, kind={theorem}, attr={simp}]

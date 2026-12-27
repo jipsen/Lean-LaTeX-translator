@@ -9,6 +9,9 @@ all use this table. To change a notation, change its row.
 LaTeX macro (`#1`, `#2`, … in that order), `a.ops` the operations of the model `a`,
 a head that starts with a dot is written as a projection of the first argument, and
 the head `$` stands for a variable whose type is `on`.
+
+One notation is not a row: a variable for a model on the set `A` is printed as a bold **A**,
+whatever its Lean name. The rule is `algSet` in Mid.lean, the macro `\alg{A}{a}`.
 -/
 open Lean
 namespace TwoWay
@@ -113,7 +116,7 @@ def rows : List Row := [
   { lean := "Equational.Hom.ker f", m := "kerOf", tex := "\\ker(#1)" },
   { lean := "Equational.Hom.factor f", m := "factorOf", tex := "\\bar{#1}" },
   { lean := "Equational.AlgebraCategory O", m := "AlgCat", tex := "\\mathrm{Cat}(#1)", sg := "a category with objects $#1$", pl := "categories with objects $#1$" },
-  { lean := "Equational.Algebra T", m := "Algs", tex := "\\mathrm{Alg}(#1)", sg := "a $#1$-algebra", pl := "$#1$-algebras" },
+  { lean := "Equational.Algebra T", m := "Algs", tex := "\\mathrm{Mod}(#1)", sg := "a $#1$-algebra", pl := "$#1$-algebras" },
   { lean := "Equational.Algebra.Hom X Y", m := "AlgHoms", tex := "\\mathrm{Hom}(#1,#2)", mapSg := "a homomorphism of algebras", mapPl := "homomorphisms of algebras" },
   { lean := "Equational.Algebra.category T", m := "algCat", tex := "\\mathbf{Alg}(#1)" },
   { lean := "Equational.Algebra.carrier X", m := "carrierOf", tex := "|#1|" },
@@ -135,7 +138,7 @@ def rows : List Row := [
   { lean := "Equational.TermOn.subst σ t", m := "subst", tex := "#2[#1]", tight := [2] },
   { lean := "Equational.Term.instantiate σ t", m := "inst", tex := "#2[#1]", tight := [2] },
   { lean := "Equational.Derives T p q", m := "Proves", tex := "#1\\vdash #2\\approx #3", prec := 50 },
-  { lean := "Equational.Theory.closure T", m := "closureOf", tex := "\\overline{#1}" },
+  { lean := "Equational.Theory.closure T", m := "closureOf", tex := "\\mathrm{Cn}(#1)" },
   -- Quotient
   { lean := "Equational.Tuple.Invariant s f", m := "Invt", tex := "#2\\text{ is invariant}", prec := 40, say := "$#2$ is invariant under $#1$" },
   { lean := "Equational.Tuple.fixHead s f h q", m := "fixHead", tex := "#2_{#4}", tight := [2] },
@@ -144,14 +147,14 @@ def rows : List Row := [
   { lean := "Equational.Congruence.toSetoid θ", m := "relOf", tex := "#1" },
   { lean := "Equational.Congruence.diag a", m := "diag", tex := "\\Delta_{#1}" },
   { lean := "Equational.Congruence.total a", m := "total", tex := "\\nabla_{#1}" },
-  { lean := "Equational.Congruence.intersection a P", m := "meetAll", tex := "\\textstyle\\bigcap\\,[#2]" },
+  { lean := "Equational.Congruence.intersection a P", m := "meetAll", tex := "\\textstyle\\bigcap #2", prec := 70, tight := [2] },
   { lean := "Equational.Congruence.generated a R", m := "Cg", tex := "\\mathrm{Cg}^{#1}(#2)" },
   { lean := "Equational.Congruence.Quotient θ", m := "Quo", tex := "#0/#1", extra := "A", prec := 70, tight := [1] },
   { lean := "Equational.Congruence.quotientOps θ", m := "quoOps", tex := "\\mathrm{ops}/#1", prec := 70, tight := [1] },
   { lean := "Equational.Congruence.quotientModel θ", m := "quoMod", tex := "#0/#1", extra := "a", prec := 70, tight := [1] },
   { lean := "Equational.Congruence.proj θ", m := "quoFn", tex := "\\nu_{#1}" },
   { lean := "Equational.Congruence.mkQ θ", m := "nat", tex := "\\nu_{#1}" },
-  { lean := "Equational.Congruence.lift θ f h", m := "quoLift", tex := "#2/#1", prec := 70, tight := [1, 2] },
+  { lean := "Equational.Congruence.lift θ f h", m := "quoLift", tex := "\\overline{#2}_{#1}" },
   -- Free
   { lean := "Equational.Free.noLaws S", m := "noLaws", tex := "\\varnothing_{#1}" },
   { lean := "Equational.Free.raw o", m := "rawMod", tex := "\\mathrm{raw}(#1)" },
@@ -165,7 +168,7 @@ def rows : List Row := [
   -- Compactness
   { lean := "Equational.Entails T p q", m := "Entl", tex := "#1\\models #2\\approx #3", prec := 50 },
   { lean := "Equational.Theory.Axiom T", m := "AxiomsOf", tex := "\\mathrm{Ax}(#1)", sg := "an axiom of $#1$", pl := "axioms of $#1$" },
-  { lean := "Equational.Theory.fromList T L", m := "onlyAx", tex := "#1|_{#2}", tight := [1] },
+  { lean := "Equational.Theory.fromList T L", m := "onlyAx", tex := "#1_{#2}", tight := [1] },
   -- Presentation
   { lean := "Equational.Presented.pairs T R x y", m := "relPairs", tex := "#3\\mathrel{[#2]_{#1}}#4", prec := 50 },
   { lean := "Equational.Presented.congruence T R", m := "relCong", tex := "{\\equiv_{#1,#2}}" },
@@ -184,21 +187,21 @@ def rows : List Row := [
   { lean := "Equational.Birkhoff.𝕍 K", m := "VarOf", tex := "\\mathbb{V}(#1)" },
   { lean := "Equational.Variety.generate K", m := "genVariety", tex := "\\mathbb{V}(#1)" },
   { lean := "Equational.Variety.members V", m := "membersOf", tex := "#1" },
-  { lean := "Equational.Birkhoff.siPart K A", m := "SIin", tex := "#2\\in #1_{\\mathrm{SI}}", prec := 50, tight := [1], say := "$#2$ is a subdirectly irreducible member of $#1$" },
+  { lean := "Equational.Birkhoff.siPart K A", m := "SIin", tex := "#2\\in\\mathrm{Si}(#1)", prec := 50, say := "$#2$ is a subdirectly irreducible member of $#1$" },
   { lean := "Equational.Birkhoff.FiniteGenerators K", m := "FinGen", tex := "#1\\text{ is finite}", prec := 40, say := "$#1$ is a finite set of finite algebras" },
   { lean := "Equational.Birkhoff.ClassCD K", m := "CDis", tex := "#1\\text{ is congruence distributive}", prec := 40, say := "$#1$ is congruence distributive" },
-  { lean := "Equational.Search.HS A B", m := "HSof", tex := "#1\\in\\mathbf{HS}(#2)", prec := 50 },
+  { lean := "Equational.Search.HS A B", m := "HSof", tex := "#1\\in\\mathbb{H}\\mathbb{S}(#2)", prec := 50 },
   { lean := "Equational.Search.Same A B", m := "IsoTo", tex := "#1\\cong #2", prec := 50, tight := [1, 2] },
   { lean := "Equational.Search.Table S", m := "Tables", tex := "\\mathrm{Tab}(#1)", sg := "a finite table for $#1$", pl := "finite tables for $#1$" },
   { lean := "Equational.Search.Table.alg D", m := "algOf", tex := "\\mathrm{alg}(#1)" },
   { lean := "Equational.Search.Checks S", m := "ChecksFor", tex := "\\mathrm{Chk}(#1)", sg := "a procedure that tests all symbols of $#1$", pl := "procedures that test all symbols of $#1$" },
   { lean := "Equational.Search.Table.isSI D c", m := "testSI", tex := "\\mathrm{si}(#1)" },
-  { lean := "Equational.Search.Table.sections D c", m := "secOf", tex := "\\mathbf{HS}(#1)" },
+  { lean := "Equational.Search.Table.sections D c", m := "secOf", tex := "\\mathbb{H}\\mathbb{S}(#1)" },
   { lean := "Equational.Search.family L", m := "familyOf", tex := "\\mathcal{K}(#1)" },
   { lean := "Equational.Search.uniqueIso c L", m := "uniq", tex := "\\mathrm{uniq}(#2)" },
   { lean := "Equational.Search.candidates c L", m := "cands", tex := "\\mathrm{cand}(#2)" },
   { lean := "Equational.Search.catalogue c L", m := "catal", tex := "\\mathrm{cat}(#2)" },
-  { lean := "Equational.Search.Catalogue V", m := "Catals", tex := "\\mathrm{Cat}(#1)", sg := "a catalogue of $#1$", pl := "catalogues of $#1$" },
+  { lean := "Equational.Search.Catalogue V", m := "Catals", tex := "\\mathrm{SICat}(#1)", sg := "a catalogue of $#1$", pl := "catalogues of $#1$" },
   { lean := "Equational.Search.Catalogue.reps C", m := "repsOf", tex := "\\mathrm{reps}(#1)" },
   { lean := "Equational.Search.Catalogue.Index C", m := "IndexOf", tex := "\\mathrm{I}(#1)" },
   { lean := "Equational.Search.Catalogue.atIndex C i", m := "catAt", tex := "#1_{#2}", tight := [1] },

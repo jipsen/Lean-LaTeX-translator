@@ -68,7 +68,7 @@
 \newcommand{\kerOf}[1]{\ker(#1)}
 \newcommand{\factorOf}[1]{\bar{#1}}
 \newcommand{\AlgCat}[1]{\mathrm{Cat}(#1)}
-\newcommand{\Algs}[1]{\mathrm{Alg}(#1)}
+\newcommand{\Algs}[1]{\mathrm{Mod}(#1)}
 \newcommand{\AlgHoms}[2]{\mathrm{Hom}(#1,#2)}
 \newcommand{\algCat}[1]{\mathbf{Alg}(#1)}
 \newcommand{\carrierOf}[1]{|#1|}
@@ -89,7 +89,7 @@
 \newcommand{\subst}[2]{#2[#1]}
 \newcommand{\inst}[2]{#2[#1]}
 \newcommand{\Proves}[3]{#1\vdash #2\approx #3}
-\newcommand{\closureOf}[1]{\overline{#1}}
+\newcommand{\closureOf}[1]{\mathrm{Cn}(#1)}
 \newcommand{\Invt}[2]{#2\text{ is invariant}}
 \newcommand{\fixHead}[4]{#2_{#4}}
 \newcommand{\descend}[4]{\overline{#2}(#4)}
@@ -97,14 +97,14 @@
 \newcommand{\relOf}[1]{#1}
 \newcommand{\diag}[1]{\Delta_{#1}}
 \newcommand{\total}[1]{\nabla_{#1}}
-\newcommand{\meetAll}[2]{\textstyle\bigcap\,[#2]}
+\newcommand{\meetAll}[2]{\textstyle\bigcap #2}
 \newcommand{\Cg}[2]{\mathrm{Cg}^{#1}(#2)}
 \newcommand{\Quo}[2][\cdot]{#1/#2}
 \newcommand{\quoOps}[1]{\mathrm{ops}/#1}
 \newcommand{\quoMod}[2][\cdot]{#1/#2}
 \newcommand{\quoFn}[1]{\nu_{#1}}
 \newcommand{\nat}[1]{\nu_{#1}}
-\newcommand{\quoLift}[3]{#2/#1}
+\newcommand{\quoLift}[3]{\overline{#2}_{#1}}
 \newcommand{\noLaws}[1]{\varnothing_{#1}}
 \newcommand{\rawMod}[1]{\mathrm{raw}(#1)}
 \newcommand{\freeCong}[2]{{\equiv_{#1,#2}}}
@@ -116,7 +116,7 @@
 \newcommand{\freeLift}[2]{\hat{#2}^{#1}}
 \newcommand{\Entl}[3]{#1\models #2\approx #3}
 \newcommand{\AxiomsOf}[1]{\mathrm{Ax}(#1)}
-\newcommand{\onlyAx}[2]{#1|_{#2}}
+\newcommand{\onlyAx}[2]{#1_{#2}}
 \newcommand{\relPairs}[4]{#3\mathrel{[#2]_{#1}}#4}
 \newcommand{\relCong}[2]{{\equiv_{#1,#2}}}
 \newcommand{\PresAlg}[3][\cdot]{F_{#2}(#1)/#3}
@@ -133,21 +133,21 @@
 \newcommand{\VarOf}[1]{\mathbb{V}(#1)}
 \newcommand{\genVariety}[1]{\mathbb{V}(#1)}
 \newcommand{\membersOf}[1]{#1}
-\newcommand{\SIin}[2]{#2\in #1_{\mathrm{SI}}}
+\newcommand{\SIin}[2]{#2\in\mathrm{Si}(#1)}
 \newcommand{\FinGen}[1]{#1\text{ is finite}}
 \newcommand{\CDis}[1]{#1\text{ is congruence distributive}}
-\newcommand{\HSof}[2]{#1\in\mathbf{HS}(#2)}
+\newcommand{\HSof}[2]{#1\in\mathbb{H}\mathbb{S}(#2)}
 \newcommand{\IsoTo}[2]{#1\cong #2}
 \newcommand{\Tables}[1]{\mathrm{Tab}(#1)}
 \newcommand{\algOf}[1]{\mathrm{alg}(#1)}
 \newcommand{\ChecksFor}[1]{\mathrm{Chk}(#1)}
 \newcommand{\testSI}[2]{\mathrm{si}(#1)}
-\newcommand{\secOf}[2]{\mathbf{HS}(#1)}
+\newcommand{\secOf}[2]{\mathbb{H}\mathbb{S}(#1)}
 \newcommand{\familyOf}[1]{\mathcal{K}(#1)}
 \newcommand{\uniq}[2]{\mathrm{uniq}(#2)}
 \newcommand{\cands}[2]{\mathrm{cand}(#2)}
 \newcommand{\catal}[2]{\mathrm{cat}(#2)}
-\newcommand{\Catals}[1]{\mathrm{Cat}(#1)}
+\newcommand{\Catals}[1]{\mathrm{SICat}(#1)}
 \newcommand{\repsOf}[1]{\mathrm{reps}(#1)}
 \newcommand{\IndexOf}[1]{\mathrm{I}(#1)}
 \newcommand{\catAt}[2]{#1_{#2}}

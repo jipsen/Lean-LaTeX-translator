@@ -196,7 +196,7 @@ Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Assume that for all $\strict{m}\in \
 \begin{leanlemma}[name={sound}, kind={theorem}]
 \leandoc{Every derivation is valid under every valuation in every model,
 independently of the universes of the signature, variables and carrier.}
-Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Let $a$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Then $\evalOnIn{A}{a}{\rho}{l}= \evalOnIn{A}{a}{\rho}{r}$.
+Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. Then $\evalOnIn{A}{\alg{A}{a}}{\rho}{l}= \evalOnIn{A}{\alg{A}{a}}{\rho}{r}$.
 \leansketch{Induction on $d$, with \leancite{Lemma}{eval_instantiate}, \leanname{Models.holds} and \leanname{Model.laws}.}
 \end{leanlemma}
 \begin{leanproof}

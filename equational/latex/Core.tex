@@ -175,11 +175,11 @@ Let $\impl{S}$ be a signature\univ{Type s}, let $T$ be a theory of signature $S$
 \leannamespace{Model}
 
 \begin{leandefinition}[name={prod}, kind={def}]
-Let $a$ be a model of $T$ on $A$ and let $b$ be a model of $T$ on $B$. Define $\modProd{a}{b}$, a model of $T$ on $A\times B$, as $\langle \prodOf{\opsOf{a}}{\opsOf{b}}, \leanprf{@prodModels S A B T a.ops b.ops a.laws b.laws}\rangle$.
+Let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\alg{B}{b}$ be a model of $T$ on $B$. Define $\modProd{\alg{A}{a}}{\alg{B}{b}}$, a model of $T$ on $A\times B$, as $\langle \prodOf{\opsOf{\alg{A}{a}}}{\opsOf{\alg{B}{b}}}, \leanprf{@prodModels S A B T a.ops b.ops a.laws b.laws}\rangle$.
 \end{leandefinition}
 
 \begin{leandefinition}[name={pi}, kind={def}]
-Let $a\in (\textstyle\prod_{i\in \iota}\Mod{T}{X_{i}})$. Define $\modPi{a}$, a model of $T$ on $\textstyle\prod_{i\in \iota}X_{i}$, as $\langle \piOf{i\mapsto \opsOf{a_{i}}}, \leanprf{@piModels S T ι X
+Let $\alg{X}{a}\in (\textstyle\prod_{i\in \iota}\Mod{T}{X_{i}})$. Define $\modPi{\alg{X}{a}}$, a model of $T$ on $\textstyle\prod_{i\in \iota}X_{i}$, as $\langle \piOf{i\mapsto \opsOf{\alg{X}{a}_{i}}}, \leanprf{@piModels S T ι X
     (fun i => (a i).ops) (fun i => (a i).laws)}\rangle$.
 \end{leandefinition}
 

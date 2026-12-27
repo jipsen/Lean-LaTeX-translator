@@ -1,42 +1,52 @@
-% Notation sheet for the Equational files. Needs words.sty (the symbols now in use) and table.tex beside it.
+% The notation of the Equational files. Needs words.sty (made from ../tool/Voc.lean) and table.tex beside it.
 \documentclass[10pt]{article}
 \usepackage[a4paper,margin=1.5cm]{geometry}
 \usepackage[T1]{fontenc}\usepackage{lmodern,amsmath,amssymb,multicol,array,booktabs,words}
 \setlength{\parindent}{0pt}\pagestyle{plain}
+% as in ../tool/twoway.sty
+\newcommand{\alg}[2]{\boldsymbol{\mathbf{#1}}}
 \newcommand{\grp}[1]{\par\medskip{\small\bfseries #1}\par\smallskip}
 \newcommand{\row}[3]{\noindent\begin{tabular}[t]{@{}>{\raggedright\arraybackslash}p{2.55cm}@{\hskip 4pt}>{\raggedright\arraybackslash}p{6cm}@{}}\footnotesize #1&{\footnotesize #3}\newline{\scriptsize #2}\end{tabular}\par}
 \newcommand{\lean}[1]{{\footnotesize\texttt{#1}}}
 \begin{document}
 {\Large\bfseries Notation for the 16 Equational files}\par\smallskip
-The symbols are a first proposal. Eight choices look doubtful and come first; for each, reply with its number and ``yes'', ``keep'' or your own symbol. Pages 2 and 3 list the 132 notations the files print. I tried picks 2 to 8 on all 16 files: the text still turns back into the same Lean.
+The symbols that the translator prints and reads, as adopted on December 26, 2026. This page says what changed from the first version and why. Pages 2 and 3 list the notations in use.
 
-\medskip{\bfseries Doubtful choices}\par\smallskip
+\medskip{\bfseries What changed}\par\smallskip
 {\small\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{9.1cm}>{\raggedright\arraybackslash}p{4cm}@{}}
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.9cm}@{}}
 \toprule
-&Now&Why it is doubtful&I would pick\\\midrule
-1&$\Congs{a}$, $\evalIn{a}{\rho}{t}$&A model on the set $A$ is printed as a small $a$, the Lean variable. Your papers write a bold $\mathbf A$ for the algebra and $A$ for its set. This one needs a new printing rule, not one changed line.&$\mathrm{Con}(\mathbf A)$, $t^{\mathbf A}(\rho)$\\
-2&$\HSof{A}{B}$, $\VarOf{K}$&Bold and blackboard letters are mixed. Your Lean files write $\mathbb V$, $\mathbb H$, $\mathbb S$, $\mathbb P$. Your 2020 paper with Gil-F\'erez and Metcalfe writes V in the text font.&$A\in\mathbb H\mathbb S(B)$, $\mathbb V(K)$\\
-3&$\Algs{T}$, $\AlgOf{S}$&One name for two things: the algebras satisfying a theory $T$ (\lean{Algebra T}) and all algebras of signature $S$ (\lean{Birkhoff.Alg S}). Your 2020 La Trobe slides use Mod for the first.&$\mathrm{Mod}(T)$, $\mathrm{Alg}(S)$\\
-4&$\AlgCat{O}$, $\Catals{V}$&One name for categories with objects $O$ and for catalogues of a variety $V$.&$\mathrm{Cat}(O)$, $\mathrm{SICat}(V)$\\
-5&$\quoLift{\theta}{f}{}$&The map that $f$ induces on $A/\theta$ (\lean{Congruence.lift}) looks like a quotient of $f$. The case $\theta=\ker f$ is already printed as $\factorOf{f}$.&$\bar f_\theta$\\
-6&$\closureOf{T}$&A bar otherwise marks something passed to a quotient ($\factorOf{f}$, $\gen{T}{x}$). Here it is the deductive closure of a theory.&$\mathrm{Cn}(T)$\\
-7&$\onlyAx{T}{L}$, $\modSub{a}{P}{}$&The same bar means ``only the axioms in the list $L$'' and ``restricted to the subset $P$''.&$T_L$, and keep $\modSub{a}{P}{}$\\
-8&$\meetAll{a}{P}$&The brackets add nothing. $P$ is a property of congruences and the symbol is their meet.&$\bigcap P$\\
+&Before&Now&Why\\\midrule
+1&$\mathrm{Con}(a)$, $t^{a}(\rho)$&$\Congs{\alg{A}{a}}$, $\evalIn{\alg{A}{a}}{\rho}{t}$&A model on the set $A$ was printed as a small $a$, the Lean variable. Peter Jipsen's papers write a bold $\mathbf A$ for the algebra and $A$ for its set. The rule is below.\\
+2&$A\in\mathbf{HS}(B)$&$\HSof{A}{B}$&Bold and blackboard letters were mixed. The Lean files write $\mathbb V$, $\mathbb H$, $\mathbb S$, $\mathbb P$. $\VarOf{K}$ is as before.\\
+3&$\mathrm{Alg}(T)$, $\mathrm{Alg}(S)$&$\Algs{T}$, $\AlgOf{S}$&One name stood for the algebras satisfying a theory $T$ (\lean{Algebra T}) and for all algebras of signature $S$ (\lean{Birkhoff.Alg S}).\\
+4&$\mathrm{Cat}(O)$, $\mathrm{Cat}(V)$&$\AlgCat{O}$, $\Catals{V}$&One name stood for categories with objects $O$ and for catalogues of a variety $V$.\\
+5&$f/\theta$&$\quoLift{\theta}{f}{}$&The map that $f$ induces on $A/\theta$ (\lean{Congruence.lift}) looked like a quotient of $f$. For $\theta=\ker f$ it is printed as $\factorOf{f}$. The bar covers a longer map, as in $\quoLift{\theta}{\after{g}{f}}{}$.\\
+6&$\overline{T}$&$\closureOf{T}$&A bar otherwise marks something passed to a quotient. This is the deductive closure of a theory.\\
+7&$T|_{L}$, $a|_{P}$&$\onlyAx{T}{L}$, $\modSub{\alg{A}{a}}{P}{}$&The same bar meant ``only the axioms in the list $L$'' and ``restricted to the subset $P$''. It keeps the second meaning.\\
+8&$\bigcap\,[P]$&$\meetAll{\alg{A}{a}}{P}$&The brackets added nothing. $P$ is a property of congruences and the symbol is their meet.\\
+9&$K_{\mathrm{SI}}$&$\mathrm{Si}(K)$&As in the 2020 paper of Gil-F\'erez, Jipsen and Metcalfe. The 16 files print the subdirectly irreducible members in words, so the symbol is only in the table.\\
 \bottomrule
 \end{tabular}}
 
-\medskip{\bfseries Two meanings, but I would leave them}\par\smallskip
+\medskip{\bfseries The letter for an algebra}\par\smallskip
 {\small\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{0pt}
-\item $\gen{T}{x}$ is a generator and $\factorOf{f}$ an induced map. The letter shows which.
-\item $\subst{\sigma}{t}$ is a substitution and $\modImage{a}{}{h}{}{}$ the image of a model.
-\item $\langle x,a\rangle$ is a tuple with $x$ in front, and $\langle f,g\rangle$ a map into a product.
-\item $\act{f}{x}$ is a value and $\termApp{f}{t}$ a term. The type of the argument shows which.
-\item $\kerOf{f}$ is a congruence. In your paper with Vannucci, \textit{Ker}$(f)$ is the set where $f(x)=0$.
+\item A model on the set $A$ (\lean{a :\ Model T A}) is printed as $\alg{A}{a}$, whatever its Lean name. A family of models on the sets $X_i$ is printed as $\alg{X}{a}$, with members $\alg{X}{a}_{i}$.
+\item A second model on the same set gets a prime: $\alg{A}{a}$ and $\alg{A'}{b}$.
+\item Where the set has no letter of its own, the model keeps its Lean name, in bold: $\alg{a}{a}$ on $\PresAlg[X]{T}{R}$. The same holds for sets named $F$ or $P$, because $\freeMod{T}{X}$ and $\presAlg{T}{R}$ are in the table.
+\item In the LaTeX file it reads \lean{\textbackslash alg\{A\}\{a\}}. Lean takes the second part, so the printed letter can change without changing the Lean code.
+\item A set and its model in one object (\lean{X :\ Algebra T}) stays a plain $X$, with set $\carrierOf{X}$ and model $\modelOf{X}$. So does a set whose operations Lean finds by itself.
 \end{itemize}}
 
-\medskip{\bfseries Already as in your own writing}\par\smallskip
-{\small $\mathrm{Con}(\cdot)$, $\models$ and $[x]_\theta$ are in the La Trobe slides, and $\approx$ is in the 2020 paper. For subdirectly irreducible members the files print words, not a symbol. If a symbol is needed later, the table has $K_{\mathrm{SI}}$ (\lean{siPart}) and I would change it to $\mathrm{Si}(K)$, as in that paper.}
+\medskip{\bfseries Two meanings, kept}\par\smallskip
+{\small\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{0pt}
+\item $\gen{T}{x}$ is a generator and $\factorOf{f}$ an induced map. The letter shows which.
+\item $\subst{\sigma}{t}$ is a substitution and $\modImage{\alg{A}{a}}{}{h}{}{}$ the image of a model.
+\item $\langle x,a\rangle$ is a tuple with $x$ in front, and $\langle f,g\rangle$ a map into a product.
+\item $\act{f}{x}$ is a value and $\termApp{f}{t}$ a term. The type of the argument shows which.
+\item $\kerOf{f}$ is a congruence. In the paper of Jipsen and Vannucci, \textit{Ker}$(f)$ is the set where $f(x)=0$.
+\item $\AlgOf{S}$ is all algebras of signature $S$, and $\algCat{T}$ the category of the algebras in $\Algs{T}$.
+\end{itemize}}
 \newpage
 {\bfseries The notations in use}\quad{\small Each entry gives the symbol, its Lean name and what it means.}
 \begin{multicols}{2}\raggedcolumns

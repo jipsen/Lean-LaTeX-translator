@@ -104,14 +104,37 @@ structure Item where
   sketch : String := ""
   /-- the Lean source, for Markdown -/
   src : String := ""
+  /-- models that the settings above have introduced, with the letters they are printed with -/
+  algs : List (String × String) := []
   deriving Inhabited, Repr, BEq
-def Item.core (i : Item) : Item := { i with sketch := "", src := "" }
+def Item.core (i : Item) : Item := { i with sketch := "", src := "", algs := [] }
 
 /-! ## Printing. `md`: standard LaTeX without our macros, for Markdown. -/
 
 structure Style where
   md : Bool := false
+  /-- models in scope: the Lean name and the letter that is printed in bold -/
+  algs : List (String × String) := []
 abbrev P := ReaderM Style
+
+/-- The letter for a variable of this type, if it is a model or a family of models: the letter of its set.
+`""` if the set has no letter of its own. -/
+partial def algSet : Tm → Option String
+  | .voc "Mod" _ _ [_, c] => some (match c with | .v n | .sub (.v n) _ | .app (.v n) _ => n | _ => "")
+  | .quant .pi _ b => algSet b
+  | _ => none
+/-- letters that the table already prints in bold -/
+def boldTaken : List String := ["F", "P"]
+/-- These names now mean something else. -/
+def Style.drop (s : Style) (ns : List String) : Style := { s with algs := s.algs.filter fun (n, _) => !ns.contains n }
+/-- A model on `A` gets the letter `A`, and a second one on the same set `A'`. Where the set has no letter,
+the model keeps its Lean name. -/
+def Style.bind (s : Style) (bs : List Bd) : Style := bs.foldl (init := s) fun s b => b.names.foldl (init := s) fun s n => Id.run do
+  let s := s.drop [n]
+  let some l := b.ty.bind algSet | return s
+  let mut l := if l == "" || boldTaken.contains l then n else l
+  while s.algs.any (·.2 == l) do l := l ++ "'"
+  return { s with algs := s.algs ++ [(n, l)] }
 
 /-- text inside a macro argument -/
 def esc (s : String) : String := String.join (s.toList.map fun c => match c with
@@ -126,6 +149,11 @@ def varTex (n : String) : String :=
   let base := String.ofList (cs.filter fun c => !isSub c && c != '\'')
   let b := match greek.lookup base with | some g => g | none => if base.length == 1 then base else s!"\\mathit\{{esc base}}"
   b ++ String.ofList (cs.filter (· == '\'')) ++ (let d := cs.filter isSub; if d.isEmpty then "" else "_{" ++ subDigits d ++ "}")
+/-- a variable, in bold if it is a model -/
+def nameTex (n : String) : P String := do
+  let some l := (← read).algs.lookup n | return varTex n
+  if (← read).md then return (if (varTex l).startsWith "\\" then "\\boldsymbol{" else "\\mathbf{") ++ varTex l ++ "}"
+  return "\\alg{" ++ varTex l ++ "}{" ++ esc n ++ "}"
 def lastPart (s : String) : String := ((s.splitOn ".").getLastD s)
 
 partial def Tm.prec : Tm → Nat
@@ -157,7 +185,7 @@ mutual
 partial def Tm.tex (t : Tm) : P String := do
   let md := (← read).md
   match t with
-  | .v n => return varTex n
+  | .v n => nameTex n
   | .num n => return n
   | .hole => return if md then "\\_" else "\\leanblank{}"
   | .filled t => if md then t.tex else return "\\leanblank{" ++ (← t.tex) ++ "}"
@@ -190,7 +218,7 @@ partial def Tm.tex (t : Tm) : P String := do
   | .letI v b => return s!"\\text\{with }{← v.tex}\\text\{: }{← b.tex}"
   | .tup ts => return "\\langle " ++ ", ".intercalate (← ts.mapM Tm.tex) ++ "\\rangle"
   | .pair ts => return "(" ++ ", ".intercalate (← ts.mapM Tm.tex) ++ ")"
-  | .quant q bs b =>
+  | .quant q bs b => withReader (·.bind bs) do
     let gs ← bs.mapM Bd.tex
     match q with
     | .lam =>
@@ -209,7 +237,7 @@ partial def Bd.tex (b : Bd) : P String := do
   | none => return ns
   | some t => return ns ++ (if b.kind == "m" then "\\leanmem " else "\\in ") ++ (← t.at 21)
 partial def Bd.namesTex (b : Bd) : P String := do
-  let ns := ",".intercalate (b.names.map varTex)
+  let ns := ",".intercalate (← b.names.mapM nameTex)
   if (← read).md then return ns
   return match b.kind with | "i" => s!"\\impl\{{ns}}" | "s" => s!"\\strict\{{ns}}" | _ => ns
 end
@@ -273,11 +301,11 @@ partial def splitAnd : Tm → List Tm | .bin "∧" a b => a :: splitAnd b | t =>
 mutual
 partial def stmt (t : Tm) : P String := do
   match t with
-  | .quant .all bs b => 
+  | .quant .all bs b => withReader (·.bind bs) do
     let gs ← bs.mapM fun g => do mstr (← g.tex)
     let g := if gs.length ≤ 1 then gs.headD "" else ", all ".intercalate gs.dropLast ++ " and all " ++ gs.getLastD ""
     return "for all " ++ g ++ ", " ++ (← stmt b)
-  | .quant .ex bs b => return "there is " ++ " and ".intercalate (← bs.mapM fun g => do mstr (← g.tex)) ++ " such that " ++ (← stmt b)
+  | .quant .ex bs b => withReader (·.bind bs) do return "there is " ++ " and ".intercalate (← bs.mapM fun g => do mstr (← g.tex)) ++ " such that " ++ (← stmt b)
   | .bin "⇒" .. => let (hs, c) := splitImp t; return "if " ++ (← conj hs) ++ ", then " ++ (← stmt c)
   | .bin "↔" a b => return (← if a.simple then atomS a else math a) ++ " if and only if " ++ (← if b.noArrow then stmt b else math b)
   | .bin "∧" .. => conj (splitAnd t)
@@ -300,6 +328,7 @@ def letPart (b : Bn) : P String := do
   if b.bd.kind == "c" then
     let mark ← if b.bd.names.isEmpty then pure "" else hypMark (b.bd.names.headD "")
     let (qs, t) := match t with | .quant _ bs b => (bs, b) | _ => ([], t)
+    return ← withReader (·.bind qs) do
     if let .voc m "" _ as := t then if let some r := rowM m then if r.inst != "" && as.length == r.arity then
       let q ← qs.mapM fun g => do mstr (← g.tex)
       let tail := if qs.isEmpty then "" else " for every " ++ " and ".intercalate q
@@ -382,9 +411,16 @@ def Body.env (i : Item) : String := match i.body with
   | .struct .. => "leanclass" | .ind .. => "leaninductive" | .setting _ => "leansetting"
   | .cmd _ => "leancommand" | .header _ => "leanheader" | .remark .. => "leanremark" | .code .. => "leannosentence" | .scope .. => ""
 
+def Body.bns : Body → List Bn
+  | .thm b .. | .df b .. | .eqs b .. | .wher b .. | .raw b .. | .struct b .. | .ind b .. | .setting b => b | _ => []
+/-- the variables of a pattern -/
+partial def Tm.patVars : Tm → List String
+  | .v n => [n] | .voc _ _ _ as | .tup as | .pair as | .app _ as => as.flatMap Tm.patVars | .bin _ a b => a.patVars ++ b.patVars | _ => []
+
 /-- the sentence of an item, and its list of fields or rules: (name, doc, text) -/
-def Item.words (i : Item) : P (String × List (String × Option String × String)) := do
-  let fldEq (f : Fld) : P String := do
+def Item.words (i : Item) : P (String × List (String × Option String × String)) :=
+  withReader (fun s => { s with algs := i.algs }.bind (i.body.bns.map Bn.bd)) do
+  let fldEq (f : Fld) : P String := withReader (·.drop f.args) do
     let l := if f.args.isEmpty then Tm.op f.name else .app (.op f.name) (f.args.map .v)
     return "$" ++ (← l.tex) ++ ":=" ++ (← f.val.tex) ++ "$"
   let fix (s : String) : P String := do return if (← read).md then mdMath ((s.drop 1).dropEnd 1).toString else s
@@ -396,7 +432,7 @@ def Item.words (i : Item) : P (String × List (String × Option String × String
     if isProp then return ((← lets bns) ++ "We write " ++ (← math lhs) ++ " if " ++ (← stmt val) ++ ".", [])
     return ((← lets bns) ++ (← defHead lhs ty) ++ " as " ++ (← math val) ++ ".", [])
   | .eqs bns lhs ty es =>
-    return ((← lets bns) ++ (← defHead lhs ty) ++ " by the equations:", ← es.mapM fun (_, l, r) => do return ("", none, ← fix ("$" ++ (← l.tex) ++ ":=" ++ (← r.tex) ++ "$")))
+    return ((← lets bns) ++ (← defHead lhs ty) ++ " by the equations:", ← es.mapM fun (ps, l, r) => withReader (·.drop (ps.flatMap Tm.patVars)) do return ("", none, ← fix ("$" ++ (← l.tex) ++ ":=" ++ (← r.tex) ++ "$")))
   | .wher bns lhs ty fs _ =>
     return ((← lets bns) ++ (← defHead lhs ty) ++ " by setting:", ← fs.mapM fun f => do return ("", f.doc, ← fix (← fldEq f)))
   | .raw bns lhs ty _ => return ((← lets bns) ++ (← defHead lhs ty) ++ " in the Lean code.", [])
@@ -407,7 +443,7 @@ def Item.words (i : Item) : P (String × List (String × Option String × String
       ← fs.mapM fun f => do return (f.name, f.doc, ← if f.prop then cap <$> stmt f.val else do match isMap f.val, ← kindPhrase f.val with
         | _, some p => pure (cap p) | _, none => math f.val))
   | .ind bns lhs ty rs =>
-    return ((← lets bns) ++ (← defHead lhs ty) ++ " by the rules:", ← rs.mapM fun r => do
+    return ((← lets bns) ++ (← defHead lhs ty) ++ " by the rules:", ← rs.mapM fun r => withReader (·.bind (r.bns.map Bn.bd)) do
       let l ← lets r.bns
       let md := (← read).md
       let c ← match r.ty with | some t => stmt t | none => pure ""
