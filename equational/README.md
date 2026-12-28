@@ -42,13 +42,13 @@ December 27, 2026. `tool/check.sh` takes a file through the whole trip, Lean to 
 
 - In four modules (`Extension/Atomic`, `Horn/Basic`, `Horn/Subdirect`, `TermConditions`) some types or proofs are the same only up to the order of universes in `max`, or a universe name that Lean makes up from the text of the file. The comparison says where.
 - `Closure.tex` changed in how it writes the inclusion of a subset; its page did not. The other LaTeX files, the PDFs of the 16 files and the returned Lean files are as before.
-- Constants without a row in `Voc.lean` are still printed with their Lean name, and some lines are too wide for the page. In `Horn/` and `Extension/` this happens 498 times with 163 names; before the notation below it was 1,698 times with 344. Most frequent are the finite tables, the parser, `Proof`, `Atom`, `Theory` and `Clause`.
+- Constants without a row in `Voc.lean` are still printed with their Lean name, and some lines are too wide for the page. In `Horn/` and `Extension/` this happens 496 times, with 129 constants and 22 names of fields; before the notation below it was 1,698 times. Most frequent are the finite tables, the parser, `Proof`, `Atom`, `Theory` and `Clause`.
 
 ## Notation for ordered structures
 
 December 27, 2026. Rows in `Voc.lean` for pomonoids, frames, nuclei, completions, polarities, canonical extensions, bounded morphisms and relational structures, listed on the last pages of `notation/notation-sheet.pdf`. Four things needed more than a row:
 
-- **Index of an operation.** `P.le x y` is printed x ≤ y. The index appears if the structure is constructed (`(completion P).mul`), or if a second structure on the same set, or Lean's own order on it, occurs in the same statement. The macro has the ending `At` then, as in `\pomLeAt{M}{x}{y}`. The structure is an argument in both forms, so Lean gets the same term from either.
+- **Index of an operation.** `P.le x y` is printed x ≤ y. The index appears if the structure is constructed (`(completion P).mul`), or if a second structure on the same set, or Lean's own order on it, occurs in the same statement. The principal downset ↓x follows the same rule, so `embed` reads: define ↓x as ↓x taken in Fr(P). The macro has the ending `At` then, as in `\pomLeAt{M}{x}{y}`. The structure is an argument in both forms, so Lean gets the same term from either.
 - **"and", "or" inside formulas** are words (`\leanand`, `\leanor`), because ∧ and ∨ are now operations on elements. `\land` and `\lor` are still read.
 - **Suprema over a subset**, `iSup fun x : {x // p x} => f x`, are printed ⋁{f(x) | p(x)} (`\bigSupSet{x}{p}{f}`), and `{x // p x}` as a set.
 - **Elements of a subset**: `x.val` is printed x. The LaTeX has `\leanval{x}` or `\Incl{x}`.
