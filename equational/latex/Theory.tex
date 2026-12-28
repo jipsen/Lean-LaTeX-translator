@@ -37,7 +37,7 @@ Let $T$ be a theory of signature $S$. Define $\closureOf{T}$, a theory of signat
 \end{leandefinition}
 
 \begin{leanlemma}[name={Theory.extensive}, kind={theorem}]
-Let $T$ be a theory of signature $S$, let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\Axm{T}{n}{l}{r}$ \leanhyp{e}. Then $\closureOf{T}(n, l, r)$.
+Let $T$ be a theory of signature $S$, let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\Axm{T}{n}{l}{r}$ \leanhyp{e}. Then $\Axm{\closureOf{T}}{n}{l}{r}$.
 \end{leanlemma}
 \begin{leanproof}
 :=
@@ -45,7 +45,7 @@ Let $T$ be a theory of signature $S$, let $\strict{n}\in \Nats{}$ and let $\stri
 \end{leanproof}
 
 \begin{leanlemma}[name={Theory.monotone}, kind={theorem}]
-Assume that for all $\strict{n}\in \Nats{}$ and all $\strict{l,r}\in \Terms{S}{n}$, if $\Axm{T}{n}{l}{r}$, then $\Axm{U}{n}{l}{r}$ \leanhyp{incl}. Let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\closureOf{T}(n, l, r)$ \leanhyp{d}. Then $\closureOf{U}(n, l, r)$.
+Assume that for all $\strict{n}\in \Nats{}$ and all $\strict{l,r}\in \Terms{S}{n}$, if $\Axm{T}{n}{l}{r}$, then $\Axm{U}{n}{l}{r}$ \leanhyp{incl}. Let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\Axm{\closureOf{T}}{n}{l}{r}$ \leanhyp{d}. Then $\Axm{\closureOf{U}}{n}{l}{r}$.
 \leansketch{From \leanname{Derives.mono}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -55,7 +55,7 @@ Assume that for all $\strict{n}\in \Nats{}$ and all $\strict{l,r}\in \Terms{S}{n
 
 \begin{leanlemma}[name={Theory.instantiate}, kind={theorem}]
 \leandoc{A proof of a finite-context identity can be instantiated on any generators.}
-Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Assume that $\closureOf{T}(n, l, r)$ \leanhyp{d}. Let $\sigma\in \TermsOn{S}{X}^{n}$. Then $\Proves{T}{\inst{\sigma}{l}}{\inst{\sigma}{r}}$.
+Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Assume that $\Axm{\closureOf{T}}{n}{l}{r}$ \leanhyp{d}. Let $\sigma\in \TermsOn{S}{X}^{n}$. Then $\Proves{T}{\inst{\sigma}{l}}{\inst{\sigma}{r}}$.
 \leansketch{From \leanname{Derives.subst} and \leanname{TermOn.subst_instantiate}.}
 \end{leanlemma}
 \begin{leanproof}
@@ -67,7 +67,7 @@ Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Assume that $\cl
 
 \begin{leanlemma}[name={Derives.cut}, kind={theorem}]
 \leandoc{Replace each axiom used in a proof by a derivation from another theory.}
-Let $\impl{l,r}\in \TermsOn{S}{X}$. Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Assume that for all $\strict{n}\in \Nats{}$ and all $\strict{l,r}\in \Terms{S}{n}$, if $\Axm{T}{n}{l}{r}$, then $\closureOf{U}(n, l, r)$ \leanhyp{incl}. Then $\Proves{U}{l}{r}$.
+Let $\impl{l,r}\in \TermsOn{S}{X}$. Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Assume that for all $\strict{n}\in \Nats{}$ and all $\strict{l,r}\in \Terms{S}{n}$, if $\Axm{T}{n}{l}{r}$, then $\Axm{\closureOf{U}}{n}{l}{r}$ \leanhyp{incl}. Then $\Proves{U}{l}{r}$.
 \leansketch{Induction on $d$, with \leancite{Lemma}{Theory.instantiate}.}
 \end{leanlemma}
 \begin{leanproof}

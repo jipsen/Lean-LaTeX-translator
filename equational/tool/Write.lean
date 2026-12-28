@@ -46,7 +46,8 @@ partial def Tm.lean (ns : W) (t : Tm) : String := match t with
       if as'.length < shown.length then words := (words.reverse.dropWhile (· == "_")).reverse
       let u := if us == "" then "" else ".{" ++ us ++ "}"
       if r.isDot then return (words.headD "") ++ r.head ++ String.join (words.drop 1 |>.map (" " ++ ·))
-      if r.isVar then return " ".intercalate words
+      -- `𝕊 K A` needs no brackets around `𝕊 K`
+      if r.isVar then return " ".intercalate ((match as with | f@(.voc ..) :: _ => f.lean ns | _ => words.headD "") :: words.drop 1)
       return " ".intercalate ((shorten ns r.head ++ u) :: words)
   | .app f as => " ".intercalate ((match f with | .voc .. => f.lean ns | _ => f.arg ns) :: as.map (Tm.arg ns))
   | .sub f i => f.arg ns ++ " " ++ i.arg ns

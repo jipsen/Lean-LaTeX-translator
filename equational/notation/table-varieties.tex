@@ -1,0 +1,184 @@
+\grp{Membership}
+\srow{$\isIn{K}{A}$}{\texttt{K A}}
+\grp{Varieties and equational theories}
+\srow{$\idsOf{K}$}{\texttt{Id K}}
+\row{$\eqTheories{S}$}{\texttt{EqTheory S}}{an equational theory over $S$}
+\row{$\lawsOf{T}$}{\texttt{EqTheory.laws T}}{not shown}
+\srow{$\varIds{V}$}{\texttt{Variety.theory V}}
+\srow{$\modsOf{T}$}{\texttt{EqTheory.variety T}}
+\srow{$\theoryGen{T}$}{\texttt{EqTheory.generate T}}
+\srow{$\theoryPart{T}{L}$}{\texttt{EqTheory.fragment T L}}
+\row{in words}{\texttt{EqTheory.FiniteBasis T}}{the equational theory $T$ is finitely based}
+\row{in words}{\texttt{Variety.FiniteBasis V}}{the variety $V$ is finitely based}
+\row{in words}{\texttt{Subvariety.FiniteBasis W}}{the subvariety $W$ is finitely based relative to the variety that contains it}
+\srow{$\axVars{a}$}{\texttt{Theory.Axiom.arity a}}
+\srow{$\axLeft{a}$}{\texttt{Theory.Axiom.lhs a}}
+\srow{$\axRight{a}$}{\texttt{Theory.Axiom.rhs a}}
+\srow{$\clHSP{K}$}{\texttt{HSP K}}
+\row{in words}{\texttt{Stable K}}{the class $K$ is closed under $\mathrm{H}$, $\mathrm{S}$ and $\mathrm{P}$}
+\srow{$\relFree{K}{X}$}{\texttt{relativelyFree K X}}
+\srow{$\finFrees{T}$}{\texttt{finiteFree T}}
+\srow{$\asModelOf[A]{h}$}{\texttt{asModel h}}
+\srow{$\varMeet{p}$}{\texttt{Variety.intersection p}}
+\srow{$\thMeet{p}$}{\texttt{EqTheory.intersection p}}
+\srow{$\varsOf{t}$}{\texttt{TermOn.support t}}
+\grp{Subvarieties}
+\row{$\subVars{V}$}{\texttt{Subvariety V}}{a subvariety of $V$}
+\row{$\subVarObj{W}$}{\texttt{Subvariety.obj W}}{not shown}
+\srow{$\varFree{V}$}{\texttt{Variety.freeModel V}}
+\row{$\varCons{V}$}{\texttt{Variety.relativeCon V}}{a fully invariant congruence of the free algebra of $V$}
+\srow{$\subVarCon{W}$}{\texttt{Subvariety.con W}}
+\srow{$\conSubVar[V]{c}$}{\texttt{Subvariety.ofCon c}}
+\row{$\rawCon{c}$}{\texttt{Subvariety.raw c}}{not shown}
+\srow{$\upCon{c}$}{\texttt{Subvariety.upstairs c}}
+\srow{$\subVarCap{V}{U}$}{\texttt{Subvariety.restrictTo V U}}
+\srow{$\subVarPart[V]{W}{L}$}{\texttt{Subvariety.fragment W L}}
+\grp{Fully invariant congruences}
+\row{$\invCons{a}$}{\texttt{InvCon a}}{a fully invariant congruence of $a$}
+\row{$\termCons{S}$}{\texttt{FCon S}}{a fully invariant congruence on terms over $S$}
+\srow{$\omegaTm{S}$}{\texttt{omegaTerms S}}
+\row{$\invToCon{\theta}$}{\texttt{InvCon.toCongruence $\theta$}}{not shown}
+\row{$\termToCon{\theta}$}{\texttt{FCon.toCongruence $\theta$}}{not shown}
+\row{$\termToInv{c}$}{\texttt{FCon.inv c}}{not shown}
+\row{$\invToTerm{c}$}{\texttt{InvCon.term c}}{not shown}
+\srow{$\varTermCon{V}$}{\texttt{Variety.fcon V}}
+\srow{$\thTermCon{T}$}{\texttt{EqTheory.fcon T}}
+\srow{$\conIds{\theta}$}{\texttt{FCon.identities $\theta$}}
+\srow{$\conTheory{\theta}$}{\texttt{FCon.theory $\theta$}}
+\srow{$\conVariety{\theta}$}{\texttt{FCon.variety $\theta$}}
+\srow{$\termCg{R}$}{\texttt{FCon.generate R}}
+\srow{$\invCg{a}{R}$}{\texttt{InvCon.generated a R}}
+\srow{$\invCgPair{a}{x}{y}$}{\texttt{InvCon.principal a x y}}
+\srow{$\invCgList{a}{L}$}{\texttt{InvCon.ofPairs a L}}
+\srow{$\CgList{a}{L}$}{\texttt{Congruence.ofPairs a L}}
+\srow{$\termConMeet{P}$}{\texttt{FCon.intersection P}}
+\srow{$\invConMeet{P}$}{\texttt{InvCon.intersection P}}
+\srow{$\termDiag{S}$}{\texttt{FCon.diagonal S}}
+\srow{$\padded{\sigma}{t}{i}$}{\texttt{FCon.extend $\sigma$ t i}}
+\srow{$\invPull{\theta}{c}$}{\texttt{InvCon.pull $\theta$ c}}
+\srow{$\invPush{\theta}{h}{d}{k}$}{\texttt{InvCon.push $\theta$ h d k}}
+\srow{$\invPushSt{\theta}{d}{h}{k}$}{\texttt{InvCon.pushStable $\theta$ d h k}}
+\srow{$\invQuoRel{\theta}{d}{x}{y}$}{\texttt{InvCon.rel $\theta$ d x y}}
+\row{in words}{\texttt{InvCon.Lifts $\theta$}}{every endomorphism of the quotient by $\theta$ lifts}
+\row{in words}{\texttt{InvCon.QuotientStable $\theta$ d}}{the quotient of $d$ by $\theta$ is fully invariant}
+\srow{$\quoOfEnd{\theta}{f}$}{\texttt{InvCon.descend $\theta$ f}}
+\row{$\pairBases{C}{A}$}{\texttt{PairBasis C A}}{a presentation of $C$ by pairs from $A$}
+\srow{$\pairRel{B}{c}{x}{y}$}{\texttt{PairBasis.rel B c x y}}
+\srow{$\pairGen{B}{L}$}{\texttt{PairBasis.gen B L}}
+\srow{$\pairPiece{B}{c}{p}$}{\texttt{PairBasis.pieces B c p}}
+\row{in words}{\texttt{PairBasis.Supports B}}{every pair in a join of $B$ lies in a finite join}
+\srow{$\conPairs{a}$}{\texttt{Congruence.basis a}}
+\srow{$\invPairs{a}$}{\texttt{InvCon.basis a}}
+\grp{Quasivarieties}
+\row{$\subQuasis{T}$}{\texttt{SubQ T}}{a subquasivariety of $\quasiModelFn{T}{\leanslot{}}$}
+\row{$\subQSet{U}$}{\texttt{SubQ.members U}}{not shown}
+\row{$\quasiExts{T}$}{\texttt{Extension T}}{a quasi-equational theory that contains $T$}
+\row{$\extSet{E}$}{\texttt{Extension.laws E}}{not shown}
+\srow{$\quasiEntl{T}{c}$}{\texttt{consequence T c}}
+\srow{$\subQTheory{U}$}{\texttt{SubQ.theory U}}
+\srow{$\extMods{E}$}{\texttt{Extension.models E}}
+\srow{$\subQGen{K}{h}$}{\texttt{SubQ.span K h}}
+\srow{$\extAdd{T}{U}$}{\texttt{Extension.add T U}}
+\srow{$\unionAll{T}{f}$}{\texttt{unionWith T f}}
+\row{$\eqsAsQuasi{T}$}{\texttt{equations T}}{not shown}
+\row{$\relToCon{a}$}{\texttt{Rel.con a}}{not shown}
+\srow{$\radCg{T}{A}{d}$}{\texttt{Rel.radical T A d}}
+\row{in words}{\texttt{Rel.Prime d}}{the relative congruence $d$ is meet prime}
+\row{in words}{\texttt{RD T A}}{$\quasiCons{T}{A}$ is distributive}
+\row{in words}{\texttt{RCD T}}{$T$ is relatively congruence distributive}
+\row{in words}{\texttt{Rel.ExtensionProperty T A}}{$T$ has the extension property on $A$}
+\srow{$\opHr{T}{K}$}{\texttt{$\mathbb{H}_{\mathrm r}$ T K}}
+\srow{$\opVr{T}{K}$}{\texttt{$\mathbb{V}_{\mathrm r}$ T K}}
+\row{$\relVars{T}$}{\texttt{RelVar T}}{a relative subvariety of $\quasiModelFn{T}{\leanslot{}}$}
+\row{$\relVarSet{U}$}{\texttt{RelVar.members U}}{not shown}
+\srow{$\relVarGen{T}{K}$}{\texttt{RelVar.span T K}}
+\srow{$\quasiAgree{j}{h}{P}$}{\texttt{agreement j h P}}
+\srow{$\quasiPairs{T}{A}$}{\texttt{Rel.basis T A}}
+\srow{$\coneFilter{X}$}{\texttt{cones X}}
+\grp{Admissible quasi-identities}
+\srow{$\quasiEqs{T}$}{\texttt{EqPart T}}
+\srow{$\omegaFree{T}$}{\texttt{omega T}}
+\srow{$\rankFreeAlg{T}{n}$}{\texttt{rankFree T n}}
+\srow{$\reprNat{T}$}{\texttt{reprMap T}}
+\srow{$\justAlg{A}$}{\texttt{singleton A}}
+\srow{$\coreQ{T}$}{\texttt{core T}}
+\row{in words}{\texttt{Unifies T $\sigma$ e}}{$\sigma$ unifies $e$ in $T$}
+\row{in words}{\texttt{Admissible T c}}{$c$ is admissible in $T$}
+\row{in words}{\texttt{Active T c}}{$c$ is active in $T$}
+\row{in words}{\texttt{SC T}}{$T$ is structurally complete}
+\row{in words}{\texttt{ASC T}}{$T$ is almost structurally complete}
+\row{in words}{\texttt{RankBound K n}}{every member of $K$ has at most $n$ elements}
+\grp{Congruences, isomorphisms, filters}
+\row{in words}{\texttt{SI a}}{$a$ is subdirectly irreducible}
+\row{in words}{\texttt{Congruence.Distributive a}}{$\Congs{a}$ is distributive}
+\row{in words}{\texttt{Congruence.Modular a}}{$\Congs{a}$ is modular}
+\row{in words}{\texttt{Congruence.Poly a p}}{$p$ is a unary polynomial of $a$}
+\srow{$\zigzag{a}{R}{x}{y}$}{\texttt{Congruence.Zigzag a R x y}}
+\srow{$\zigzagCon{a}{R}$}{\texttt{Congruence.chainCon a R}}
+\srow{$\conPull{g}{c}$}{\texttt{Congruence.preimage g c}}
+\srow{$\finJoin{f}$}{\texttt{Congruence.supported f}}
+\srow{$\quoToQuo[d]{\theta}{h}$}{\texttt{Congruence.factorTo $\theta$ h}}
+\row{$\sameCon{b}{h}{c}$}{\texttt{Congruence.retag b h c}}{not shown}
+\srow{$\coordCon{j}{P}$}{\texttt{coord j P}}
+\srow{$\cmiCons{X}$}{\texttt{Algebra.SIIndex X}}
+\srow{$\siFactor{X}{i}$}{\texttt{Algebra.SIFactor X i}}
+\srow{$\siDiag{X}$}{\texttt{Algebra.diagonalSI X}}
+\srow{$\isos{a}{b}$}{\texttt{Iso a b}}
+\row{$\isoHom{e}$}{\texttt{Iso.hom e}}{not shown}
+\srow{$\isoInv{e}$}{\texttt{Iso.inv e}}
+\srow{$\isoSymm{e}$}{\texttt{Iso.symm e}}
+\row{$\isoOf{f}{g}{h}{k}$}{\texttt{Iso.ofInverse f g h k}}{not shown}
+\srow{$\firstIsoOf{f}{h}$}{\texttt{Hom.firstIso f h}}
+\row{$\sameHom{f}{h}{k}$}{\texttt{Hom.reindex f h k}}{not shown}
+\row{$\classHom{f}$}{\texttt{HomClass.toHom f}}{not shown}
+\row{in words}{\texttt{HomClass F a b}}{the elements of $F$ are homomorphisms from $a$ to $b$}
+\row{$\idxFilters{I}$}{\texttt{IndexFilter I}}{a filter on $I$}
+\row{$\ultraFil{U}$}{\texttt{Ultra.toIndexFilter U}}{not shown}
+\srow{$\filAdjoin{F}{p}$}{\texttt{IndexFilter.adjoin F p}}
+\grp{Term conditions}
+\srow{$\condVal{a}{\rho}{t}$}{\texttt{val a $\rho$ t}}
+\srow{$\triple{x}{y}{z}$}{\texttt{tri x y z}}
+\srow{$\quadruple{x}{y}{z}{w}$}{\texttt{quad x y z w}}
+\srow{$\threeVars{}$}{\texttt{Three}}
+\srow{$\fourVars{}$}{\texttt{Four}}
+\srow{$\threeX{}$}{\texttt{Three.x}}
+\srow{$\fourX{}$}{\texttt{Four.x}}
+\srow{$\condEntl{T}{P}{p}{q}$}{\texttt{Law T P p q}}
+\row{in words}{\texttt{Terms G E O p q}}{there is a chain of terms from $p$ to $q$ in $G$ with links alternately in $E$ and $O$}
+\srow{$\testCon{T}{P}$}{\texttt{test T P}}
+\row{in words}{\texttt{CD T}}{the theory $T$ is congruence distributive}
+\row{in words}{\texttt{CM T}}{the theory $T$ is congruence modular}
+\row{in words}{\texttt{CP T}}{the theory $T$ is congruence permutable}
+\row{in words}{\texttt{NPerm T n}}{the theory $T$ is congruence $n$-permutable}
+\row{in words}{\texttt{Malcev T}}{$T$ has a Mal'cev term}
+\row{in words}{\texttt{Majority T p}}{$p$ is a majority term for $T$}
+\row{in words}{\texttt{Jonsson T}}{$T$ has Jónsson terms}
+\row{in words}{\texttt{Day T}}{$T$ has Day terms}
+\row{in words}{\texttt{HM T n}}{$T$ has Hagemann–Mitschke terms with indices up to $n$}
+\row{in words}{\texttt{HMChain T k}}{$T$ has a Hagemann–Mitschke chain with indices up to $k$}
+\srow{$\alternate{b}{c}{i}$}{\texttt{alt b c i}}
+\srow{$\narrowAt{i}{j}$}{\texttt{narrow i j}}
+\srow{$\spanAt{b}{d}{n}{x}{y}$}{\texttt{spanRel b d n x y}}
+\grp{Orders and dualities}
+\row{$\dualIsos{\alpha}{\beta}$}{\texttt{OrderDuality $\alpha$ $\beta$}}{a dual isomorphism from $\alpha$ to $\beta$}
+\srow{$\dualAt{D}{x}$}{\texttt{OrderDuality.toFun D x}}
+\srow{$\dualInvAt{D}{y}$}{\texttt{OrderDuality.invFun D y}}
+\srow{$\dualSymm{D}$}{\texttt{OrderDuality.symm D}}
+\srow{$\thDuality{S}$}{\texttt{theoryDuality S}}
+\srow{$\conDuality{S}$}{\texttt{congruenceDuality S}}
+\srow{$\subDuality{V}$}{\texttt{Subvariety.duality V}}
+\srow{$\quasiDuality{T}$}{\texttt{dual T}}
+\row{in words}{\texttt{Compact x}}{$x$ is compact}
+\row{in words}{\texttt{CoCompact x}}{$x$ is dually compact}
+\row{in words}{\texttt{Algebraic $\alpha$}}{$\alpha$ is algebraic}
+\row{in words}{\texttt{DuallyAlgebraic $\alpha$}}{$\alpha$ is dually algebraic}
+\row{in words}{\texttt{Chain P}}{$P$ is a chain}
+\srow{$\supOfSet{P}$}{\texttt{supOf P}}
+\row{in words}{\texttt{Stage f x}}{$x$ is in the tower of $f$}
+\row{in words}{\texttt{Nice f x}}{the map $f$ sends every element of its tower strictly below $x$ to an element below $x$}
+\grp{Free algebras and representations}
+\srow{$\freeMap{T}{g}$}{\texttt{Free.map T g}}
+\srow{$\freeAlgebra{T}{X}$}{\texttt{Free.algebra T X}}
+\srow{$\initialMap{a}$}{\texttt{Free.initialMap a}}
+\srow{$\reprModel{R}{a}$}{\texttt{Representation.toModel R a}}
+\srow{$\reprValid{R}{p}{q}$}{\texttt{Representation.Valid R p q}}

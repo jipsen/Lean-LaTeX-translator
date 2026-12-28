@@ -49,7 +49,7 @@ Let $T$ be a theory of signature $S$ and let $L$ be a list of elements of $\Axio
 \end{leandefinition}
 
 \begin{leanlemma}[name={Theory.fromList_le}, kind={theorem}]
-Let $T$ be a theory of signature $S$, let $L$ be a list of elements of $\AxiomsOf{T}$, let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\onlyAx{T}{L}(n, l, r)$ \leanhyp{d}. Then $\Axm{T}{n}{l}{r}$.
+Let $T$ be a theory of signature $S$, let $L$ be a list of elements of $\AxiomsOf{T}$, let $\strict{n}\in \Nats{}$ and let $\strict{l,r}\in \Terms{S}{n}$. Assume that $\Axm{\onlyAx{T}{L}}{n}{l}{r}$ \leanhyp{d}. Then $\Axm{T}{n}{l}{r}$.
 \end{leanlemma}
 \begin{leanproof}
 := d.elim (fun h _ => h)
@@ -133,7 +133,7 @@ $\Entl{T}{p}{q}$ if and only if there is $L\in \Lists{\AxiomsOf{T}}$ such that $
 \end{leanproof}
 
 \begin{leanlemma}[name={Theory.closure_finite}, kind={theorem}]
-Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Then $\closureOf{T}(n, l, r)$ if and only if there is $L\in \Lists{\AxiomsOf{T}}$ such that $\closureOf{\onlyAx{T}{L}}(n, l, r)$.
+Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Then $\Axm{\closureOf{T}}{n}{l}{r}$ if and only if there is $L\in \Lists{\AxiomsOf{T}}$ such that $\Axm{\closureOf{\onlyAx{T}{L}}}{n}{l}{r}$.
 \leansketch{From \leancite{Lemma}{Derives.finite_support}, \leanname{Theory.monotone} and \leancite{Lemma}{Theory.fromList_le}.}
 \end{leanlemma}
 \begin{leanproof}

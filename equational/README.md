@@ -4,6 +4,7 @@ December 25, 2026; notation revised December 26, 2026. Input: the 16 Lean files 
 
 - `Equational.pdf`: all 16 PDFs in one file, 46 pages. `pdf/` has them one by one.
 - `pdf/Ordered-structures.pdf`: 15 of the `Horn` and `Extension` modules in the notation of December 28, 38 pages.
+- `pdf/Varieties-and-quasivarieties.pdf`: 22 modules on varieties, quasivarieties, congruences and term conditions in the notation of December 28, 61 pages.
 - `pdf/BandGenerated.pdf`: the 86 declarations that `equational class Band` writes, as statements. For reading only.
 - `latex/`: the LaTeX that Lean reads back, with `twoway.sty` (layout) and `words.sty` (notation).
 - `lean-returned/Equational/`: the Lean files made from that LaTeX.
@@ -73,11 +74,22 @@ December 28, 2026. Most of these are phrases (`sg`, `pl`, `say`, `inst` in `Voc.
 
 December 28, 2026. 39 constants for algebras (`Quasi.Clause`, `Quasi.ModelsOf`, `Birkhoff.ℙ`, `Ultra.product` and others) say what a constant of `Horn` says for structures. They have the same symbols and words, with "quasi-identity" for `Quasi.Clause` and "equation" for `Quasi.Eqn`. The rows are at the end of `Voc.lean`; two rows cannot share a phrase, so these name the kind of object: "the relative congruence d is completely meet irreducible".
 
-- The definition of a statement that has a phrase reads "We say that … if …" when the source gives no type, and "We write … if …" when it says `Prop`.
+- The definition of a statement that has a phrase reads "We say that … if …".
 - The left side of a definition shows the arguments of the header. An argument that comes only from the type (`def consequence (T) := Laws (ModelsOf T)`) is left out, and one after a symbol is no longer lost (`Laws K c`, `fixHead`). `Quotient` changed in one line for this reason.
 - Lean takes the name of a declaration from its label, not from the symbol on the left side of the definition. A wrong symbol there is not noticed when the file is read back.
 
 In the 46 modules outside `Horn` and `Extension` that are not published here, a Lean name is still printed in 1,412 places (1,871 before).
+
+## Varieties, quasivarieties and congruences
+
+December 28, 2026. 178 more constants have a notation: varieties and equational theories, fully invariant congruences, quasivarieties, admissible quasi-identities, term conditions, dualities. Pages 8 to 10 of the notation sheet list them.
+
+- Membership in a class or in a set of clauses is written A ∈ K and c ∈ T, on all pages. One macro does this, `\isIn{K}{A}`. `applied` in `Mid.lean` uses it where a row that stands for a class (`setRows` in `Voc.lean`) gets one more argument, and `isSetAfter` in `FromLean.lean` where a variable has such a type. A theory with three more arguments gives l ≈ r ∈ T in the same way.
+- Some maps are not shown: a subvariety W is printed like its variety `W.obj`. Where the page would then say nothing, as in "Assume that W = U. Then W = U", it names the map: "Assume that obj(W) = obj(U)". `saysNothing` in `Mid.lean` decides this by comparing what the reader would see. It happens in four lemmas.
+- "We say that … if …" is now also used where the source says `: Prop`. The empty macro `\leanprop{}` keeps the difference for Lean. Definitions of a relation written with a sign (A ∈ 𝕊(K), T ⊨ c) start with "We say that" as well.
+- The variables x, y, z of the term conditions are printed in sans serif, and the value of a term as t(x, y, z) with the algebra as upper index.
+
+In the same 46 modules a Lean name is now printed in 397 places: programs, the parser, rows of a diagram, constants of Lean, and names of fields. All 82 modules come back the same, and all are typeset without errors.
 
 ## Notations for general Lean files
 

@@ -175,7 +175,7 @@ partial def atom : R Tm := do
   | some "leandot" => lit "\\leandot{"; let t ← expr; ws; lit "}"; return .dot t (← verb)
   | some "leansign" => lit "\\leansign"; let f ← braced; lit "{"; let t ← expr; ws; lit "}"; return .dot t f
   -- the left side of a definition: the name, or the sign of a field with the algebra as index
-  | some "leannamed" => lit "\\leannamed"; let _ ← optR (do lit "["; let t ← expr; ws; lit "]"; return t); let _ ← braced; lit "{"; let t ← expr; ws; lit "}"; return t
+  | some "leannamed" => lit "\\leannamed"; let _ ← optR (do lit "["; let t ← sepBy expr ","; ws; lit "]"; return t); let _ ← braced; lit "{"; let t ← expr; ws; lit "}"; return t
   | some "leanfldsign" => lit "\\leanfldsign"; let f ← braced; lit "{"; let _ ← expr; ws; lit "}"; return .op f
   | some "leanfld" => lit "\\leanfld"; let f ← braced; lit "{"; let _ ← expr; ws; lit "}{"; let a ← expr; ws; lit "}{"; let b ← expr; ws; lit "}"; return .app (.op f) [a, b]
   | some "leanfldR" => lit "\\leanfldR{"; let _ ← expr; ws; lit "}{"; let a ← expr; ws; lit "}{"; let b ← expr; ws; lit "}{"; let c ← expr; ws; lit "}"; return .app (.op "R") [a, b, c]
@@ -236,7 +236,7 @@ partial def phraseR (tpl : String) (n : Nat) : R (List Tm) := do
       if !f.any Char.isDigit then
         lit ("$\\" ++ String.ofList f ++ "$"); cs := r.drop (f.length + 1); continue
       let .voc m _ _ as ← mathR | failR "a notation in the phrase"
-      unless m == String.ofList (f.takeWhile Char.isAlpha) do failR "another notation in the phrase"
+      unless some m == (rowOf (String.ofList (f.takeWhile Char.isAlpha))).map (·.m) do failR "another notation in the phrase"
       for (d, a) in (f.filter Char.isDigit).zip as do args := args.set! (d.toNat - 49) (some a)
       cs := r.drop (f.length + 1)
     | c :: r => lit c.toString; cs := r
@@ -464,7 +464,14 @@ def bodyR (kind : String) : R (Body × Option (List Unit)) := do
     let t ← stmtR; lit "."
     return ← done (.df bs l (some (.sort "Prop")) true t)
   if ← tryLit "We say that " then
-    let l ← rowPhrase (·.say) (do lit " if ")
+    let l ← orR [rowPhrase (·.say) (do lit " if "), do let l ← mathR; lit " if "; return l] "a statement to define"
+    if ← tryLit "the following holds:" then
+      let fs ← fieldsR (do uncap; stmtR)
+      return ← done (.struct bs l [] true (fs.map fun (n, t, d) => { name := n, val := t, doc := d }))
+    -- the source says `: Prop`
+    if ← tryLit "\\leanprop{}" then
+      let t ← stmtR; lit "."
+      return ← done (.df bs l (some (.sort "Prop")) true t)
     let t ← stmtR; lit "."
     return ← done (.df bs l none false t)
   if ← tryLit "An element of " then

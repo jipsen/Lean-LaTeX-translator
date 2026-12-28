@@ -83,6 +83,7 @@
 \newcommand{\algLift}[1]{\langle #1\rangle}
 \newcommand{\TermsOn}[2]{\mathrm{Tm}_{#1}(#2)}
 \newcommand{\genVar}[1]{\mathsf{x}_{#1}}
+\newcommand{\genVarAt}[1]{#1}
 \newcommand{\genApp}[2]{#1(#2)}
 \newcommand{\evalOn}[2]{#2(#1)}
 \newcommand{\evalOnIn}[4]{#4^{#2}(#3)}
@@ -501,6 +502,200 @@
 \newcommand{\algSubEmb}[1]{#1\text{ is a subdirect embedding}}
 \newcommand{\algUltra}[2]{\textstyle\prod #2/#1}
 \newcommand{\algAgree}[2]{\theta_{#1}}
+\newcommand{\isIn}[2]{#2\in #1}
+\newcommand{\idsOf}[1]{\mathrm{Id}(#1)}
+\newcommand{\eqTheories}[1]{\mathrm{ETh}(#1)}
+\newcommand{\lawsOf}[1]{#1}
+\newcommand{\varIds}[1]{\mathrm{Id}(#1)}
+\newcommand{\modsOf}[1]{\mathrm{Mod}(#1)}
+\newcommand{\theoryGen}[1]{\mathrm{Cn}(#1)}
+\newcommand{\theoryPart}[2]{\mathrm{Cn}(#1_{#2})}
+\newcommand{\thFinBased}[1]{#1\text{ is finitely based}}
+\newcommand{\varFinBased}[1]{#1\text{ is finitely based}}
+\newcommand{\subFinBased}[2][\cdot]{#2\text{ is finitely based relative to }#1}
+\newcommand{\axVars}[1]{n_{#1}}
+\newcommand{\axLeft}[1]{l_{#1}}
+\newcommand{\axRight}[1]{r_{#1}}
+\newcommand{\clHSP}[1]{\mathrm{HSP}(#1)}
+\newcommand{\hspClosed}[1]{#1\text{ is closed under H, S and P}}
+\newcommand{\relFree}[2]{\mathbf{F}_{#1}(#2)}
+\newcommand{\finFrees}[1]{\{\mathbf{F}_{#1}(n)\mid n\in\mathbb{N}\}}
+\newcommand{\asModelOf}[2][\cdot]{\mathbf{m}(#1)}
+\newcommand{\varMeet}[1]{\textstyle\bigcap #1}
+\newcommand{\thMeet}[1]{\textstyle\bigcap #1}
+\newcommand{\varsOf}[1]{\mathrm{var}(#1)}
+\newcommand{\subVars}[1]{\mathrm{Sub}(#1)}
+\newcommand{\subVarObj}[1]{#1}
+\newcommand{\varFree}[1]{\mathbf{F}_{#1}(\omega)}
+\newcommand{\varCons}[1]{\mathrm{Con}_{\mathrm{fi}}(\mathbf{F}_{#1}(\omega))}
+\newcommand{\subVarCon}[1]{\theta_{#1}}
+\newcommand{\conSubVar}[2][\cdot]{#1_{#2}}
+\newcommand{\rawCon}[1]{#1}
+\newcommand{\upCon}[1]{\nu^{-1}(#1)}
+\newcommand{\subVarCap}[2]{#1\cap #2}
+\newcommand{\subVarPart}[3][\cdot]{#1\cap\mathrm{Mod}(\mathrm{Id}(#2)_{#3})}
+\newcommand{\invCons}[1]{\mathrm{Con}_{\mathrm{fi}}(#1)}
+\newcommand{\termCons}[1]{\mathrm{Con}_{\mathrm{fi}}(#1)}
+\newcommand{\omegaTm}[1]{\mathbf{T}_{#1}(\omega)}
+\newcommand{\invToCon}[1]{#1}
+\newcommand{\termToCon}[1]{#1}
+\newcommand{\termToInv}[1]{#1}
+\newcommand{\invToTerm}[1]{#1}
+\newcommand{\varTermCon}[1]{\theta_{#1}}
+\newcommand{\thTermCon}[1]{\theta_{#1}}
+\newcommand{\conIds}[1]{\mathrm{Id}(#1)}
+\newcommand{\conTheory}[1]{\mathrm{Id}(#1)}
+\newcommand{\conVariety}[1]{\mathrm{Mod}(#1)}
+\newcommand{\termCg}[1]{\mathrm{Cg}_{\mathrm{fi}}(#1)}
+\newcommand{\invCg}[2]{\mathrm{Cg}^{#1}_{\mathrm{fi}}(#2)}
+\newcommand{\invCgPair}[3]{\mathrm{Cg}^{#1}_{\mathrm{fi}}(#2,#3)}
+\newcommand{\invCgList}[2]{\mathrm{Cg}^{#1}_{\mathrm{fi}}(#2)}
+\newcommand{\CgList}[2]{\mathrm{Cg}^{#1}(#2)}
+\newcommand{\termConMeet}[1]{\textstyle\bigcap #1}
+\newcommand{\invConMeet}[1]{\textstyle\bigcap #1}
+\newcommand{\termDiag}[1]{\Delta_{#1}}
+\newcommand{\padded}[3]{(#1,#2,#2,\ldots)_{#3}}
+\newcommand{\paddedFn}[3]{(#1,#2,#2,\ldots)}
+\newcommand{\invPull}[2]{\nu_{#1}^{-1}(#2)}
+\newcommand{\invPush}[4]{#3/#1}
+\newcommand{\invPushSt}[4]{#2/#1}
+\newcommand{\invQuoRel}[4]{#3\mathrel{(#2/#1)}#4}
+\newcommand{\invQuoRelFn}[4]{#2/#1}
+\newcommand{\liftsEnds}[1]{\text{endomorphisms lift along }\nu_{#1}}
+\newcommand{\quoInv}[2]{#2/#1\text{ is fully invariant}}
+\newcommand{\quoOfEnd}[2]{#2/#1}
+\newcommand{\pairBases}[2]{\mathrm{PB}(#1,#2)}
+\newcommand{\pairRel}[4]{(#3,#4)\in #2}
+\newcommand{\pairRelFn}[4]{#2}
+\newcommand{\pairGen}[2]{\langle #2\rangle}
+\newcommand{\pairPiece}[3]{\langle #3\rangle}
+\newcommand{\pairPieceFn}[3]{\langle\,\cdot\,\rangle_{#2}}
+\newcommand{\pairSupp}[1]{\text{joins of }#1\text{ are finitary}}
+\newcommand{\conPairs}[1]{\mathrm{Pairs}(\mathrm{Con}(#1))}
+\newcommand{\invPairs}[1]{\mathrm{Pairs}(\mathrm{Con}_{\mathrm{fi}}(#1))}
+\newcommand{\subQuasis}[1]{\mathrm{SubQ}(#1)}
+\newcommand{\subQSet}[1]{#1}
+\newcommand{\quasiExts}[1]{\mathrm{QTh}(#1)}
+\newcommand{\extSet}[1]{#1}
+\newcommand{\quasiEntl}[2]{#1\models #2}
+\newcommand{\quasiEntlFn}[2]{\mathrm{Cn}(#1)}
+\newcommand{\subQTheory}[1]{\mathrm{Qid}(#1)}
+\newcommand{\extMods}[1]{\mathrm{Mod}(#1)}
+\newcommand{\subQGen}[2]{\mathbb{Q}(#1)}
+\newcommand{\extAdd}[2]{\mathrm{Cn}(#1\cup #2)}
+\newcommand{\unionAll}[2]{#1\cup\textstyle\bigcup_{i}#2(i)}
+\newcommand{\eqsAsQuasi}[1]{#1}
+\newcommand{\relToCon}[1]{#1}
+\newcommand{\radCg}[3]{\mathrm{Cg}_{#1}(#3)}
+\newcommand{\meetPrime}[1]{#1\text{ is meet prime}}
+\newcommand{\relConDis}[2]{\mathrm{Con}_{#1}(#2)\text{ is distributive}}
+\newcommand{\relCD}[1]{#1\text{ is relatively congruence distributive}}
+\newcommand{\extProp}[2]{#1\text{ has the extension property on }#2}
+\newcommand{\opHr}[2]{\mathbb{H}_{#1}(#2)}
+\newcommand{\opVr}[2]{\mathbb{V}_{#1}(#2)}
+\newcommand{\relVars}[1]{\mathrm{RVar}(#1)}
+\newcommand{\relVarSet}[1]{#1}
+\newcommand{\relVarGen}[2]{\mathbb{V}_{#1}(#2)}
+\newcommand{\quasiAgree}[3]{\theta_{#3}}
+\newcommand{\quasiPairs}[2]{\mathrm{Pairs}(\mathrm{Con}_{#1}(#2))}
+\newcommand{\coneFilter}[1]{\mathrm{cone}(#1)}
+\newcommand{\quasiEqs}[1]{\mathrm{Id}(#1)}
+\newcommand{\omegaFree}[1]{F_{#1}(\omega)}
+\newcommand{\rankFreeAlg}[2]{F_{#1}(#2)}
+\newcommand{\reprNat}[1]{\nu_{#1}}
+\newcommand{\justAlg}[1]{\{#1\}}
+\newcommand{\coreQ}[1]{\mathbb{Q}(F_{#1}(\omega))}
+\newcommand{\unifiesIn}[3]{#2\text{ unifies }#3\text{ in }#1}
+\newcommand{\admissIn}[2]{#2\text{ is admissible in }#1}
+\newcommand{\admissInFn}[2]{\mathrm{Adm}(#1)}
+\newcommand{\activeIn}[2]{#2\text{ is active in }#1}
+\newcommand{\strCompl}[1]{#1\text{ is structurally complete}}
+\newcommand{\almStrCompl}[1]{#1\text{ is almost structurally complete}}
+\newcommand{\sizeBound}[2]{\text{members of }#1\text{ have at most }#2\text{ elements}}
+\newcommand{\isSI}[1]{#1\text{ is subdirectly irreducible}}
+\newcommand{\conDis}[1]{\mathrm{Con}(#1)\text{ is distributive}}
+\newcommand{\conMod}[1]{\mathrm{Con}(#1)\text{ is modular}}
+\newcommand{\unaryPoly}[2]{#2\text{ is a unary polynomial of }#1}
+\newcommand{\zigzag}[4]{#3\mathrel{\leftrightarrow^{*}_{#2}}#4}
+\newcommand{\zigzagFn}[4]{{\leftrightarrow^{*}_{#2}}}
+\newcommand{\zigzagCon}[2]{{\leftrightarrow^{*}_{#2}}}
+\newcommand{\conPull}[2]{#1^{-1}(#2)}
+\newcommand{\finJoin}[1]{\textstyle\bigvee^{\mathrm{fin}} #1}
+\newcommand{\quoToQuo}[3][\cdot]{\nu_{#1/#2}}
+\newcommand{\sameCon}[3]{#3}
+\newcommand{\coordCon}[2]{\theta_{#2}}
+\newcommand{\cmiCons}[1]{\mathrm{CMI}(#1)}
+\newcommand{\siFactor}[2]{#1/#2}
+\newcommand{\siDiag}[1]{\langle\nu_{i}\rangle_{#1}}
+\newcommand{\isos}[2]{\mathrm{Iso}(#1,#2)}
+\newcommand{\isoHom}[1]{#1}
+\newcommand{\isoInv}[1]{#1^{-1}}
+\newcommand{\isoSymm}[1]{#1^{-1}}
+\newcommand{\isoOf}[4]{#1}
+\newcommand{\firstIsoOf}[2]{\bar{#1}}
+\newcommand{\sameHom}[3]{#1}
+\newcommand{\classHom}[1]{#1}
+\newcommand{\homClass}[3]{#1\subseteq\mathrm{Hom}(#2,#3)}
+\newcommand{\idxFilters}[1]{\mathrm{Fil}(#1)}
+\newcommand{\ultraFil}[1]{#1}
+\newcommand{\filAdjoin}[2]{\langle #1,#2\rangle}
+\newcommand{\condVal}[3]{#3^{#1}(#2)}
+\newcommand{\condValAt}[3]{#3^{#1}#2}
+\newcommand{\triple}[3]{(#1,#2,#3)}
+\newcommand{\quadruple}[4]{(#1,#2,#3,#4)}
+\newcommand{\threeVars}[1]{\{\mathsf{x},\mathsf{y},\mathsf{z}\}}
+\newcommand{\fourVars}[1]{\{\mathsf{x},\mathsf{y},\mathsf{z},\mathsf{w}\}}
+\newcommand{\threeX}[1]{\mathsf{x}}
+\newcommand{\threeY}[1]{\mathsf{y}}
+\newcommand{\threeZ}[1]{\mathsf{z}}
+\newcommand{\fourX}[1]{\mathsf{x}}
+\newcommand{\fourY}[1]{\mathsf{y}}
+\newcommand{\fourZ}[1]{\mathsf{z}}
+\newcommand{\fourW}[1]{\mathsf{w}}
+\newcommand{\condEntl}[4]{#1,#2\models #3\approx #4}
+\newcommand{\termChain}[5]{\mathrm{Chain}^{#2,#3}_{#1}(#4,#5)}
+\newcommand{\testCon}[2]{\theta_{#2}}
+\newcommand{\thCD}[1]{#1\text{ is congruence distributive}}
+\newcommand{\thCM}[1]{#1\text{ is congruence modular}}
+\newcommand{\thCP}[1]{#1\text{ is congruence permutable}}
+\newcommand{\thNPerm}[2]{#1\text{ is congruence }#2\text{-permutable}}
+\newcommand{\hasMalcev}[1]{#1\text{ has a Mal'cev term}}
+\newcommand{\isMajority}[2]{#2\text{ is a majority term for }#1}
+\newcommand{\hasJonsson}[1]{#1\text{ has Jónsson terms}}
+\newcommand{\hasDay}[1]{#1\text{ has Day terms}}
+\newcommand{\hasHM}[2]{#1\text{ has Hagemann–Mitschke terms with indices up to }#2}
+\newcommand{\hasHMChain}[2]{#1\text{ has a Hagemann–Mitschke chain with indices up to }#2}
+\newcommand{\alternate}[3]{(#1,#2)_{#3}}
+\newcommand{\alternateFn}[3]{(#1,#2)}
+\newcommand{\narrowAt}[2]{\chi_{#1}(#2)}
+\newcommand{\narrowAtFn}[2]{\chi_{#1}}
+\newcommand{\spanAt}[5]{#4\mathrel{R^{#1,#2}_{#3}}#5}
+\newcommand{\spanAtFn}[5]{R^{#1,#2}_{#3}}
+\newcommand{\dualIsos}[2]{\mathrm{Iso}(#1,#2^{\partial})}
+\newcommand{\dualAt}[2]{#1(#2)}
+\newcommand{\dualAtFn}[2]{#1}
+\newcommand{\dualInvAt}[2]{#1^{-1}(#2)}
+\newcommand{\dualInvAtFn}[2]{#1^{-1}}
+\newcommand{\dualSymm}[1]{#1^{-1}}
+\newcommand{\thDuality}[1]{(V\mapsto\mathrm{Id}(V))}
+\newcommand{\conDuality}[1]{(V\mapsto\theta_{V})}
+\newcommand{\subDuality}[1]{(W\mapsto\theta_{W})}
+\newcommand{\quasiDuality}[1]{(U\mapsto\mathrm{Qid}(U))}
+\newcommand{\isCompact}[1]{#1\text{ is compact}}
+\newcommand{\isCoCompact}[1]{#1\text{ is dually compact}}
+\newcommand{\isAlgebraic}[1]{#1\text{ is algebraic}}
+\newcommand{\isCoAlgebraic}[1]{#1\text{ is dually algebraic}}
+\newcommand{\isChain}[1]{#1\text{ is a chain}}
+\newcommand{\supOfSet}[1]{\textstyle\bigvee #1}
+\newcommand{\inTower}[2]{#2\text{ is in the tower of }#1}
+\newcommand{\inTowerFn}[2]{\mathrm{Tower}(#1)}
+\newcommand{\niceFor}[2]{#1\text{ stays below }#2\text{ in its tower}}
+\newcommand{\freeMap}[2]{\mathbf{F}_{#1}(#2)}
+\newcommand{\freeAlgebra}[2]{\mathbf{F}_{#1}(#2)}
+\newcommand{\initialMap}[1]{{!}_{#1}}
+\newcommand{\reprModel}[2]{#1(#2)}
+\newcommand{\reprModelFn}[2]{#1}
+\newcommand{\reprValid}[3]{#1\models #2\approx #3}
 \newcommand{\inFilterSet}[3]{\{#2\mid #3\}\in #1}
 \newcommand{\factLe}[2]{#1\le #2}
 \newcommand{\bigSupFam}[2]{\textstyle\bigvee_{#1}#2}
