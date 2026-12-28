@@ -12,7 +12,8 @@
 \newcommand{\ProjL}[1]{\pi_1}
 \newcommand{\ProjR}[1]{\pi_2}
 \newcommand{\SubtypeOf}[1]{\{x\mid #1(x)\}}
-\newcommand{\Incl}[1]{\iota}
+\newcommand{\Incl}[1]{#1}
+\newcommand{\InclFn}[1]{\iota}
 \newcommand{\Inhab}[1]{#1\ne\varnothing}
 \newcommand{\DecEq}[1]{\mathrm{DecEq}(#1)}
 \newcommand{\CoeFn}[2]{\mathrm{CoeFun}(#1,#2)}
@@ -152,3 +153,212 @@
 \newcommand{\IndexOf}[1]{\mathrm{I}(#1)}
 \newcommand{\catAt}[2]{#1_{#2}}
 \newcommand{\catLe}[3]{#2\le_{#1}#3}
+\newcommand{\RelSigs}[1]{\mathrm{Sig}}
+\newcommand{\Strs}[1]{\mathrm{Str}(#1)}
+\newcommand{\algPart}[1]{#1}
+\newcommand{\strAct}[3]{#2^{#1}(#3)}
+\newcommand{\strActFn}[3]{#2^{#1}}
+\newcommand{\strRel}[3]{#2^{#1}(#3)}
+\newcommand{\strRelFn}[3]{#2^{#1}}
+\newcommand{\strEval}[3]{#3^{#1}(#2)}
+\newcommand{\Facts}[2]{\mathrm{At}_{#1}(#2)}
+\newcommand{\factEq}[2]{#1\approx #2}
+\newcommand{\factRel}[2]{#1(#2)}
+\newcommand{\factMap}[2]{#1(#2)}
+\newcommand{\TrueAt}[2]{#1\models #2}
+\newcommand{\SatAt}[3]{#1\models #3[#2]}
+\newcommand{\premOf}[1]{\mathrm{prem}(#1)}
+\newcommand{\denOf}[1]{\mathrm{prem}(#1)}
+\newcommand{\goalOf}[1]{\mathrm{goal}(#1)}
+\newcommand{\HoldsIn}[2]{#1\models #2}
+\newcommand{\HornSat}[2]{#2\models #1}
+\newcommand{\UnivSat}[2]{#2\models #1}
+\newcommand{\HornProves}[2]{#1\vdash #2}
+\newcommand{\Avoids}[2]{#1\models #2}
+\newcommand{\strHoms}[2]{\mathrm{Hom}(#1,#2)}
+\newcommand{\homPart}[1]{#1}
+\newcommand{\strAfter}[2]{#1\circ #2}
+\newcommand{\strId}[1]{\mathrm{id}_{#1}}
+\newcommand{\IsEmb}[1]{#1\text{ is an embedding}}
+\newcommand{\IsOnto}[1]{#1\text{ is onto}}
+\newcommand{\noClauses}[1]{\varnothing_{#1}}
+\newcommand{\relCons}[2]{\mathrm{Con}_{#1}(#2)}
+\newcommand{\conHas}[2]{#2\in #1}
+\newcommand{\conHasFn}[2]{#1}
+\newcommand{\conQuo}[2][\cdot]{#1/#2}
+\newcommand{\conNat}[1]{\nu_{#1}}
+\newcommand{\strKer}[2]{\ker(#1)}
+\newcommand{\strCg}[3]{\mathrm{Cg}_{#1}(#3)}
+\newcommand{\strCgOne}[3]{\mathrm{Cg}_{#1}(#3)}
+\newcommand{\IsCMI}[1]{#1\text{ is completely meet irreducible}}
+\newcommand{\IsRSI}[2]{#2\text{ is subdirectly irreducible relative to }#1}
+\newcommand{\strClasses}[1]{\mathrm{Cls}(#1)}
+\newcommand{\strPi}[1]{\textstyle\prod #1}
+\newcommand{\strProj}[2]{\pi_{#2}^{#1}}
+\newcommand{\ultraOf}[2]{\textstyle\prod #2/#1}
+\newcommand{\clS}[1]{\mathbb{S}(#1)}
+\newcommand{\clP}[1]{\mathbb{P}(#1)}
+\newcommand{\clPu}[1]{\mathbb{P}_{\mathrm{u}}(#1)}
+\newcommand{\clQ}[1]{\mathbb{Q}(#1)}
+\newcommand{\clH}[1]{\mathbb{H}(#1)}
+\newcommand{\clV}[1]{\mathbb{V}(#1)}
+\newcommand{\clSD}[1]{\mathbb{S}_{\mathrm{D}}(#1)}
+\newcommand{\HclOf}[1]{\mathrm{Hcl}(#1)}
+\newcommand{\AtOf}[1]{\mathrm{At}(#1)}
+\newcommand{\ModOf}[1]{\mathrm{Mod}(#1)}
+\newcommand{\Pomons}[1]{\mathrm{Pom}(#1)}
+\newcommand{\ResPomons}[1]{\mathrm{RPom}(#1)}
+\newcommand{\pomLe}[3]{#2\le #3}
+\newcommand{\pomLeAt}[3]{#2\le_{#1}#3}
+\newcommand{\pomMul}[3]{#2#3}
+\newcommand{\pomMulAt}[3]{#2\cdot_{#1}#3}
+\newcommand{\pomOne}[1]{1}
+\newcommand{\pomOneAt}[1]{1_{#1}}
+\newcommand{\pomLd}[3]{#2\backslash #3}
+\newcommand{\pomLdAt}[3]{#2\mathbin{\backslash_{#1}}#3}
+\newcommand{\pomRd}[3]{#2/#3}
+\newcommand{\pomRdAt}[3]{#2\mathbin{/_{#1}}#3}
+\newcommand{\Compats}[1]{\mathrm{Pre}(#1)}
+\newcommand{\preLe}[3]{#2\sqsubseteq_{#1}#3}
+\newcommand{\preEqv}[1]{{\equiv_{#1}}}
+\newcommand{\preCls}[2]{[#2]_{#1}}
+\newcommand{\preQuo}[2][\cdot]{#1/#2}
+\newcommand{\ordCons}[1]{\mathrm{Con}_{\le}(#1)}
+\newcommand{\Frames}[1]{\mathrm{Fra}(#1)}
+\newcommand{\fraLe}[3]{#2\le #3}
+\newcommand{\fraLeAt}[3]{#2\le_{#1}#3}
+\newcommand{\fraOne}[1]{1}
+\newcommand{\fraOneAt}[1]{1_{#1}}
+\newcommand{\fraR}[4]{#4\in #2\circ #3}
+\newcommand{\fraRAt}[4]{#4\in #2\circ_{#1}#3}
+\newcommand{\IsAssoc}[1]{#1\text{ is associative}}
+\newcommand{\Downs}[1]{\mathcal{D}(#1)}
+\newcommand{\downMem}[2]{#2\in #1}
+\newcommand{\downMemFn}[2]{#1}
+\newcommand{\downSub}[2]{#1\subseteq #2}
+\newcommand{\downCap}[2]{#1\cap #2}
+\newcommand{\downCup}[2]{#1\cup #2}
+\newcommand{\downMul}[2]{#1\circ #2}
+\newcommand{\downLd}[2]{#1\backslash #2}
+\newcommand{\downRd}[2]{#1/#2}
+\newcommand{\fraDown}[2]{{\downarrow}#2}
+\newcommand{\pomDown}[2]{{\downarrow}#2}
+\newcommand{\latDown}[1]{{\downarrow}#1}
+\newcommand{\downHull}[1]{#1^{u\ell}}
+\newcommand{\complexOf}[2]{#1^{+}}
+\newcommand{\baseOf}[2]{#1^{+}}
+\newcommand{\frameOf}[1]{\mathrm{Fr}(#1)}
+\newcommand{\envelopeOf}[1]{\mathrm{Fr}(#1)^{+}}
+\newcommand{\rlLe}[3]{#2\le #3}
+\newcommand{\rlLeAt}[3]{#2\le_{#1}#3}
+\newcommand{\rlMul}[3]{#2#3}
+\newcommand{\rlMulAt}[3]{#2\cdot_{#1}#3}
+\newcommand{\rlOne}[1]{1}
+\newcommand{\rlOneAt}[1]{1_{#1}}
+\newcommand{\rlLd}[3]{#2\backslash #3}
+\newcommand{\rlLdAt}[3]{#2\mathbin{\backslash_{#1}}#3}
+\newcommand{\rlRd}[3]{#2/#3}
+\newcommand{\rlRdAt}[3]{#2\mathbin{/_{#1}}#3}
+\newcommand{\rlMeet}[3]{#2\wedge #3}
+\newcommand{\rlMeetAt}[3]{#2\wedge_{#1}#3}
+\newcommand{\rlJoin}[3]{#2\vee #3}
+\newcommand{\rlJoinAt}[3]{#2\vee_{#1}#3}
+\newcommand{\Nuclei}[1]{\mathrm{Nuc}(#1)}
+\newcommand{\Conuclei}[1]{\mathrm{Conuc}(#1)}
+\newcommand{\nucAt}[2]{#1(#2)}
+\newcommand{\nucAtFn}[2]{#1}
+\newcommand{\nucClose}[2]{#1(#2)}
+\newcommand{\nucCloseFn}[2]{#1}
+\newcommand{\nucFix}[2][\cdot]{#1_{#2}}
+\newcommand{\nucAlg}[2][\cdot]{#1_{#2}}
+\newcommand{\conucAt}[2]{#1(#2)}
+\newcommand{\conucAtFn}[2]{#1}
+\newcommand{\conucFix}[2][\cdot]{#1_{#2}}
+\newcommand{\conucAlg}[2][\cdot]{#1_{#2}}
+\newcommand{\fraNuclei}[2]{\mathrm{Nuc}(#1)}
+\newcommand{\bigSup}[1]{\textstyle\bigvee_{i}#1(i)}
+\newcommand{\bigSupAt}[1]{\textstyle\bigvee #1}
+\newcommand{\bigInf}[1]{\textstyle\bigwedge_{i}#1(i)}
+\newcommand{\bigInfAt}[1]{\textstyle\bigwedge #1}
+\newcommand{\ordMeet}[2]{#1\wedge #2}
+\newcommand{\ordJoin}[2]{#1\vee #2}
+\newcommand{\ordTop}[1]{\top}
+\newcommand{\ordBot}[1]{\bot}
+\newcommand{\signTop}[1]{\top}
+\newcommand{\signBot}[1]{\bot}
+\newcommand{\Cuts}[1]{\mathrm{DM}(#1)}
+\newcommand{\cutAlg}[1]{\mathbf{DM}(#1)}
+\newcommand{\cutEta}[2]{\eta(#2)}
+\newcommand{\cutEtaFn}[2]{\eta}
+\newcommand{\Polars}[2]{\mathrm{Pol}(#1,#2)}
+\newcommand{\polInc}[3]{#2\mathrel{#1}#3}
+\newcommand{\polIncAt}[3]{#2\mathrel{N}#3}
+\newcommand{\polUp}[3]{#3\in #2^{\triangleright}}
+\newcommand{\polUpFn}[3]{#2^{\triangleright}}
+\newcommand{\polDown}[3]{#3\in #2^{\triangleleft}}
+\newcommand{\polDownFn}[3]{#2^{\triangleleft}}
+\newcommand{\polCl}[3]{#3\in #2^{\triangleright\triangleleft}}
+\newcommand{\polClFn}[3]{#2^{\triangleright\triangleleft}}
+\newcommand{\polSpan}[2]{#2^{\triangleright\triangleleft}}
+\newcommand{\polRow}[2]{#2^{\triangleright\triangleleft}}
+\newcommand{\polCol}[2]{#2^{\triangleleft}}
+\newcommand{\Galois}[1]{\mathcal{G}(#1)}
+\newcommand{\galMem}[2]{#2\in #1}
+\newcommand{\galMemFn}[2]{#1}
+\newcommand{\ResFrames}[2]{\mathrm{RFr}(#1,#2)}
+\newcommand{\rfPol}[1]{#1}
+\newcommand{\rfLeft}[3]{#2\mathbin{\backslash\mkern-5mu\backslash}#3}
+\newcommand{\rfRight}[3]{#2\mathbin{/\mkern-5mu/}#3}
+\newcommand{\rfHull}[2]{\gamma_{#1}(#2)}
+\newcommand{\rfHullFn}[2]{\gamma_{#1}}
+\newcommand{\rfNuc}[1]{\gamma_{#1}}
+\newcommand{\rfAlg}[1]{#1^{+}}
+\newcommand{\Boundeds}[1]{\mathrm{BLat}(#1)}
+\newcommand{\blLe}[3]{#2\le #3}
+\newcommand{\blLeAt}[3]{#2\le_{#1}#3}
+\newcommand{\blMeet}[3]{#2\wedge #3}
+\newcommand{\blMeetAt}[3]{#2\wedge_{#1}#3}
+\newcommand{\blJoin}[3]{#2\vee #3}
+\newcommand{\blJoinAt}[3]{#2\vee_{#1}#3}
+\newcommand{\blTop}[1]{\top}
+\newcommand{\blTopAt}[1]{\top_{#1}}
+\newcommand{\blBot}[1]{\bot}
+\newcommand{\blBotAt}[1]{\bot_{#1}}
+\newcommand{\Filters}[1]{\mathrm{Fi}(#1)}
+\newcommand{\Ideals}[1]{\mathrm{Id}(#1)}
+\newcommand{\filHas}[2]{#2\in #1}
+\newcommand{\filHasFn}[2]{#1}
+\newcommand{\idlHas}[2]{#2\in #1}
+\newcommand{\idlHasFn}[2]{#1}
+\newcommand{\upFil}[2]{{\uparrow}#2}
+\newcommand{\downIdl}[2]{{\downarrow}#2}
+\newcommand{\inGenF}[3]{#3\in\mathrm{Fg}(#2)}
+\newcommand{\inGenFFn}[3]{\mathrm{Fg}(#2)}
+\newcommand{\inGenI}[3]{#3\in\mathrm{Ig}(#2)}
+\newcommand{\inGenIFn}[3]{\mathrm{Ig}(#2)}
+\newcommand{\genFil}[2]{\mathrm{Fg}(#2)}
+\newcommand{\genIdl}[2]{\mathrm{Ig}(#2)}
+\newcommand{\meets}[1]{{\pitchfork}}
+\newcommand{\canExt}[1]{#1^{\delta}}
+\newcommand{\canEta}[2]{\eta(#2)}
+\newcommand{\canEtaFn}[2]{\eta}
+\newcommand{\canInf}[2]{\textstyle\bigwedge\eta[#2]}
+\newcommand{\canSup}[2]{\textstyle\bigvee\eta[#2]}
+\newcommand{\sigmaExt}[2]{#1^{\sigma}(#2)}
+\newcommand{\sigmaExtFn}[2]{#1^{\sigma}}
+\newcommand{\piExtn}[2]{#1^{\pi}(#2)}
+\newcommand{\piExtnFn}[2]{#1^{\pi}}
+\newcommand{\bddMaps}[2]{\mathrm{Bdd}(#1,#2)}
+\newcommand{\bddAt}[2]{#1(#2)}
+\newcommand{\bddAtFn}[2]{#1}
+\newcommand{\bddPull}[2]{#1^{-1}(#2)}
+\newcommand{\bddPullFn}[2]{#1^{-1}}
+\newcommand{\bddThen}[2]{#2\circ #1}
+\newcommand{\bddId}[1]{\mathrm{id}_{#1}}
+\newcommand{\IsDiscr}[1]{#1\text{ is discrete}}
+\newcommand{\morAt}[2]{#1(#2)}
+\newcommand{\morAtFn}[2]{#1}
+\newcommand{\bigSupFam}[2]{\textstyle\bigvee_{#1}#2}
+\newcommand{\bigSupSet}[3]{\textstyle\bigvee\{#3\mid #2\}}
+\newcommand{\bigInfFam}[2]{\textstyle\bigwedge_{#1}#2}
+\newcommand{\bigInfSet}[3]{\textstyle\bigwedge\{#3\mid #2\}}

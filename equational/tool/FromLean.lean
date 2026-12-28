@@ -52,6 +52,8 @@ def vocab (c : Name) (explicit dot : Bool) (us : String) (ex : Option Tm) (as : 
         -- `_` in a row drops an argument. Lean finds it again from the last arguments or from the stated type.
         let drops := untyped && (r.pats.zip as).any fun (p, a) => p == "_" && !(a matches .hole | .filled _)
         if drops && xs.contains .slot then continue
+        -- `P.mul` alone, for a field of a class, keeps its name
+        if r.isDot && r.idx != "" && xs.contains .slot then continue
         let h := Tm.voc r.m us (if r.extra == "" then none else ex) xs
         return if rest.isEmpty then h else .app h rest
   none
@@ -108,6 +110,7 @@ partial def ofExpr (e : Expr) : MetaM Tm := do
   | ``Mul.mul, #[_, _, a, b] => return .bin "*" (← ofExpr a) (← ofExpr b)
   | ``HAdd.hAdd, #[_, _, _, _, a, b] => return .bin "+" (← ofExpr a) (← ofExpr b)
   | ``OfNat.ofNat, #[_, n, _] => ofExpr n
+  | ``Subtype, #[t, .lam n _ b _] => withLocalDeclD n t fun x => do return .quant .set [.mk [← name n] "" (some (← ofExpr t))] (← ofExpr (b.instantiate1 x))
   | ``Exists, #[t, .lam n _ b _] => withLocalDeclD n t fun x => do return .quant .ex [.mk [← name n] "" (some (← ofExpr t))] (← ofExpr (b.instantiate1 x))
   | _, _ =>
     if let .fvar f := e.getAppFn then
@@ -223,6 +226,10 @@ partial def Tm.hasCdot : Tm → Bool
 def opOf (s : Syntax) : Option Op := match s with
   | .atom _ v => opL v.trimAscii.toString | _ => none
 
+/-- the type in `: X` -/
+def typeOf (s : Syntax) : Option Syntax := match s.getKind with
+  | ``Parser.Term.typeSpec => some s[1]
+  | _ => match s.getArgs with | #[t] => if t.getKind == ``Parser.Term.typeSpec then some t[1] else none | _ => none
 mutual
 partial def tm (s : Syntax) : M Tm := do
   let k := s.getKind
@@ -285,7 +292,9 @@ partial def tm (s : Syntax) : M Tm := do
     return .quant .all [.mk [← textOf args[1]!] "m" (some (← tm args[2]![1]))] (← tm args[4]!)
   | ``Parser.Term.fun =>
     let f := args[1]!
-    unless f.getKind == ``Parser.Term.basicFun && f[1].isNone do return ← code
+    unless f.getKind == ``Parser.Term.basicFun do return ← code
+    -- `fun x : X => …`
+    let all? ← if f[1].isNone then pure none else match typeOf f[1] with | some t => some <$> tm t | none => return ← code
     let mut bs : List Bd := []
     for b in f[0].getArgs do
       match b.getKind with
@@ -296,7 +305,13 @@ partial def tm (s : Syntax) : M Tm := do
         bs := bs ++ [.mk (← ns.mapM textOf) "" (some (← tm b[3][0]))]
       | ``Parser.Term.implicitBinder | ``Parser.Term.strictImplicitBinder => bs := bs ++ [← binder b]
       | _ => return ← code
+    if let some t := all? then bs := bs.map fun | .mk n "" none => .mk n "" (some t) | b => b
     return .quant .lam bs (← tm f[3])
+  | `«term{_:_//_}» =>
+    let ty ← match args[2]!.getArgs with | #[_, t] => some <$> tm t | _ => pure none
+    return .quant .set [.mk [← textOf args[1]!] "" ty] (← tm args[4]!)
+  | `Equational.CompleteOrder.«term⊤» => return .voc "signTop" "" none []
+  | `Equational.CompleteOrder.«term⊥» => return .voc "signBot" "" none []
   | ``Parser.Term.anonymousCtor => return .tup (← args[1]!.getSepArgs.toList.mapM tm)
   | ``Parser.Term.tuple => return .pair ((← tm args[1]![0]) :: (← args[1]![2].getSepArgs.toList.mapM tm))
   | ``Parser.Term.typeAscription => return .asc (← tm args[1]!) (← tm args[3]![0])
@@ -397,11 +412,15 @@ partial def headApp (f : Syntax) (args : List Syntax) (whole : Option Syntax := 
         pure (as.take i ++ [o] ++ as.drop i, false)
     let ex ← match rows.find? (fun r => !r.isVar && r.const == privateToUserName c && r.extra != "") with
       | none => pure none
-      | some r => match ← exprAt whole (·.getAppFn.isConstOf c) with
+      | some r =>
+        -- in `p.quotient.toObj` the term `p.quotient` is a part of what stands here
+        let has (e : Expr) : Option Expr := e.find? fun e => e.getAppFn.isConstOf c && e.getAppNumArgs > 0
+        match ← exprAt whole fun e => (has e).isSome || e.isConstOf c with
         | none => pure none
         | some i =>
           let env := (← read).env
           metaAt i fun e => do
+            let e := (has e).getD e
             let ns := (← withEnv env (getConstInfo c)).type.getForallBinderNames
             match ns.zip e.getAppArgs.toList |>.find? (·.1.toString == r.extra) with
             | some (_, a) => try some <$> withEnv env (ofExpr a) catch _ => pure none | none => pure none
@@ -418,7 +437,20 @@ partial def headApp (f : Syntax) (args : List Syntax) (whole : Option Syntax := 
   match h.getKind with
   | `ident =>
     match ← headOf h with
-    | some (.const c) => finish c none as (← textOf h)
+    | some (.const c) =>
+      -- inside its own body a name does not take the arguments that come from `variable`
+      let own ← if c != (← read).cur || !rows.any (·.const == privateToUserName c) then pure [] else do
+        match ← exprAt h (·.consumeMData.isFVar) with
+        | none => pure []
+        | some i =>
+          let env := (← read).env
+          metaAt i fun e => do
+            let n (ty : Expr) : MetaM (List Name) := forallTelescope ty fun xs _ => xs.toList.filterMapM fun x => do
+              let d ← x.fvarId!.getDecl; return if d.binderInfo == .default then some d.userName else none
+            let mine ← n (← inferType e)
+            let whole ← withEnv env (do n (← getConstInfo c).type)
+            return (whole.take (whole.length - mine.length)).map fun x => Tm.auto (.v x.toString)
+      finish c none (own ++ as) (← textOf h)
     | some (.loc n i) => if explicit || us != "" then code else loc n i as
     | none =>
       -- a chain of projections
@@ -469,9 +501,6 @@ end
 
 /-! ## Declarations -/
 
-def typeOf (s : Syntax) : Option Syntax := match s.getKind with
-  | ``Parser.Term.typeSpec => some s[1]
-  | _ => match s.getArgs with | #[t] => if t.getKind == ``Parser.Term.typeSpec then some t[1] else none | _ => none
 def bn (s : Syntax) : M (List Bn) := do
   let b ← binder s
   if b.ty.isNone then return (← spread s b).map fun b => { bd := b }
@@ -777,8 +806,10 @@ unsafe def readLean (path : String) : IO (List Item × Cx) := do
     match r with
     | .ok i =>
       let st := algs.headD {}
-      items := items ++ [{ i with src := text a b, algs := st.algs }]
-      if let .setting bs := i.body then algs := st.bind (bs.map (·.bd)) :: algs.drop 1
+      items := items ++ [{ i with src := text a b, algs := st.algs, sets := st.sets }]
+      if let .setting bs := i.body then
+        let new := bs.flatMap fun b => b.bd.names.filterMap fun n => b.bd.ty.map fun t => (n, t)
+        algs := { st.bind (bs.map (·.bd)) with sets := new.reverse ++ st.sets } :: algs.drop 1
     | .error e => items := items ++ [{ body := .code e (text a b) }]
     match c.getKind with
     | ``Parser.Command.namespace => ns := [c[1].getId] :: ns; algs := algs.headD {} :: algs

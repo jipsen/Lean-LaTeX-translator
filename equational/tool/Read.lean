@@ -157,6 +157,8 @@ partial def atom : R Tm := do
   | '(' :: _ =>
     lit "("; let as ← sepBy expr ","; ws; lit ")"
     return match as with | [a] => a | _ => .pair as
+  | '\\' :: '{' :: _ =>
+    lit "\\{"; let g ← groups; ws; lit "\\mid"; let b ← expr; ws; lit "\\}"; return .quant .set g b
   | c :: _ => if c.isDigit then return .num (← num)
   | [] => failR "the formula ends"
   match ← command? with
@@ -164,6 +166,8 @@ partial def atom : R Tm := do
     if ← tryLit "\\leanblank{}" then return .hole
     lit "\\leanblank{"; let t ← expr; lit "}"; return .filled t
   | some "leandot" => lit "\\leandot{"; let t ← expr; ws; lit "}"; return .dot t (← verb)
+  | some "leanval" => lit "\\leanval{"; let t ← expr; ws; lit "}"; return .dot t "val"
+  | some "leanauto" => lit "\\leanauto{"; let t ← expr; ws; lit "}"; return .auto t
   | some "leanup" => lit "\\leanup{"; let t ← expr; ws; lit "}"; return .up t (← verb)
   | some "leancdot" => lit "\\leancdot{}"; return .cdot
   | some "leansect" => lit "\\leansect{"; let t ← expr; ws; lit "}"; return .sect t
@@ -178,15 +182,24 @@ partial def atom : R Tm := do
     if ← tryLit "\\rangle" then return .tup []
     let as ← sepBy expr ","; ws; lit "\\rangle"; return .tup as
   | some n =>
-    if let some r := rowM n then
+    for (m, _) in bigs do
+      if n == m ++ "Fam" then
+        lit ("\\" ++ n ++ "{"); let g ← group; ws; lit "}{"; let b ← expr; ws; lit "}"
+        return .voc m "" none [.quant .lam [g] b]
+      if n == m ++ "Set" then
+        lit ("\\" ++ n ++ "{"); let x ← var; ws; lit "}{"; let p ← expr; ws; lit "}{"; let b ← expr; ws; lit "}"
+        return .voc m "" none [.quant .lam [.mk [x] "" (some (.quant .set [.mk [x] "" none] p))] b]
+    if let some r := rowOf n then
       modify (·.drop (n.length + 1))
       let ex ← if r.extra == "" then pure none else optR (do
         lit "["; let e ← orR [some <$> (do let e ← expr; lit "]"; return e), do lit "\\cdot]"; return none] "an optional argument"; return e)
       let mut as : List Tm := []
       if r.arity == 0 then let _ ← optR (lit "{}")
+      -- the form of December 26 for a map without its argument, `\Incl{}`
+      if r.arity == 1 && r.fn != "" then if ← tryLit "{}" then return .voc r.m "" none [.slot]
       for _ in List.range r.arity do lit "{"; let a ← expr; ws; lit "}"; as := as ++ [a]
       let us ← optR (do lit "\\univ"; verb)
-      return .voc n (us.getD "") (ex.getD none) as
+      return .voc r.m (us.getD "") (ex.getD none) as
     return .v (← var)
   | none => return .v (← var)
 end
@@ -199,6 +212,13 @@ partial def phraseR (tpl : String) (n : Nat) : R (List Tm) := do
   while !cs.isEmpty do
     match cs with
     | '$' :: '#' :: d :: '$' :: r => let e ← mathR; args := args.set! (d.toNat - 49) (some e); cs := r
+    -- `$\m{#1}{#2}$` is a term with this row
+    | '$' :: '\\' :: r =>
+      let f := r.takeWhile (· != '$')
+      let .voc m _ _ as ← mathR | failR "a notation in the phrase"
+      unless m == String.ofList (f.takeWhile Char.isAlpha) do failR "another notation in the phrase"
+      for (d, a) in (f.filter Char.isDigit).zip as do args := args.set! (d.toNat - 49) (some a)
+      cs := r.drop (f.length + 1)
     | c :: r => lit c.toString; cs := r
     | [] => pure ()
   args.toList.mapM fun | some a => pure a | none => failR "an argument is missing in the phrase"
