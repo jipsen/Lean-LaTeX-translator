@@ -10,7 +10,7 @@
 \newcommand{\lean}[1]{{\footnotesize\texttt{#1}}}
 \begin{document}
 {\Large\bfseries Notation for the 16 Equational files}\par\smallskip
-The symbols that the translator prints and reads, as adopted on December 26, 2026. This page says what changed from the first version and why. Pages 2 and 3 list the notations in use. The last pages add those for ordered structures, chosen on December 27.
+The symbols that the translator prints and reads, as adopted on December 26, 2026. This page says what changed from the first version and why. Pages 2 and 3 list the notations in use. The last pages add those for ordered structures and for clauses and theories, chosen on December 27 and 28.
 
 \medskip{\bfseries What changed}\par\smallskip
 {\small\renewcommand{\arraystretch}{1.25}
@@ -63,5 +63,16 @@ Added on December 27, 2026 for the \lean{Horn} and \lean{Extension} modules, wit
 \end{itemize}}
 \begin{multicols}{2}\raggedcolumns
 \input{table-ordered}
+\end{multicols}
+\newpage
+{\Large\bfseries Clauses, theories and structures}\par\smallskip
+Added on December 28, 2026 for the \lean{Horn} and \lean{Extension} modules.
+{\small\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item In a ``let'' and in statements these are words: a set of Horn clauses over $L$, a Horn clause, an atomic formula in $n$ variables, a denial, a universal Horn theory, a function or relation symbol of arity $n$, an ultrafilter, a complete lattice order, a residuated lattice, a box around $u$; ``is closed under $T$ in $A$'', ``is inconsistent with $U$'', ``reflects relations'', ``reflects facts'', ``separates'', ``is a subdirect embedding''.
+\item A structure read as another kind of structure keeps its letter. In the definition of such a reading the page has the Lean name, as in $\mathrm{instanceOf}(a)$, or the words ``read as a pomonoid''.
+\item $\forall x\in a$ also stands for \lean{$\forall$ x, a.mem x $\to$ \ldots}.
+\end{itemize}}
+\begin{multicols}{2}\raggedcolumns
+\input{table-horn}
 \end{multicols}
 \end{document}

@@ -1,0 +1,38 @@
+\grp{Clauses and proofs}
+\row{$\univPos{U}$, $\univNeg{U}{d}$}{\texttt{U.positive, U.forbidden d}}{Horn clauses of $U$; $d$ is one of its denials}
+\row{$\hornClauses{L}$, $\denials{L}$, $\univTheories{L}$}{\texttt{Clause L, Denial L, Universal L}}{the sets, where words do not fit}
+\row{$\atomForms{L}{n}$, $\hornTheories{L}$, $\atomSets{L}$}{\texttt{Atom L n, Theory L, Atomic L}}{atomic formulas; sets of clauses, of atomic formulas}
+\row{$\clauseVars{c}$, $\denialVars{d}$}{\texttt{c.n, d.n}}{number of variables}
+\row{$\factProof{T}{A}{P}{a}$}{\texttt{Proof T A P a}}{$a$ follows from the facts $P$ in $A$ by $T$}
+\row{$\termStr{L}{n}$, $\termStrOn{L}{X}$}{\texttt{terms L n, Atomic.raw L X}}{term structures}
+\row{$\asFact{a}$, $\amongHyps{l}{b}$}{\texttt{instanceOf a, hypotheses l b}}{a formula as a fact about terms; $b$ is in the list $l$}
+\row{$\termHom{\rho}$}{\texttt{interpret $\rho$, Atomic.send $\rho$}}{the homomorphism that extends $\rho$}
+\row{$\univLaws{K}$, $\pomTheory{}$}{\texttt{universalLaws K, Pomonoid.theory}}{universal Horn theories}
+\row{$\commonFacts{K}{A}$}{\texttt{Atomic.common K A}}{facts true in every member of $K$}
+\grp{Structures and maps}
+\row{$\funSyms{L}{n}$, $\relSyms{L}{n}$}{\texttt{L.Func n, L.Rel n}}{symbols of arity $n$}
+\row{$\algSig{S}$, $\algStr{D}$, $\strOps{A}$}{\texttt{algebraic S, ofAlgebra D, A.ops}}{an algebraic signature, an algebra as a structure, its operations}
+\row{$\strRestr{A}{P}{k}$, $\strIncl{P}{k}$}{\texttt{induced A P k, inclusion P k}}{substructure, its inclusion}
+\row{$\renamed{e}{t}$}{\texttt{TermOn.encode e t}}{variables renamed by $e$}
+\row{$\strLift{f}$}{\texttt{lift f}}{map into a product}
+\row{$\eqPartOf{c}$}{\texttt{c.eqPart}}{the equations of a congruence}
+\row{$\strQuoLift{c}{f}{h}$}{\texttt{Con.lift c f h, Con.first f b}}{map induced on a quotient}
+\row{$\rsiModel{T}{A}$}{\texttt{points T A}}{relatively subdirectly irreducible model}
+\row{$\inFilterSet{U}{i}{p(i)}$}{\texttt{U.mem (fun i => p i)}}{the set is in the ultrafilter}
+\row{$\agreeCon{U}{D}$, $\agreeOn{U}{D}{a}$}{\texttt{agreement U D, large U D a}}{congruence of an ultraproduct}
+\row{$\clPne{K}$}{\texttt{nonemptyProducts K}}{products over nonempty index sets}
+\row{$\strIso{A}{B}$}{\texttt{Same A B}}{isomorphic}
+\grp{Ordered structures}
+\row{$\pomStr{P}$, $\strPom{A}{m}$, $\ordRed{X}$}{\texttt{P.toObj, ofObj A, orderedReduct X}}{the same structure, read as another kind}
+\row{$\preNat{p}$, $\preToCon{p}$, $\conToPre{d}$, $\conPom[P]{d}$}{\texttt{p.projection, p.toCon, ofCon d, target d}}{preorders and congruences}
+\row{$\downHom{P}$}{\texttt{P.principalHom}}{the embedding of $P$ in $\envelopeOf{P}$}
+\row{${\le_P}$, ${\cdot_P}$, ${\backslash_P}$, ${/_P}$}{\texttt{P.le, P.mul, P.ldiv, P.rdiv}}{operations without arguments}
+\row{$a\cdot_Q b$}{\texttt{mul a b := \ldots}}{in the definition of an algebra $Q$}
+\row{$\infAll{P}$, $\cutMeet{J}{s}$}{\texttt{infimum P, inter J s}}{meets of sets}
+\row{$\cutOrd{J}$, $\cutLat[F]{J}$}{\texttt{cutLE J, cuts J}}{closed downsets: order, lattice}
+\row{$\closedAlg[F]{J}$, $\withOrder{M}{e}$}{\texttt{closedAlgebra J, CompleteRL.make M e}}{residuated lattices}
+\row{$\cutNuc{P}$, $\cutEmb{X}$}{\texttt{MacNeille.closure P, embedding X}}{nucleus of the completion, embedding}
+\row{$\toGal{D}{a}$, $\ofGal{D}{a}$}{\texttt{D.toConcept a, D.ofConcept a}}{closed downsets as Galois closed sets and back}
+\row{$\ordFrame{P}$}{\texttt{orderFrame P}}{residuated frame of the order}
+\row{$\boxFil{b}{k}$, $\boxIdl{b}{k}$, $\boxPts{b}$}{\texttt{b.f k, b.i k, b.points}}{filter, ideal and points of a box}
+\row{$\asDown{d}{s}$, $\bddHom{p}{a}{b}$}{\texttt{d.set s, p.algebraHom a b}}{a set as a downset, dual of a morphism}

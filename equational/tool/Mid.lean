@@ -172,7 +172,7 @@ def nameTex (n : String) : P String := do
   if (← read).md then return (if (varTex l).startsWith "\\" then "\\boldsymbol{" else "\\mathbf{") ++ varTex l ++ "}"
   return "\\alg{" ++ varTex l ++ "}{" ++ esc n ++ "}"
 /-- a structure read as a simpler one is the same structure -/
-def Tm.bare : Tm → Tm | .up t _ | .filled t | .auto t => t.bare | t => t
+def Tm.bare : Tm → Tm | .voc "resToPom" _ _ [t] | .up t _ | .filled t | .auto t => t.bare | t => t
 /-- is the last argument of this row missing? -/
 def fnForm (r : Row) (as : List Tm) : Bool := r.fn != "" && as.getLast? == some .slot
 partial def Tm.mentions (n : String) : Tm → Bool
@@ -188,9 +188,24 @@ def needsIndex (st : Style) (r : Row) (as : List Tm) : Bool :=
   if r.idx == "" then false
   -- a residuated frame has the relation N
   else if r.m == "polInc" then as.head? matches some (.up _ _)
+  -- the preorder of a congruence has a sign of its own
+  else if r.m == "preLe" then as.head? matches some (.voc "conToPre" ..)
+  else if ownRule.readAs.contains r.m then false
+  else if r.m == "strLift" then !(as.head? matches some (.v _))
   else if bigs.any (·.1 == r.m) then (as.headD .hole).mentions "i"
   else match (as.headD .hole).bare with | .v n => st.named.contains n | .hole => false | _ => true
 def lastPart (s : String) : String := ((s.splitOn ".").getLastD s)
+
+/-- `∀ x, x ∈ a → p` as `∀ x ∈ a, p`; the binder has kind `b` and carries the statement `x ∈ a` -/
+def Tm.bounded : Tm → Tm
+  | t@(.quant .all [.mk [x] "" ty] (.bin "⇒" m@(.voc r "" _ as) b)) => match rowM r with
+    | some r => if r.fn != "" && (r.tex.splitOn "\\in").length > 1 && as.getLast? == some (.v x) && !(as.dropLast.any (Tm.mentions x)) then .quant .all [.mk [x] "b" (some (match ty with | some ty => .asc m ty | none => m))] b else t
+    | none => t
+  | t => t
+/-- the other way -/
+def allOf (gs : List Bd) (b : Tm) : Tm := match gs with
+  | [.mk [x] "b" (some (.asc m ty))] => .quant .all [.mk [x] "" (some ty)] (.bin "⇒" m b)
+  | [.mk [x] "b" (some m)] => .quant .all [.mk [x] "" none] (.bin "⇒" m b) | _ => .quant .all gs b
 
 partial def Tm.prec : Tm → Nat
   | .dot t "val" => t.prec
@@ -223,7 +238,7 @@ def fill (tex : String) (extra : String) (args : Array String) : String := Id.ru
 mutual
 partial def Tm.tex (t : Tm) : P String := do
   let md := (← read).md
-  match t with
+  match t.bounded with
   | .v n => nameTex n
   | .num n => return n
   | .hole => return if md then "\\_" else "\\leanblank{}"
@@ -232,7 +247,7 @@ partial def Tm.tex (t : Tm) : P String := do
   | .slot => return if md then "\\cdot" else "\\leanslot{}"
   -- the inclusion of a subset is not shown
   | .dot t "val" => if md then t.tex else return "\\leanval{" ++ (← t.tex) ++ "}"
-  | .dot t f => do let t ← t.tex; return if md then "\\mathrm{" ++ esc f ++ "}_{" ++ t ++ "}" else "\\leandot{" ++ t ++ "}{" ++ esc f ++ "}"
+  | .dot t f => do let t ← t.tex; return if let some s := fieldSigns.lookup f then (if md then "{" ++ s ++ "_{" ++ t ++ "}}" else "\\leansign{" ++ f ++ "}{" ++ t ++ "}") else if md then "\\mathrm{" ++ esc f ++ "}_{" ++ t ++ "}" else "\\leandot{" ++ t ++ "}{" ++ esc f ++ "}"
   | .up t f => if md then t.tex else return "\\leanup{" ++ (← t.tex) ++ "}{" ++ esc f ++ "}"
   | .cdot => return if md then "\\cdot" else "\\leancdot{}"
   | .sect t => do let t ← t.tex; return if md then "(" ++ t ++ ")" else "\\leansect{" ++ t ++ "}"
@@ -243,6 +258,18 @@ partial def Tm.tex (t : Tm) : P String := do
   | .voc m us ex as =>
     let some r := rowM m | return "?"
     if us == "" then if let some s ← bigTex m as then return s
+    if us == "" then match m, as with
+      -- `{i | p(i)} ∈ U`
+      | "inFilter", [u, .quant .lam [bd] p] =>
+        let u ← u.at 51
+        return ← withReader (·.bind [bd]) do
+          let (g, p) := (← bd.tex, ← p.tex)
+          return if md then "\\{" ++ g ++ "\\mid " ++ p ++ "\\}\\in " ++ u else "\\inFilterSet{" ++ u ++ "}{" ++ g ++ "}{" ++ p ++ "}"
+      -- the fact `x ≤ y`
+      | "factRel", [.voc "pomRelLe" "" _ [], .voc "consT" "" _ [x, .voc "consT" "" _ [y, .voc "nilT" "" _ []]]] =>
+        let (x, y) := (← x.at 51, ← y.at 51)
+        return if md then x ++ "\\le " ++ y else "\\factLe{" ++ x ++ "}{" ++ y ++ "}"
+      | _, _ => pure ()
     let isFn := fnForm r as
     let isAt := !isFn && needsIndex (← read) r as
     let (m, tpl) := if isFn then (m ++ "Fn", r.fn) else if isAt then (m ++ "At", r.idx) else (m, r.tex)
@@ -296,6 +323,11 @@ partial def Tm.at (t : Tm) (p : Nat) : P String := do
   return if t.prec < p then "(" ++ s ++ ")" else s
 partial def Bd.tex (b : Bd) : P String := do
   let ns ← b.namesTex
+  if b.kind == "b" then if let some m := b.ty then
+    let (m, ty) ← match m with
+      | .asc m ty => do pure (← m.tex, "[" ++ (← ty.tex) ++ "]")
+      | m => do pure (← m.tex, "")
+    return if (← read).md then m else "\\leanbd" ++ ty ++ "{" ++ m ++ "}"
   match b.ty with
   | none => return ns
   | some t => return ns ++ (if b.kind == "m" then "\\leanmem " else "\\in ") ++ (← t.at 21)
@@ -357,7 +389,7 @@ def phrase (tpl : String) (as : List Tm) : P String := do
 /-- no "if", "and", "for all" that a reader could attach to the wrong part -/
 def Tm.simple : Tm → Bool
   | .bin "⇒" .. | .bin "↔" .. | .bin "∧" .. | .bin "∨" .. | .quant .. | .letI .. => false | _ => true
-partial def Tm.noArrow : Tm → Bool
+partial def Tm.noArrow (t : Tm) : Bool := match t.bounded with
   | .bin "⇒" .. | .bin "↔" .. | .bin "∧" .. | .bin "∨" .. | .letI .. => false
   | .quant .all _ b | .quant .ex _ b => b.noArrow | .quant .. => false | _ => true
 def atomS (t : Tm) : P String := do
@@ -368,7 +400,7 @@ partial def splitImp : Tm → List Tm × Tm | .bin "⇒" a b => let (h, c) := sp
 partial def splitAnd : Tm → List Tm | .bin "∧" a b => a :: splitAnd b | t => [t]
 mutual
 partial def stmt (t : Tm) : P String := do
-  match t with
+  match t.bounded with
   | .quant .all bs b => withReader (·.bind bs) do
     let gs ← bs.mapM fun g => do mstr (← g.tex)
     let g := if gs.length ≤ 1 then gs.headD "" else ", all ".intercalate gs.dropLast ++ " and all " ++ gs.getLastD ""
@@ -418,6 +450,14 @@ def letPart (b : Bn) : P String := do
       return (← mstr (ns ++ "\\colon " ++ (← as[0]!.at 26) ++ "\\to " ++ (← as[1]!.at 25))) ++ " be " ++ (if one then r.mapSg else r.mapPl)
   mstr (ns ++ "\\in " ++ (← t.at 21))
 
+/-- `[LE X] [CompleteOrder X]` is one phrase -/
+partial def letParts : List Bn → P (List String)
+  | a :: b :: r => do
+    if let (.mk [] "c" (some (.voc "relLE" "" _ [x])), .mk [] "c" (some (.voc "complOrd" "" _ [y]))) := (a.bd, b.bd) then
+      if x == y && a.role != .hyp && b.role != .hyp then return ((← mstr "\\le") ++ " be a complete lattice order on " ++ (← math x)) :: (← letParts r)
+    return (← letPart a) :: (← letParts (b :: r))
+  | [a] => return [← letPart a]
+  | [] => return []
 /-- "Let …. Assume that …." -/
 partial def lets : List Bn → P String
   | [] => return ""
@@ -427,7 +467,7 @@ partial def lets : List Bn → P String
       let mark ← if b.bd.kind == "" then hypMark n else if (← read).md then pure "" else pure s!" \\leanhypi\{{b.bd.kind}}\{{esc n}}"
       return "Assume that " ++ (← stmt (b.bd.ty.getD .hole)) ++ mark ++ ". " ++ (← lets bs)
     let run := (b :: bs).takeWhile (·.role != .hyp)
-    let ps ← run.mapM letPart
+    let ps ← letParts run
     let l := match ps with | [a] => a | [a, b] => s!"{a} and let {b}" | _ => ", let ".intercalate ps.dropLast ++ " and let " ++ ps.getLastD ""
     return "Let " ++ l ++ ". " ++ (← lets ((b :: bs).drop run.length))
 
@@ -439,8 +479,26 @@ def kindPhrase (t : Tm) : P (Option String) := do
 def isMap (t : Tm) : Option (Row × Tm × Tm) := match t with
   | .voc m "" _ [a, b] => (rowM m).bind fun r => if r.mapSg != "" then some (r, a, b) else none | _ => none
 
+/-- The left side of a definition. A notation that shows only its argument would read "Define P as …", so the
+name of the constant stays there. -/
+def lhsNamed (lhs : Tm) : Option String := match lhs with
+  | .voc m "" _ _ => (rowM m).bind fun r => if namedHere.contains m then some (lastPart r.const.toString) else none
+  | _ => none
+where namedHere : List String := ["asFact", "algSig", "algStr", "pomStr", "resPomStr", "strPom", "ordRed", "asDown", "strOps", "envelopeOf"]
 /-- "Define LHS, a model of T on A," ; the reader needs the set, not the left side -/
 def defHead (lhs : Tm) (ty : Option Tm) : P String := do
+  if let some n := lhsNamed lhs then
+    let t ← lhs.tex
+    -- where the notation shows more than its argument, the page has the argument
+    let o ← match lhs with
+      | .voc m _ _ [a] => if ((rowM m).map (·.bare)).getD true then pure "" else a.tex
+      | _ => pure ""
+    let l := if (← read).md then "\\mathrm{" ++ esc n ++ "}(" ++ (if o == "" then t else o) ++ ")" else "\\leannamed" ++ (if o == "" then "" else "[" ++ o ++ "]") ++ "{" ++ esc n ++ "}{" ++ t ++ "}"
+    match ty with
+    | none => return "Define " ++ (← mstr l)
+    | some t => return "Define " ++ (← match ← kindPhrase t with
+      | some p => do pure ((← mstr l) ++ ", " ++ p ++ ",")
+      | none => do mstr (l ++ "\\in " ++ (← t.at 21)))
   match ty with
   | none => return "Define " ++ (← math lhs)
   | some (.sort "Prop") => return "Define the statement " ++ (← math lhs)
@@ -511,7 +569,7 @@ def Item.named (i : Item) : List String := Id.run do
     | some (.voc _ _ _ as) | some (.app _ as) => as.getLast? | _ => none
   let all := ts.flatMap Tm.all
   let objs := (all.filterMap fun
-    | .voc m _ _ as => do let r ← rowM m; if r.idx == "" || r.m == "polInc" || bigs.any (·.1 == m) then none else match (← as.head?).bare with | .v n => some n | _ => none
+    | .voc m _ _ as => do let r ← rowM m; if r.idx == "" || ownRule.contains r.m || bigs.any (·.1 == m) then none else match (← as.head?).bare with | .v n => some n | _ => none
     | _ => none).eraseDups
   -- the sets with an order, meet or join of Lean's own
   let own := all.flatMap fun
@@ -526,6 +584,18 @@ def Item.words (i : Item) : P (String × List (String × Option String × String
   withReader (fun s => { s with algs := i.algs, named := i.named }.bind (i.body.bns.map Bn.bd)) do
   let fldEq (f : Fld) : P String := withReader (·.drop f.args) do
     let l := if f.args.isEmpty then Tm.op f.name else .app (.op f.name) (f.args.map .v)
+    -- the operations of an algebra with their signs
+    if let .wher _ lhs (some (.voc ty _ _ _)) _ _ := i.body then if signedTypes.contains ty then
+      let q ← lhs.tex
+      let as ← f.args.mapM fun a => (Tm.v a).tex
+      let md := (← read).md
+      let v ← f.val.tex
+      match fieldSigns.lookup f.name, as with
+      | some s, [] => return "$" ++ (if md then "{" ++ s ++ "_{" ++ q ++ "}}" else "\\leanfldsign{" ++ f.name ++ "}{" ++ q ++ "}") ++ ":=" ++ v ++ "$"
+      | some s, [a, b] => return "$" ++ (if md then a ++ s ++ "_{" ++ q ++ "}" ++ b else "\\leanfld{" ++ f.name ++ "}{" ++ q ++ "}{" ++ a ++ "}{" ++ b ++ "}") ++ ":=" ++ v ++ "$"
+      | _, [a, b, c] => if f.name == "R" && ty == "Frames" then
+          return "$" ++ (if md then c ++ "\\in " ++ a ++ "\\circ_{" ++ q ++ "}" ++ b else "\\leanfldR{" ++ q ++ "}{" ++ a ++ "}{" ++ b ++ "}{" ++ c ++ "}") ++ ":=" ++ v ++ "$"
+      | _, _ => pure ()
     return "$" ++ (← l.tex) ++ ":=" ++ (← f.val.tex) ++ "$"
   let fix (s : String) : P String := do return if (← read).md then mdMath ((s.drop 1).dropEnd 1).toString else s
   match i.body with
@@ -534,6 +604,11 @@ def Item.words (i : Item) : P (String × List (String × Option String × String
     return ((← lets bns) ++ (if bns.isEmpty then cap c else "Then " ++ c) ++ ".", [])
   | .df bns lhs ty isProp val =>
     if isProp then return ((← lets bns) ++ "We write " ++ (← math lhs) ++ " if " ++ (← stmt val) ++ ".", [])
+    -- "P/d as P/d, read as a pomonoid"
+    if let .voc m "" _ as := val then if ownRule.readAs.contains m then
+      let as ← as.mapM Tm.tex
+      let v := if (← read).md then fill ((rowM m).map (·.idx) |>.getD "#1") "" as.toArray else "\\" ++ m ++ "At" ++ String.join (as.map fun a => "{" ++ a ++ "}")
+      return ((← lets bns) ++ (← defHead lhs ty) ++ " as " ++ (← mstr v) ++ ".", [])
     return ((← lets bns) ++ (← defHead lhs ty) ++ " as " ++ (← math val) ++ ".", [])
   | .eqs bns lhs ty es =>
     return ((← lets bns) ++ (← defHead lhs ty) ++ " by the equations:", ← es.mapM fun (ps, l, r) => withReader (·.drop (ps.flatMap Tm.patVars)) do return ("", none, ← fix ("$" ++ (← l.tex) ++ ":=" ++ (← r.tex) ++ "$")))
@@ -595,6 +670,7 @@ def wordsSty : String :=
       if r.extra != "" then s!"\\newcommand\{\\{m}}[{n+1}][\\cdot]\{{shift 1 t}}\n"
       else if n == 0 then s!"\\newcommand\{\\{m}}[1]\{{t}}\n" else s!"\\newcommand\{\\{m}}[{n}]\{{t}}\n"
     new r.m r.tex ++ (if r.idx == "" then "" else new (r.m ++ "At") r.idx) ++ (if r.fn == "" then "" else new (r.m ++ "Fn") r.fn)) ++
+  "\\newcommand{\\inFilterSet}[3]{\\{#2\\mid #3\\}\\in #1}\n\\newcommand{\\factLe}[2]{#1\\le #2}\n" ++
   String.join (bigs.map fun (m, sign) =>
     s!"\\newcommand\{\\{m}Fam}[2]\{\\textstyle{sign}_\{#1}#2}\n\\newcommand\{\\{m}Set}[3]\{\\textstyle{sign}\\\{#3\\mid #2\\}}\n")
 end TwoWay

@@ -116,6 +116,13 @@ partial def expr (p : Nat := 0) : R Tm := do
   return l
 partial def group : R Bd := do
   ws
+  if ← peek "\\leanbd" then
+    lit "\\leanbd"
+    let ty ← optR (do lit "["; let t ← expr; ws; lit "]"; return t)
+    lit "{"; let m ← expr; ws; lit "}"
+    let .voc _ _ _ as := m | failR "a set in \\leanbd"
+    let some (.v x) := as.getLast? | failR "a variable in \\leanbd"
+    return .mk [x] "b" (some (match ty with | some ty => .asc m ty | none => m))
   let (n, k) ← names
   ws
   if ← tryLit "\\leanmem" then return .mk n "m" (some (← expr 21))
@@ -128,7 +135,7 @@ partial def groups : R (List Bd) := do
   return out
 partial def prefixE : R Tm := do
   match ← command? with
-  | some "forall" => lit "\\forall"; let g ← groups; ws; lit "\\colon"; return .quant .all g (← expr)
+  | some "forall" => lit "\\forall"; let g ← groups; ws; lit "\\colon"; return allOf g (← expr)
   | some "exists" => lit "\\exists"; let g ← groups; ws; lit "\\colon"; return .quant .ex g (← expr)
   | some "lnot" => lit "\\lnot"; return .not (← expr 95)
   | some "neg" => lit "\\neg"; return .not (← expr 95)
@@ -166,6 +173,16 @@ partial def atom : R Tm := do
     if ← tryLit "\\leanblank{}" then return .hole
     lit "\\leanblank{"; let t ← expr; lit "}"; return .filled t
   | some "leandot" => lit "\\leandot{"; let t ← expr; ws; lit "}"; return .dot t (← verb)
+  | some "leansign" => lit "\\leansign"; let f ← braced; lit "{"; let t ← expr; ws; lit "}"; return .dot t f
+  -- the left side of a definition: the name, or the sign of a field with the algebra as index
+  | some "leannamed" => lit "\\leannamed"; let _ ← optR (do lit "["; let t ← expr; ws; lit "]"; return t); let _ ← braced; lit "{"; let t ← expr; ws; lit "}"; return t
+  | some "leanfldsign" => lit "\\leanfldsign"; let f ← braced; lit "{"; let _ ← expr; ws; lit "}"; return .op f
+  | some "leanfld" => lit "\\leanfld"; let f ← braced; lit "{"; let _ ← expr; ws; lit "}{"; let a ← expr; ws; lit "}{"; let b ← expr; ws; lit "}"; return .app (.op f) [a, b]
+  | some "leanfldR" => lit "\\leanfldR{"; let _ ← expr; ws; lit "}{"; let a ← expr; ws; lit "}{"; let b ← expr; ws; lit "}{"; let c ← expr; ws; lit "}"; return .app (.op "R") [a, b, c]
+  | some "inFilterSet" => lit "\\inFilterSet{"; let u ← expr; ws; lit "}{"; let g ← group; ws; lit "}{"; let p ← expr; ws; lit "}"; return .voc "inFilter" "" none [u, .quant .lam [g] p]
+  | some "factLe" =>
+    lit "\\factLe{"; let x ← expr; ws; lit "}{"; let y ← expr; ws; lit "}"
+    return .voc "factRel" "" none [.voc "pomRelLe" "" none [], .voc "consT" "" none [x, .voc "consT" "" none [y, .voc "nilT" "" none []]]]
   | some "leanval" => lit "\\leanval{"; let t ← expr; ws; lit "}"; return .dot t "val"
   | some "leanauto" => lit "\\leanauto{"; let t ← expr; ws; lit "}"; return .auto t
   | some "leanup" => lit "\\leanup{"; let t ← expr; ws; lit "}"; return .up t (← verb)
@@ -215,6 +232,9 @@ partial def phraseR (tpl : String) (n : Nat) : R (List Tm) := do
     -- `$\m{#1}{#2}$` is a term with this row
     | '$' :: '\\' :: r =>
       let f := r.takeWhile (· != '$')
+      -- a sign without arguments
+      if !f.any Char.isDigit then
+        lit ("$\\" ++ String.ofList f ++ "$"); cs := r.drop (f.length + 1); continue
       let .voc m _ _ as ← mathR | failR "a notation in the phrase"
       unless m == String.ofList (f.takeWhile Char.isAlpha) do failR "another notation in the phrase"
       for (d, a) in (f.filter Char.isDigit).zip as do args := args.set! (d.toNat - 49) (some a)
@@ -242,7 +262,7 @@ partial def stmtR : R Tm := do
     repeat
       match ← optR (do orR [lit ", all ", lit " and all "] "and"; g) with | some x => gs := gs ++ [x] | none => break
     lit ", "
-    return .quant .all gs (← stmtR)
+    return allOf gs (← stmtR)
   if ← peek "there is $" then
     lit "there is "
     let g : R Bd := do lit "$"; let g ← group; ws; lit "$"; return g
@@ -315,11 +335,16 @@ def letPartR : R Bn := do
       do let t ← rowPhrase (·.pl) sepR; return mk (some t)] "a kind of thing"
   orR [inst, ty, inst2] "a \"let\""
 
+def letPartsR : R (List Bn) := orR [
+  do
+    lit "$\\le$ be a complete lattice order on "; let x ← mathR; sepR
+    return [{ bd := .mk [] "c" (some (.voc "relLE" "" none [x])) }, { bd := .mk [] "c" (some (.voc "complOrd" "" none [x])) }],
+  do return [← letPartR]] "a \"let\""
 partial def letsR : R (List Bn) := do
   ws
   if ← tryLit "Let " then
-    let mut out := [← letPartR]
-    while (← tryLit ", let ") || (← tryLit " and let ") do out := out ++ [← letPartR]
+    let mut out ← letPartsR
+    while (← tryLit ", let ") || (← tryLit " and let ") do out := out ++ (← letPartsR)
     lit "."
     return out ++ (← letsR)
   if ← tryLit "Assume that " then

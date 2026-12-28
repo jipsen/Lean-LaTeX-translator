@@ -274,7 +274,7 @@ def rows : List Row := [
   { lean := ".ldiv P x z", m := "pomLd", tex := "#2\\backslash #3", idx := "#2\\mathbin{\\backslash_{#1}}#3", prec := 70, on := `Equational.Horn.ResiduatedPomonoid.ldiv },
   { lean := ".rdiv P z y", m := "pomRd", tex := "#2/#3", idx := "#2\\mathbin{/_{#1}}#3", prec := 70, on := `Equational.Horn.ResiduatedPomonoid.rdiv },
   { lean := "Equational.Horn.Compatible P", m := "Compats", tex := "\\mathrm{Pre}(#1)", sg := "a compatible preorder on $#1$", pl := "compatible preorders on $#1$" },
-  { lean := "Equational.Horn.Compatible.r p x y", m := "preLe", tex := "#2\\sqsubseteq_{#1}#3", prec := 50 },
+  { lean := "Equational.Horn.Compatible.r p x y", m := "preLe", tex := "#2\\sqsubseteq_{#1}#3", idx := "#2\\mathrel{#1}#3", prec := 50 },
   { lean := "Equational.Horn.Compatible.eqv p", m := "preEqv", tex := "{\\equiv_{#1}}" },
   { lean := "Equational.Horn.Compatible.cls p x", m := "preCls", tex := "[#2]_{#1}" },
   { lean := "Equational.Horn.Compatible.quotient p", m := "preQuo", tex := "#0/#1", extra := "P", prec := 70, tight := [1] },
@@ -388,7 +388,92 @@ def rows : List Row := [
   { lean := "Equational.Horn.Frame.BoundedMap.comp p q", m := "bddThen", tex := "#2\\circ #1", prec := 90, tight := [1, 2] },
   { lean := "Equational.Horn.Frame.BoundedMap.identity F", m := "bddId", tex := "\\mathrm{id}_{#1}" },
   { lean := "Equational.Horn.Frame.Discrete F", m := "IsDiscr", tex := "#1\\text{ is discrete}", prec := 40, say := "$#1$ is discrete" },
-  { lean := "Equational.Horn.Frame.Discrete.Morphism.map m a", m := "morAt", tex := "#1(#2)", tight := [1], fn := "#1" }]
+  { lean := "Equational.Horn.Frame.Discrete.Morphism.map m a", m := "morAt", tex := "#1(#2)", tight := [1], fn := "#1" },
+  -- Words for clauses and theories, accepted on December 28
+  { lean := "Equational.Horn.Clause L", m := "hornClauses", tex := "\\mathrm{HCl}(#1)", sg := "a Horn clause over $#1$", pl := "Horn clauses over $#1$" },
+  { lean := "Equational.Horn.Theory L", m := "hornTheories", tex := "\\mathcal{P}(\\mathrm{HCl}(#1))", sg := "a set of Horn clauses over $#1$", pl := "sets of Horn clauses over $#1$" },
+  { lean := "Equational.Horn.Atom L n", m := "atomForms", tex := "\\mathrm{At}_{#1}(#2)", sg := "an atomic formula over $#1$ in $#2$ variables", pl := "atomic formulas over $#1$ in $#2$ variables" },
+  { lean := "Equational.Horn.Atomic L", m := "atomSets", tex := "\\mathcal{P}(\\mathrm{At}_{#1})", sg := "a set of atomic formulas over $#1$", pl := "sets of atomic formulas over $#1$" },
+  { lean := "Equational.Horn.Denial L", m := "denials", tex := "\\mathrm{Den}(#1)", sg := "a denial over $#1$", pl := "denials over $#1$" },
+  { lean := "Equational.Horn.Universal L", m := "univTheories", tex := "\\mathrm{UHT}(#1)", sg := "a universal Horn theory over $#1$", pl := "universal Horn theories over $#1$" },
+  { lean := "Equational.Horn.Universal.positive U", m := "univPos", tex := "#1^{+}", prec := 90, tight := [1] },
+  { lean := "Equational.Horn.Universal.forbidden U d", m := "univNeg", tex := "#2\\in #1^{-}", fn := "#1^{-}", prec := 50, tight := [1] },
+  { lean := "Equational.Horn.Clause.n c", m := "clauseVars", tex := "n_{#1}" },
+  { lean := "Equational.Horn.Denial.n d", m := "denialVars", tex := "n_{#1}" },
+  { lean := "Equational.Horn.Proof T A P a", m := "factProof", tex := "#3\\vdash_{#1,#2}#4", prec := 50 },
+  { lean := "Equational.Horn.Fires T A P", m := "closedUnder", tex := "#3\\text{ is closed under }#1", prec := 40, say := "$#3$ is closed under $#1$ in $#2$" },
+  { lean := "Equational.Horn.Inconsistent U l", m := "inconsWith", tex := "#2\\text{ is inconsistent with }#1", prec := 40, say := "$#2$ is inconsistent with $#1$" },
+  { lean := "Equational.Horn.terms L n", m := "termStr", tex := "\\mathbf{T}_{#1}(#2)" },
+  { lean := "Equational.Horn.Atomic.raw L X", m := "termStrOn", tex := "\\mathbf{T}_{#1}(#2)" },
+  { lean := "Equational.Horn.instanceOf a", m := "asFact", tex := "#1" },
+  { lean := "Equational.Horn.hypotheses l b", m := "amongHyps", tex := "#2\\in #1", fn := "#1", prec := 50 },
+  { lean := "Equational.Horn.interpret ρ", m := "termHom", tex := "\\hat{#1}" },
+  { lean := "Equational.Horn.Atomic.send ρ", m := "termHomOn", tex := "\\hat{#1}" },
+  { lean := "Equational.Horn.Atomic.common K A", m := "commonFacts", tex := "\\theta_{#1}(#2)" },
+  { lean := "Equational.TermOn.encode e t", m := "renamed", tex := "#2[#1]", tight := [2] },
+  { lean := "Equational.Horn.universalLaws K", m := "univLaws", tex := "\\mathrm{UH}(#1)" },
+  { lean := "Equational.Horn.Pomonoid.theory", m := "pomTheory", tex := "\\mathrm{Th}(\\mathrm{Pom})" },
+  { lean := "Equational.Horn.Pomonoid.Rel.le", m := "pomRelLe", tex := "{\\le}" },
+  -- Signatures and structures
+  { lean := "Equational.Horn.Signature.Func L n", m := "funSyms", tex := "\\mathrm{Fun}_{#2}(#1)", fn := "\\mathrm{Fun}(#1)", sg := "a function symbol of $#1$ of arity $#2$", pl := "function symbols of $#1$ of arity $#2$" },
+  { lean := "Equational.Horn.Signature.Rel L n", m := "relSyms", tex := "\\mathrm{Rel}_{#2}(#1)", fn := "\\mathrm{Rel}(#1)", sg := "a relation symbol of $#1$ of arity $#2$", pl := "relation symbols of $#1$ of arity $#2$" },
+  { lean := "Equational.Horn.Obj.ops A", m := "strOps", tex := "#1" },
+  { lean := "Equational.TermOn.ops", m := "termOps", tex := "\\mathrm{ops}" },
+  { lean := "Equational.Horn.algebraic S", m := "algSig", tex := "#1" },
+  { lean := "Equational.Horn.ofAlgebra D", m := "algStr", tex := "#1" },
+  { lean := "Equational.Horn.induced A P k", m := "strRestr", tex := "#1{\\upharpoonright}#2", prec := 90, tight := [1, 2] },
+  { lean := "Equational.Horn.inclusion P k", m := "strIncl", tex := "\\iota_{#1}" },
+  { lean := "Equational.Horn.Hom.Strong f", m := "reflRel", tex := "#1\\text{ reflects relations}", prec := 40, say := "$#1$ reflects relations" },
+  { lean := "Equational.Horn.Hom.Reflects f", m := "reflFacts", tex := "#1\\text{ reflects facts}", prec := 40, say := "$#1$ reflects facts" },
+  { lean := "Equational.Horn.lift f", m := "strLift", tex := "\\langle #1_{i}\\rangle", idx := "\\langle #1\\rangle", tight := [1] },
+  { lean := "Equational.Horn.Con.eqPart c", m := "eqPartOf", tex := "{\\approx_{#1}}" },
+  { lean := "Equational.Horn.Con.lift c f h", m := "strQuoLift", tex := "\\bar{#2}" },
+  { lean := "Equational.Horn.Con.first f b", m := "firstIso", tex := "\\bar{#1}" },
+  { lean := "Equational.Horn.points T A", m := "rsiModel", tex := "#2\\in\\mathrm{RSI}(#1)", fn := "\\mathrm{RSI}(#1)", prec := 50 },
+  { lean := "Equational.Horn.Subdirect f", m := "subdirEmb", tex := "#1\\text{ is a subdirect embedding}", prec := 40, say := "$#1$ is a subdirect embedding" },
+  { lean := "Equational.Horn.Separates K A", m := "sepClass", tex := "#1\\text{ separates }#2", prec := 40, say := "$#1$ separates $#2$" },
+  { lean := "Equational.Ultra I", m := "ultraOn", tex := "\\mathrm{Uf}(#1)", sg := "an ultrafilter on $#1$", pl := "ultrafilters on $#1$" },
+  { lean := "Equational.IndexFilter.mem U s", m := "inFilter", tex := "#2\\in #1", prec := 50 },
+  { lean := "Equational.Horn.agreement U D", m := "agreeCon", tex := "\\theta_{#1}" },
+  { lean := "Equational.Horn.large U D a", m := "agreeOn", tex := "#3\\in\\theta_{#1}", fn := "\\theta_{#1}", prec := 50 },
+  { lean := "Equational.Horn.nonemptyProducts K", m := "clPne", tex := "\\mathbb{P}^{+}(#1)" },
+  { lean := "Equational.Horn.Finite.Same A B", m := "strIso", tex := "#1\\cong #2", prec := 50, tight := [1, 2] },
+  -- Ordered structures: maps between the kinds of structure, orders as sets of their own
+  { lean := "Equational.Horn.Pomonoid.toObj P", m := "pomStr", tex := "#1" },
+  { lean := "Equational.Horn.ResiduatedPomonoid.toObj P", m := "resPomStr", tex := "#1" },
+  { lean := "Equational.Horn.Pomonoid.ofObj M m", m := "strPom", tex := "#1", idx := "#1\\text{, read as a pomonoid}" },
+  { lean := ".toPomonoid P", m := "resToPom", tex := "#1", on := `Equational.Horn.ResiduatedPomonoid.toPomonoid },
+  { lean := "Equational.Horn.orderedReduct X", m := "ordRed", tex := "#1" },
+  { lean := "@Equational.Horn.orderedReduct _ S", m := "ordRedOf", tex := "#1", idx := "#1\\text{, read as a residuated pomonoid}" },
+  { lean := "Equational.Horn.Compatible.projection p", m := "preNat", tex := "\\nu_{#1}" },
+  { lean := "Equational.Horn.Compatible.toCon p", m := "preToCon", tex := "\\theta_{#1}" },
+  { lean := "Equational.Horn.Compatible.ofCon d", m := "conToPre", tex := "{\\sqsubseteq_{#1}}" },
+  { lean := "Equational.Horn.Compatible.target d", m := "conPom", tex := "#0/#1", extra := "P", prec := 70, tight := [1] },
+  { lean := "Equational.Horn.ResiduatedPomonoid.principalHom P", m := "downHom", tex := "{\\downarrow}" },
+  { lean := "LE X", m := "relLE", tex := "\\mathrm{Rel}(#1)", sg := "a relation $\\le$ on $#1$", inst := "$\\le$ be a relation on $#1$" },
+  { lean := "Equational.CompleteOrder X", m := "complOrd", tex := "\\mathrm{CL}(#1)", sg := "a complete lattice order on $#1$", inst := "the relation $\\le$ on $#1$ be a complete lattice order" },
+  { lean := "Equational.ResiduatedLattice X", m := "resLats", tex := "\\mathrm{RL}(#1)", sg := "a residuated lattice on $#1$", pl := "residuated lattices on $#1$", inst := "$#1$ be a residuated lattice" },
+  { lean := "Equational.CompleteOrder.infimum P", m := "infAll", tex := "\\textstyle\\bigwedge #1", prec := 69, tight := [1] },
+  { lean := "@Equational.ResiduatedLattice.Hom _ _ S T", m := "rlHoms", tex := "\\mathrm{Hom}(#1,#2)", mapSg := "a homomorphism of residuated lattices", mapPl := "homomorphisms of residuated lattices" },
+  { lean := "Equational.ResiduatedLattice.Hom.mk f a b c d e g", m := "rlHomMk", tex := "\\langle #1,#2,#3,#4,#5,#6,#7\\rangle" },
+  { lean := "Equational.Horn.CompleteRL.make M e", m := "withOrder", tex := "(#1,\\wedge,\\vee)" },
+  { lean := "Equational.Horn.Frame.cutLE J", m := "cutOrd", tex := "{\\subseteq_{#1}}" },
+  { lean := "Equational.Horn.Frame.cuts J", m := "cutLat", tex := "(\\mathcal{D}(#0)_{#1},\\subseteq)", extra := "F" },
+  { lean := "Equational.Horn.Frame.inter J s", m := "cutMeet", tex := "\\textstyle\\bigcap #2", prec := 69, tight := [2] },
+  { lean := "Equational.Horn.Frame.closedAlgebra J", m := "closedAlg", tex := "(#0^{+})_{#1}", extra := "F" },
+  { lean := "Equational.Horn.MacNeille.closure P", m := "cutNuc", tex := "\\gamma_{#1}" },
+  { lean := "Equational.Horn.MacNeille.embedding X", m := "cutEmb", tex := "\\eta" },
+  { lean := "Equational.Horn.ResFrame.toConcept D a", m := "toGal", tex := "\\varphi_{#1}(#2)" },
+  { lean := "Equational.Horn.ResFrame.ofConcept D a", m := "ofGal", tex := "\\varphi_{#1}^{-1}(#2)" },
+  { lean := "Equational.Horn.ResFrame.orderFrame P", m := "ordFrame", tex := "(#1,\\le)" },
+  { lean := "Equational.Horn.Bounded.Box u", m := "boxes", tex := "\\mathrm{Box}(#1)", sg := "a box around $#1$", pl := "boxes around $#1$" },
+  { lean := "Equational.Horn.Bounded.Box.f b k", m := "boxFil", tex := "f^{#1}_{#2}" },
+  { lean := "Equational.Horn.Bounded.Box.i b k", m := "boxIdl", tex := "i^{#1}_{#2}" },
+  { lean := "Equational.Horn.Bounded.Box.points b", m := "boxPts", tex := "\\textstyle\\prod_{k}(f^{#1}_{k}\\cap i^{#1}_{k})", prec := 70 },
+  { lean := "Equational.Horn.Frame.Discrete.set d s", m := "asDown", tex := "#2" },
+  { lean := "Equational.Horn.Frame.Discrete.Morphism d e", m := "discrMors", tex := "\\mathrm{Mor}(#1,#2)", sg := "a morphism of the discrete frames of $#1$ and $#2$", pl := "morphisms of the discrete frames of $#1$ and $#2$" },
+  { lean := "Equational.Horn.Frame.Discrete.inverseImage d e p", m := "discrInv", tex := "#3^{-1}", prec := 90, tight := [3] },
+  { lean := "Equational.Horn.Frame.BoundedMap.algebraHom p a b", m := "bddHom", tex := "#1^{-1}", prec := 90, tight := [1] }]
 
 /-- Infix symbols: Lean, LaTeX, precedence, `r` if it groups to the right. `⇒` is `→` between statements. -/
 structure Op where
@@ -439,6 +524,19 @@ def rowM (m : String) : Option Row := rows.find? (·.m == m)
 /-- the row of a macro name in any of its forms, `m`, `mAt`, `mFn` -/
 def rowOf (n : String) : Option Row := rows.find? fun r => r.m == n || (r.idx != "" && r.m ++ "At" == n) || (r.fn != "" && r.m ++ "Fn" == n)
 def Row.macros (r : Row) : List String := r.m :: (if r.idx == "" then [] else [r.m ++ "At"]) ++ (if r.fn == "" then [] else [r.m ++ "Fn"])
+/-- rows whose second form has a rule of its own, not the one for naming a structure -/
+def ownRule : List String := ["polInc", "preLe", "strLift"] ++ readAs
+where
+  /-- the same set read as another kind of structure; the page says so only where this is the whole definition -/
+  readAs : List String := ["strPom", "ordRedOf"]
+/-- signs of the operations of an ordered algebra or frame, by the name of the field -/
+def fieldSigns : List (String × String) :=
+  [("le", "\\le"), ("mul", "\\cdot"), ("ldiv", "\\backslash"), ("rdiv", "/"), ("meet", "\\wedge"), ("join", "\\vee"),
+   ("unit", "1"), ("top", "\\top"), ("bot", "\\bot")]
+/-- the types whose fields get these signs in a definition -/
+def signedTypes : List String := ["Pomons", "ResPomons", "Frames", "resLats", "Boundeds"]
+/-- a row that shows only one of its arguments -/
+def Row.bare (r : Row) : Bool := r.tex.length == 2 && r.tex.startsWith "#"
 /-- `⋁` and `⋀`: the row and the sign -/
 def bigs : List (String × String) := [("bigSup", "\\bigvee"), ("bigInf", "\\bigwedge")]
 
