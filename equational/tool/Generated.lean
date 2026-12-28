@@ -10,6 +10,7 @@ partial def short (cls : Name) (t : Tm) : Tm := go t where
   go : Tm → Tm
   | .op n => .op (nm n) | .voc m u e as => .voc m u (e.map go) (as.map go) | .app f as => .app (go f) (as.map go)
   | .v n => .v (sb n) | .sub a b => .sub (go a) (go b) | .bin o a b => .bin o (go a) (go b) | .not a => .not (go a)
+  | .dot a f => .dot (go a) f | .up a f => .up (go a) f | .sect a => .sect (go a)
   | .quant q bs b => .quant q (bs.map fun | .mk n k t => .mk (n.map sb) k (t.map go)) (go b)
   | .tup l => .tup (l.map go) | .pair l => .pair (l.map go) | t => t
 def constItem (cls c : Name) : MetaM (Item) := do

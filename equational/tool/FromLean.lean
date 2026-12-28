@@ -11,6 +11,8 @@ structure Cx where
   ns : Name := .anonymous
   /-- the declaration that is being read -/
   cur : Name := .anonymous
+  /-- the value of a definition that states no type: Lean has only the value to go by -/
+  untyped : Bool := false
 abbrev M := ReaderT Cx (ExceptT String IO)
 
 def rng (s : Syntax) : Option (Nat × Nat) := do return ((← s.getPos?).byteIdx, (← s.getTailPos?).byteIdx)
@@ -21,8 +23,8 @@ def entries (s : Syntax) : M (List (ContextInfo × TermInfo)) := do
   let some r := rng s | return []
   return ((← read).infos.getD r #[]).toList
 def metaAt (i : ContextInfo × TermInfo) (k : Expr → MetaM α) : M α := do
-  try liftM (m := IO) (i.2.runMetaM i.1 do k (← instantiateMVars i.2.expr))
-  catch e => throw (toString e)
+  match ← (i.2.runMetaM i.1 do k (← instantiateMVars i.2.expr)).toBaseIO with
+  | .ok a => return a | .error e => throw (toString e)
 def exprAt (s : Syntax) (p : Expr → Bool) : M (Option (ContextInfo × TermInfo)) := do
   (← entries s).reverse.findM? fun i => do try metaAt i fun e => return p e catch _ => return false
 /-- is this term a statement / a proof? -/
@@ -42,11 +44,14 @@ def matchRow (r : Row) (as : List Tm) : Option (List Tm × List Tm) := go r.pats
     if p == "_" then go ps as acc
     else if p.endsWith ".ops" then match a with | .voc "opsOf" "" _ [m] => go ps as (m :: acc) | _ => none
     else go ps as (a :: acc)
-def vocab (c : Name) (explicit dot : Bool) (us : String) (ex : Option Tm) (as : List Tm) : Option Tm := do
+def vocab (c : Name) (explicit dot : Bool) (us : String) (ex : Option Tm) (as : List Tm) (dotOnly untyped : Bool := false) : Option Tm := do
   let c := privateToUserName c
   for r in rows do
-    if !r.isVar && r.const == c && r.explicit == explicit && (!r.isDot || dot) then
+    if !r.isVar && r.const == c && r.explicit == explicit && (!r.isDot || dot) && (!dotOnly || r.isDot) then
       if let some (xs, rest) := matchRow r as then
+        -- `_` in a row drops an argument. Lean finds it again from the last arguments or from the stated type.
+        let drops := untyped && (r.pats.zip as).any fun (p, a) => p == "_" && !(a matches .hole | .filled _)
+        if drops && xs.contains .slot then continue
         let h := Tm.voc r.m us (if r.extra == "" then none else ex) xs
         return if rest.isEmpty then h else .app h rest
   none
@@ -55,12 +60,21 @@ def explicitParams (c : Name) : MetaM (List (Name × Expr)) := do
     let d ← x.fvarId!.getDecl
     return if d.binderInfo == .default then some (d.userName, d.type) else none
 
+/-- the fields that lead from a structure to one that it extends -/
+def pathUp (env : Environment) (parent child : Name) : List String :=
+  if parent == child || !isStructure env child || !isStructure env parent then [] else
+  ((getPathToBaseStructure? env parent child).getD []).map (·.getString!)
+def isParentField (env : Environment) (c : Name) : Bool :=
+  isStructure env c.getPrefix && (isSubobjectField? env c.getPrefix (Name.mkSimple c.getString!)).isSome
+/-- the constant that a type is built with, such as `Congruence` for `Congruence a` -/
+def structOf (ty : Expr) : MetaM (Option Name) := return (← instantiateMVars ty).consumeMData.getAppFn.constName?
+
 /-- a type or term that Lean worked out, as a term with words; fails where there are none -/
 partial def ofExpr (e : Expr) : MetaM Tm := do
   let e := (← instantiateMVars e).consumeMData.headBeta
   let name (n : Name) : MetaM String := return n.eraseMacroScopes.toString
   match e with
-  | .fvar f => return .v (← name (← f.getUserName))
+  | .fvar f => return .v (← local' f)
   | .sort .zero => return .sort "Prop"
   | .sort _ => return .sort (toString (← ppExpr e))
   | .lit (.natVal n) => return .num (toString n)
@@ -97,7 +111,7 @@ partial def ofExpr (e : Expr) : MetaM Tm := do
   | ``Exists, #[t, .lam n _ b _] => withLocalDeclD n t fun x => do return .quant .ex [.mk [← name n] "" (some (← ofExpr t))] (← ofExpr (b.instantiate1 x))
   | _, _ =>
     if let .fvar f := e.getAppFn then
-      let h := Tm.v (← name (← f.getUserName))
+      let h := Tm.v (← local' f)
       let as ← args.toList.mapM ofExpr
       return ← fvarApp h (← inferType (.fvar f)) as
     if c == .anonymous then throwError "no words"
@@ -112,7 +126,7 @@ partial def ofExpr (e : Expr) : MetaM Tm := do
     for r in mine.filter (·.lean.contains ".ops") ++ mine.filter (!·.lean.contains ".ops") do
       if true then
         let all := r.explicit || r.isDot
-        let given ← if r.explicit then (try some <$> args.toList.mapM ofExpr catch _ => pure none)
+        let given ← if r.explicit then (try some <$> args.toList.zipIdx.mapM (fun (a, i) => if r.pats[i]? == some "_" then pure .hole else ofExpr a) catch _ => pure none)
           else if r.isDot then (try some <$> (args.toList.drop 1).mapM ofExpr catch _ => pure none) else pure (some as)
         -- an implicit structure is worth showing only where the row says so
         if let some given := given then if !r.explicit || r.lean.contains ".ops" then
@@ -122,9 +136,26 @@ partial def ofExpr (e : Expr) : MetaM Tm := do
               | some (_, a) => try some <$> ofExpr a catch _ => pure none | none => pure none
             let h := Tm.voc r.m "" ex xs
             return if rest.isEmpty then h else .app h rest
+    let env ← getEnv
+    if let some info ← getProjectionFnInfo? c then if let some self := args[info.numParams]? then
+      -- a class whose object is not the one that Lean would find: name the object
+      let lost ← if info.fromClass then try (do
+          match ← synthInstance? (← inferType self) with | some i => return !(← isDefEq i self) | none => return true)
+        catch _ => pure true else pure false
+      if isParentField env c && args.size == info.numParams + 1 && (lost || !info.fromClass) then return .up (← ofExpr self) c.getString!
+      if lost then
+        let mut o := self
+        while o.getAppFn.isConst && isParentField env o.getAppFn.constName! do o := o.appArg!
+        let h := Tm.dot (← ofExpr o) c.getString!
+        return if as.isEmpty then h else .app h as
     let n := c.toString
     return if as.isEmpty then .op n else .app (.op n) as
 where
+  -- a variable that the source cannot name has no words
+  local' (f : FVarId) : MetaM String := do
+    let n ← f.getUserName
+    if n.hasMacroScopes || ((← getLCtx).findFromUserName? n).map (·.fvarId) != some f then throwError "a variable without a name"
+    return n.toString
   unfoldAbbrev (ty : Expr) : MetaM Expr := do let t := ty.consumeMData; if t.isForall then return t else whnfR t
   fvarApp (h : Tm) (ty : Expr) (as : List Tm) : MetaM Tm := do
     if as.isEmpty then return h
@@ -149,7 +180,7 @@ partial def Tm.words : Tm → Bool
   | .voc _ _ _ as | .tup as | .pair as => as.all fun a => a == .slot || a.words
   | .app f as => f.words && as.all Tm.words
   | .sub a b | .bin _ a b | .asc a b | .letI a b => a.words && b.words
-  | .not a => a.words | .quant .. => false | _ => true
+  | .not a | .dot a _ | .up a _ | .sect a => a.words | .quant .. => false | _ => true
 
 /-! ## Terms of the source -/
 
@@ -180,6 +211,15 @@ def inEnv (k : MetaM α) : M α := do
     return a
   catch e => throw (toString e)
 
+/-- is there a `·` that belongs to these brackets? -/
+partial def cdotIn (s : Syntax) : Bool :=
+  s.getKind == ``Parser.Term.cdot || (s.getKind != ``Parser.Term.paren && s.getArgs.any cdotIn)
+partial def Tm.hasCdot : Tm → Bool
+  | .cdot => true
+  | .voc _ _ _ as | .tup as | .pair as => as.any Tm.hasCdot | .app f as => f.hasCdot || as.any Tm.hasCdot
+  | .sub a b | .bin _ a b | .asc a b | .letI a b => a.hasCdot || b.hasCdot
+  | .not a | .dot a _ | .up a _ => a.hasCdot | .quant _ _ b => b.hasCdot | _ => false
+
 def opOf (s : Syntax) : Option Op := match s with
   | .atom _ v => opL v.trimAscii.toString | _ => none
 
@@ -199,7 +239,17 @@ partial def tm (s : Syntax) : M Tm := do
     let as := args[1]!.getArgs.toList
     if as.any fun a => a.getKind == ``Parser.Term.namedArgument || a.getKind == ``Parser.Term.ellipsis then return ← code
     headApp args[0]! as (some s)
-  | ``Parser.Term.paren => tm args[1]!
+  | ``Parser.Term.cdot => return .cdot
+  | ``Parser.Term.paren =>
+    let t ← tm args[1]!
+    if !cdotIn args[1]! then return t
+    -- Lean reads `·` up to the nearest bracket, so no bracket may come between
+    let flat (l : List Tm) := l.all fun a => a == .cdot || !a.hasCdot
+    match t with
+    | .bin _ a b => if flat [a, b] then return .sect t else code
+    | .app f as => if !f.hasCdot && flat as then return .sect t else code
+    | .sub f i => if !f.hasCdot && flat [i] then return .sect t else code
+    | _ => code
   | `num => return .num (← textOf s)
   | ``Parser.Term.hole =>
     -- what Lean put there, where it has a notation
@@ -327,17 +377,24 @@ partial def headApp (f : Syntax) (args : List Syntax) (whole : Option Syntax := 
   if h.getKind == ``Parser.Term.explicitUniv then us := ← textOf h[2]; h := h[0]
   let code : M Tm := do return .code (← textOf whole)
   let as ← args.mapM tm
-  let finish (c : Name) (obj : Option Tm) (as : List Tm) (src : String) : M Tm := do
+  -- `obj`: the object of `x.f`, the structure that it is an element of, and the name `f`
+  let finish (c : Name) (obj : Option (Tm × Option Name × String)) (as : List Tm) (src : String) : M Tm := do
     -- where the object of `x.f` goes among the arguments
-    let as ← match obj with
-      | none => pure as
-      | some o =>
+    let given := as; let env := (← read).env
+    let (as, hidden) ← match obj with
+      | none => pure (as, false)
+      | some (o, ty, _) =>
         if explicit then return ← code
-        let i ← inEnv do
+        let i? ← inEnv do
           let ps ← explicitParams c
-          return (ps.findIdx? fun (_, t) => t.getAppFn.constName? == some (privateToUserName c).getPrefix).getD 0
+          -- an abbreviation such as `Cut P` for a set `{x // …}`: from `Subtype.val x` Lean would find
+          -- the set written out, from `x.val` it finds the abbreviation
+          if ty.any (· != ``Subtype) && c.getPrefix == ``Subtype then return none
+          return ps.findIdx? fun (_, t) => t.getAppFn.constName? == some (privateToUserName c).getPrefix
+        let some i := i? | pure (o :: as, true)
         if as.length < i then return ← code
-        pure (as.take i ++ [o] ++ as.drop i)
+        let o := match ty with | some k => (pathUp env c.getPrefix k).foldl .up o | none => o
+        pure (as.take i ++ [o] ++ as.drop i, false)
     let ex ← match rows.find? (fun r => !r.isVar && r.const == privateToUserName c && r.extra != "") with
       | none => pure none
       | some r => match ← exprAt whole (·.getAppFn.isConstOf c) with
@@ -348,7 +405,10 @@ partial def headApp (f : Syntax) (args : List Syntax) (whole : Option Syntax := 
             let ns := (← withEnv env (getConstInfo c)).type.getForallBinderNames
             match ns.zip e.getAppArgs.toList |>.find? (·.1.toString == r.extra) with
             | some (_, a) => try some <$> withEnv env (ofExpr a) catch _ => pure none | none => pure none
-    if let some t := vocab c explicit obj.isSome us ex as then return t
+    if let some t := vocab c explicit obj.isSome us ex as (dotOnly := hidden) (untyped := (← read).untyped) then return t
+    if hidden then if let some (o, _, f) := obj then
+      if us != "" then return ← code
+      return if given.isEmpty then .dot o f else .app (.dot o f) given
     if explicit || us != "" then return ← code
     let hd := Tm.op (if obj.isSome then (privateToUserName c).toString else src)
     return if as.isEmpty then hd else .app hd as
@@ -366,28 +426,32 @@ partial def headApp (f : Syntax) (args : List Syntax) (whole : Option Syntax := 
       let some (_, stop) := rng h | code
       let _ := stop
       let mut cur : Option Tm := none; let mut k := 0
+      let mut ty : Option Name := none
+      let result (c : Name) : M (Option Name) := try inEnv do forallTelescope (← getConstInfo c).type fun _ b => structOf b catch _ => pure none
       let some first := cs.head? | code
       for n in List.range cs.length do
         let some a := first.getPos? | break
         let some b := (cs[n]!).getTailPos? | break
         let pre := Syntax.node (.synthetic a b) `x #[]
         match ← headOf pre with
-        | some (.const c) => cur := some (← finish' c (← textOf pre)); k := n + 1; break
-        | some (.loc n' i) => cur := some (← loc n' i []); k := n + 1; break
+        | some (.const c) => cur := some (← finish' c (← textOf pre)); ty ← result c; k := n + 1; break
+        | some (.loc n' i) => cur := some (← loc n' i []); ty ← typeAt i; k := n + 1; break
         | none => pure ()
       let some start := cur | code
       let mut t := start
       let rest := cs.drop k
       for (x, j) in rest.zipIdx do
         let some (.const c) ← headOf x | return ← code
-        t ← finish c (some t) (if j + 1 == rest.length then as else []) ""
+        t ← finish c (some (t, ty, ← textOf x)) (if j + 1 == rest.length then as else []) ""
+        ty ← result c
       return t
   | ``Parser.Term.dotIdent =>
     let some (.const c) ← headOf h | code
     finish c none as ""  >>= fun t => pure (dotName c t)
   | ``Parser.Term.proj =>
     let some (.const c) ← headOf h[2] | code
-    finish c (some (← tm h[0])) as ""
+    let ty ← match ← exprAt h[0] (!·.isMVar) with | some i => typeAt i | none => pure none
+    finish c (some (← tm h[0], ty, ← textOf h[2])) as ""
   | ``Parser.Term.paren =>
     let t ← tm h[1]
     if as.isEmpty then return t
@@ -395,6 +459,9 @@ partial def headApp (f : Syntax) (args : List Syntax) (whole : Option Syntax := 
   | ``Parser.Term.typeAscription => return .app (← tm h) as
   | _ => code
 where
+  typeAt (i : ContextInfo × TermInfo) : M (Option Name) := do
+    let env := (← read).env
+    try metaAt i fun e => do let t ← inferType e; withEnv env (structOf t) catch _ => pure none
   finish' (c : Name) (src : String) : M Tm := do
     return (vocab c false false "" none []).getD (.op src)
   dotName (c : Name) : Tm → Tm | .op "" => .op (privateToUserName c).toString | .app (.op "") as => .app (.op (privateToUserName c).toString) as | t => t
@@ -443,7 +510,7 @@ partial def Tm.hasCode : Tm → Bool
   | .code _ => true
   | .voc _ _ _ as | .tup as | .pair as => as.any Tm.hasCode | .app f as => f.hasCode || as.any Tm.hasCode
   | .sub a b | .bin _ a b | .asc a b | .letI a b => a.hasCode || b.hasCode
-  | .not a => a.hasCode | .quant _ bs b => b.hasCode || bs.any fun | .mk _ _ t => (t.map Tm.hasCode).getD false
+  | .not a | .dot a _ | .up a _ | .sect a => a.hasCode | .quant _ bs b => b.hasCode || bs.any fun | .mk _ _ t => (t.map Tm.hasCode).getD false
   | _ => false
 
 def docOf (s : Syntax) : M (Option String) := do
@@ -553,7 +620,7 @@ def defItem (i : DI) (kind : String) (sig val : Syntax) : M Item := do
   match val.getKind with
   | ``Parser.Command.declValSimple =>
     if val[1].getKind == ``Parser.Term.byTactic || !val[3].isNone then return raw
-    let v ← tm val[1]
+    let v ← withReader (fun c => { c with untyped := ty.isNone }) (tm val[1])
     if v.hasCode then return raw
     return i.base kind (.df bs lhs ty (ty == some (.sort "Prop")) v)
   | ``Parser.Command.declValEqns =>
@@ -587,6 +654,10 @@ def declItem (stx : Syntax) : M Item := do
   let some ci := cx.env.find? full | throw "?"
   if programTypes ci.type then throw "part of a program that writes Lean declarations"
   let i : DI := { d, full, base := fun kind body => { kind, name := short.toString, attr, priv := vis != "", doc, body } }
+  -- `deriving`, the last part of a type or definition
+  let last ← textOf (d.getArgs.back?.getD .missing)
+  let deriv := if last.startsWith "deriving" then (last.drop 8).trimAscii.toString else ""
+  let i := { i with base := fun kind body => { i.base kind body with deriv } }
   withReader (fun c => { c with cur := full }) do
   match d.getKind with
   | ``Parser.Command.theorem =>
