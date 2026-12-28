@@ -34,13 +34,11 @@
 \newcommand{\OpsOn}[2]{\mathrm{Ops}_{#1}(#2)}
 \newcommand{\act}[2]{#1(#2)}
 \newcommand{\actIn}[3]{#2^{#1}(#3)}
-\newcommand{\actWith}[3]{#2^{#1}(#3)}
 \newcommand{\Terms}[2]{\mathrm{Tm}_{#1}(#2)}
 \newcommand{\termVar}[1]{\mathsf{x}_{#1}}
 \newcommand{\termApp}[2]{#1(#2)}
 \newcommand{\eval}[2]{#2(#1)}
 \newcommand{\evalIn}[3]{#3^{#1}(#2)}
-\newcommand{\evalWith}[3]{#3^{#1}(#2)}
 \newcommand{\Theories}[1]{\mathrm{Th}(#1)}
 \newcommand{\Axm}[4]{(#3\approx #4)\in #1}
 \newcommand{\Sat}[2]{#2\models #1}
@@ -460,9 +458,6 @@
 \newcommand{\discrInv}[3]{#3^{-1}}
 \newcommand{\bddHom}[3]{#1^{-1}}
 \newcommand{\quasiIds}[1]{\mathrm{Qid}_{#1}}
-\newcommand{\quasiPrem}[1]{\mathrm{prem}(#1)}
-\newcommand{\quasiGoal}[1]{\mathrm{goal}(#1)}
-\newcommand{\quasiVars}[1]{n_{#1}}
 \newcommand{\eqnsIn}[2]{\mathrm{Eq}_{#1}(#2)}
 \newcommand{\eqnTrue}[3]{#1\models #3[#2]}
 \newcommand{\quasiHolds}[2]{#1\models #2}
@@ -488,9 +483,6 @@
 \newcommand{\quasiRSIinFn}[2]{\mathrm{RSI}(#1)}
 \newcommand{\congCMI}[1]{#1\text{ is completely meet irreducible}}
 \newcommand{\CgPair}[3]{\mathrm{Cg}^{#1}(#2,#3)}
-\newcommand{\opH}[1]{\mathrm{H}(#1)}
-\newcommand{\opSub}[1]{\mathrm{S}(#1)}
-\newcommand{\opP}[1]{\mathrm{P}(#1)}
 \newcommand{\opHH}[1]{\mathbb{H}(#1)}
 \newcommand{\opSS}[1]{\mathbb{S}(#1)}
 \newcommand{\opPP}[1]{\mathbb{P}(#1)}
@@ -516,7 +508,6 @@
 \newcommand{\axVars}[1]{n_{#1}}
 \newcommand{\axLeft}[1]{l_{#1}}
 \newcommand{\axRight}[1]{r_{#1}}
-\newcommand{\clHSP}[1]{\mathrm{HSP}(#1)}
 \newcommand{\hspClosed}[1]{#1\text{ is closed under H, S and P}}
 \newcommand{\relFree}[2]{\mathbf{F}_{#1}(#2)}
 \newcommand{\finFrees}[1]{\{\mathbf{F}_{#1}(n)\mid n\in\mathbb{N}\}}
@@ -538,9 +529,6 @@
 \newcommand{\termCons}[1]{\mathrm{Con}_{\mathrm{fi}}(#1)}
 \newcommand{\omegaTm}[1]{\mathbf{T}_{#1}(\omega)}
 \newcommand{\invToCon}[1]{#1}
-\newcommand{\termToCon}[1]{#1}
-\newcommand{\termToInv}[1]{#1}
-\newcommand{\invToTerm}[1]{#1}
 \newcommand{\varTermCon}[1]{\theta_{#1}}
 \newcommand{\thTermCon}[1]{\theta_{#1}}
 \newcommand{\conIds}[1]{\mathrm{Id}(#1)}
@@ -551,7 +539,6 @@
 \newcommand{\invCgPair}[3]{\mathrm{Cg}^{#1}_{\mathrm{fi}}(#2,#3)}
 \newcommand{\invCgList}[2]{\mathrm{Cg}^{#1}_{\mathrm{fi}}(#2)}
 \newcommand{\CgList}[2]{\mathrm{Cg}^{#1}(#2)}
-\newcommand{\termConMeet}[1]{\textstyle\bigcap #1}
 \newcommand{\invConMeet}[1]{\textstyle\bigcap #1}
 \newcommand{\termDiag}[1]{\Delta_{#1}}
 \newcommand{\padded}[3]{(#1,#2,#2,\ldots)_{#3}}
@@ -565,12 +552,14 @@
 \newcommand{\quoInv}[2]{#2/#1\text{ is fully invariant}}
 \newcommand{\quoOfEnd}[2]{#2/#1}
 \newcommand{\pairBases}[2]{\mathrm{PB}(#1,#2)}
-\newcommand{\pairRel}[4]{(#3,#4)\in #2}
-\newcommand{\pairRelFn}[4]{#2}
-\newcommand{\pairGen}[2]{\langle #2\rangle}
-\newcommand{\pairPiece}[3]{\langle #3\rangle}
-\newcommand{\pairPieceFn}[3]{\langle\,\cdot\,\rangle_{#2}}
-\newcommand{\pairSupp}[1]{\text{joins of }#1\text{ are finitary}}
+\newcommand{\factBases}[2]{\mathrm{FB}(#1,#2)}
+\newcommand{\hasFact}[3]{#3\in #2}
+\newcommand{\hasFactFn}[3]{#2}
+\newcommand{\factGen}[2]{\langle #2\rangle}
+\newcommand{\factPiece}[3]{\langle #3\rangle}
+\newcommand{\factPieceFn}[3]{\langle\,\cdot\,\rangle_{#2}}
+\newcommand{\factSupp}[1]{\text{joins of }#1\text{ are finitary}}
+\newcommand{\conFacts}[2]{\mathrm{Facts}(\mathrm{Con}_{#1}(#2))}
 \newcommand{\conPairs}[1]{\mathrm{Pairs}(\mathrm{Con}(#1))}
 \newcommand{\invPairs}[1]{\mathrm{Pairs}(\mathrm{Con}_{\mathrm{fi}}(#1))}
 \newcommand{\subQuasis}[1]{\mathrm{SubQ}(#1)}
@@ -696,6 +685,29 @@
 \newcommand{\reprModel}[2]{#1(#2)}
 \newcommand{\reprModelFn}[2]{#1}
 \newcommand{\reprValid}[3]{#1\models #2\approx #3}
+\newcommand{\SigL}[1]{\pi_1}
+\newcommand{\SigR}[1]{\pi_2}
+\newcommand{\posClauses}[1]{\mathrm{Cl}(#1)}
+\newcommand{\posHolds}[3]{#2\models_{#3} #1}
+\newcommand{\elemCMI}[1]{#1\text{ is completely meet irreducible}}
+\newcommand{\closOps}[1]{\mathrm{Clo}(#1)}
+\newcommand{\closAt}[3]{#3\in #1(#2)}
+\newcommand{\closAtFn}[3]{#1(#2)}
+\newcommand{\closedSets}[1]{\mathrm{Closed}(#1)}
+\newcommand{\closGen}[2]{#1(#2)}
+\newcommand{\closOf}[2]{\mathrm{cl}_{#1}}
+\newcommand{\polClos}[1]{{(\cdot)^{\triangleright\triangleleft}}}
+\newcommand{\identities}[1]{\mathrm{Eq}_{#1}}
+\newcommand{\satIds}[1]{{\models_{#1}}}
+\newcommand{\satQuasi}[1]{{\models_{#1}}}
+\newcommand{\satClauses}[1]{{\models_{#1}}}
+\newcommand{\eqnToHorn}[1]{#1^{\mathrm{H}}}
+\newcommand{\eqnOfHorn}[1]{#1^{\mathrm{Q}}}
+\newcommand{\clToHorn}[1]{#1^{\mathrm{H}}}
+\newcommand{\clOfHorn}[1]{#1^{\mathrm{Q}}}
+\newcommand{\thToHorn}[1]{#1^{\mathrm{H}}}
+\newcommand{\conToHorn}[1]{#1^{\mathrm{H}}}
+\newcommand{\conOfHorn}[1]{#1^{\mathrm{Q}}}
 \newcommand{\inFilterSet}[3]{\{#2\mid #3\}\in #1}
 \newcommand{\factLe}[2]{#1\le #2}
 \newcommand{\bigSupFam}[2]{\textstyle\bigvee_{#1}#2}

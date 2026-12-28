@@ -49,6 +49,8 @@ partial def Tm.lean (ns : W) (t : Tm) : String := match t with
       -- `𝕊 K A` needs no brackets around `𝕊 K`
       if r.isVar then return " ".intercalate ((match as with | f@(.voc ..) :: _ => f.lean ns | _ => words.headD "") :: words.drop 1)
       return " ".intercalate ((shorten ns r.head ++ u) :: words)
+  | .app (.voc "SigL" ..) (a :: as) | .app (.voc "ProjL" ..) (a :: as) => " ".intercalate ((a.arg ns ++ ".1") :: as.map (Tm.arg ns))
+  | .app (.voc "SigR" ..) (a :: as) | .app (.voc "ProjR" ..) (a :: as) => " ".intercalate ((a.arg ns ++ ".2") :: as.map (Tm.arg ns))
   | .app f as => " ".intercalate ((match f with | .voc .. => f.lean ns | _ => f.arg ns) :: as.map (Tm.arg ns))
   | .sub f i => f.arg ns ++ " " ++ i.arg ns
   | .bin "⇒" a b => a.arg ns ++ " → " ++ (match b with | .bin "⇒" .. | .quant .all .. => b.lean ns | _ => b.arg ns)

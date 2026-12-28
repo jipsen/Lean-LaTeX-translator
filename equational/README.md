@@ -1,10 +1,10 @@
 # Equational library: Lean to LaTeX and back, and a Markdown sample
 
-December 25, 2026; notation revised December 26, 2026. Input: the 16 Lean files Peter attached, which are byte for byte the same as the copies in the project zip. The zip supplied the modules they import. Nothing in the project was changed. It pins Lean 4.37.1; everything here was run with Lean 4.34.0, which compiles these files as they stand.
+December 25, 2026; notation revised December 26, 2026. Adapted on December 28 to version 0.15.0 of the library and Lean 4.37.1; see "Version 0.15.0" below, which holds where an older section differs. Input of the first run: the 16 Lean files Peter attached, which are byte for byte the same as the copies in the project zip. The zip supplied the modules they import. Nothing in the project was changed. It pins Lean 4.37.1; everything here was run with Lean 4.34.0, which compiles these files as they stand.
 
 - `Equational.pdf`: all 16 PDFs in one file, 46 pages. `pdf/` has them one by one.
-- `pdf/Ordered-structures.pdf`: 15 of the `Horn` and `Extension` modules in the notation of December 28, 38 pages.
-- `pdf/Varieties-and-quasivarieties.pdf`: 22 modules on varieties, quasivarieties, congruences and term conditions in the notation of December 28, 61 pages.
+- `pdf/Ordered-structures.pdf`: 16 modules on ordered structures and polarities, 39 pages.
+- `pdf/Varieties-and-quasivarieties.pdf`: 28 modules on varieties, quasivarieties, congruences and term conditions, 68 pages.
 - `pdf/BandGenerated.pdf`: the 86 declarations that `equational class Band` writes, as statements. For reading only.
 - `latex/`: the LaTeX that Lean reads back, with `twoway.sty` (layout) and `words.sty` (notation).
 - `lean-returned/Equational/`: the Lean files made from that LaTeX.
@@ -18,24 +18,51 @@ December 25, 2026; notation revised December 26, 2026. Input: the 16 Lean files 
 
 | File | Returned | In sentences | Value or construction left in Lean | Shown as Lean code | Names compared |
 |---|---|---|---|---|---|
-| Core | same | 15 | 0 | 0 | 79 |
+| Core | same | 21 | 0 | 0 | 86 |
 | Bridge | same | 8 | 0 | 0 | 27 |
 | Closure | same | 7 | 2 | 0 | 13 |
-| Deduction | same | 17 | 0 | 0 | 64 |
+| Deduction | same | 13 | 0 | 0 | 30 |
 | Theory | same | 7 | 0 | 0 | 7 |
-| Quotient | same | 34 | 1 | 0 | 74 |
+| Quotient | same | 34 | 1 | 0 | 76 |
 | Category | same | 16 | 0 | 1 | 61 |
 | Free | same | 18 | 2 | 0 | 25 |
 | Compactness | same | 9 | 0 | 0 | 28 |
 | Presentation | same | 21 | 0 | 0 | 22 |
-| SICatalogue | same | 19 | 1 | 0 | 52 |
+| SICatalogue | same | 19 | 1 | 0 | 54 |
 | DeriveAlgebra | same | 2 | 0 | 11 | 14 |
 | DeriveFree | same | 0 | 0 | 6 | 8 |
 | DeriveInduction | same | 0 | 0 | 1 | 1 |
 | DerivePresented | same | 1 | 0 | 1 | 2 |
-| Generate | same | 0 | 0 | 16 | 23 |
+| Generate | same | 0 | 0 | 13 | 20 |
 
 The last five are mostly programs that write Lean declarations, so they appear as code with their comments as text. For them "same" says little about the format.
+
+## Version 0.15.0
+
+December 28, 2026. All 90 modules in `Equational/` of version 0.15.0 come back the same under Lean 4.37.1, the version that the library pins, and all are typeset without errors. Of the 16 files, `Core`, `Deduction`, `DeriveFree` and `Generate` changed; the others print as before.
+
+For Lean 4.37.1:
+
+- A `variable` line has a new place for `public` or `private` before the word, and `inductive` has one after `deriving`. `FromLean.lean` now finds both parts by what they are and not by position.
+- `Compare.lean` lists the constants of a module from its own data.
+
+For the library:
+
+- `FCon S` is now short for `InvCon (omegaTerms S)` and `PairBasis C A` for `FactBasis C (A × A)`. To find the projections that a page hides, the tool looks through such abbreviations.
+- `e.1` goes back to Lean as `e.1`, no longer as `Prod.fst e`, because Lean fills in the types differently.
+- There are 24 new rows for the shared foundations (`PositiveClause`, `FactBasis`, `PredicateClosure`, `satisfaction`, `Horn.Algebraic`). A quasi-identity c as a Horn clause is printed with an upper index H, and back with Q.
+- `Atom : Nat → Type u` in `PositiveClause` is printed as a family of sets and not as a signature.
+
+Rows that are no longer needed, 13 in all, are gone from `Voc.lean`:
+
+- `H`, `Sub`, `P` and `HSP` of `Birkhoff`: the library defines ℍ, 𝕊, ℙ, 𝕍 directly.
+- `FCon.toCongruence`, `FCon.inv`, `InvCon.term`, `FCon.intersection`: fully invariant congruences have one form.
+- `assumptions`, `goal` and `n` of `Quasi.Clause`: the rows for `PositiveClause` serve both kinds of clause.
+- `@Ops.act _ _ o _ f x` and `@eval _ _ _ o ρ t`: never used, since every place names the algebra.
+
+Eight rows moved to the new names of their constants. Five rows are not used in any module and stay, because they complete a set: ≤, ∧, ∨ of a residuated lattice, and the two residuals of a residuated frame.
+
+`Generated.lean` had stopped working for most declarations on December 27, when the tool began to refuse variables without a name. It works again and writes the same `BandGenerated.tex`.
 
 ## The rest of the library
 

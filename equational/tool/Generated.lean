@@ -13,6 +13,15 @@ partial def short (cls : Name) (t : Tm) : Tm := go t where
   | .dot a f => .dot (go a) f | .up a f => .up (go a) f | .sect a => .sect (go a)
   | .quant q bs b => .quant q (bs.map fun | .mk n k t => .mk (n.map sb) k (t.map go)) (go b)
   | .tup l => .tup (l.map go) | .pair l => .pair (l.map go) | t => t
+/-- the names that Lean made up for generated declarations, without their marks; nothing here is read back -/
+partial def named : Expr → Expr := go [] where
+  go (seen : List Name) : Expr → Expr
+    | .forallE n t b i => let m := fresh seen n; .forallE m (go seen t) (go (m :: seen) b) i
+    | .lam n t b i => let m := if b.hasLooseBVar 0 then fresh seen n else n; .lam m (go seen t) (go (m :: seen) b) i
+    | .app f a => .app (go seen f) (go seen a) | .mdata d e => .mdata d (go seen e) | .proj n i e => .proj n i (go seen e) | e => e
+  fresh (seen : List Name) (n : Name) : Name :=
+    let n := n.eraseMacroScopes
+    if !seen.contains n then n else ((List.range 100).map fun i => n.appendIndexAfter (i + 1)).find? (!seen.contains ·) |>.getD n
 def constItem (cls c : Name) : MetaM (Item) := do
   let ci ← getConstInfo c
   let s := short cls
@@ -34,10 +43,10 @@ def constItem (cls c : Name) : MetaM (Item) := do
   | .inductInfo v =>
     let rs ← v.ctors.mapM fun k => do
       let kc ← getConstInfo k
-      forallBoundedTelescope kc.type (some v.numParams) fun _ body => forallTelescope body fun xs r => do
+      forallBoundedTelescope (named kc.type) (some v.numParams) fun _ body => forallTelescope body fun xs r => do
         return ({ name := k.getString!, bns := join (← bns xs), ty := some (s (← ofExpr r)) } : Rule)
-    return { name := nm, body := .ind [] (.op nm) (some (s (← ofExpr ci.type))) rs }
-  | _ => forallTelescope ci.type fun xs r => do
+    return { name := nm, body := .ind [] (.op nm) (some (s (← ofExpr (named ci.type)))) rs }
+  | _ => forallTelescope (named ci.type) fun xs r => do
     let co := s (← ofExpr r)
     let bs := join (← bns xs)
     if ← isProp r then return { kind := "theorem", name := nm, body := .thm bs co "" }

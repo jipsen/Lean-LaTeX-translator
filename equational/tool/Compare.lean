@@ -14,7 +14,7 @@ unsafe def load (path : String) (m : Name) : IO Side := do
   let env ← importModules #[{ module := m, importAll := true }] {} 0
   let some i := env.getModuleIdx? m | throw (.userError "module?")
   let md := env.header.moduleData[i.toNat]!
-  return { env, names := (env.constants.map₁.toList.toArray.filterMap fun (n, _) =>
+  return { env, names := (md.constNames.filterMap fun n =>
     if env.getModuleIdxFor? n == some i then some n else none), mod := md }
 
 def strip (n : Name) : Name := if n.hasMacroScopes then n.eraseMacroScopes else n

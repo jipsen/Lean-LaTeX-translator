@@ -33,24 +33,60 @@ Let $S$ be a signature\univ{Type s} and let $A$ be a set\univ{Type u}. An elemen
 \end{leanfields}
 \end{leanclass}
 
-\begin{leaninductive}[name={Term}, kind={inductive}]
-Let $S$ be a signature\univ{Type s} and let $m\in \Nats{}$. Define $\Terms{S}{m}$ by the rules:
+\begin{leaninductive}[name={TermOn}, kind={inductive}]
+\leandoc{Finitary syntax on arbitrary generators; finite contexts are a specialization.}
+Let $S$ be a signature\univ{Type s} and let $X$ be a set\univ{Type u}. Define $\TermsOn{S}{X}$ by the rules:
 \begin{leanfields}
-\leanfield{var} Let $x\in \Below{m}$. \leangives{$\termVar{x}$}.
-\leanfield{app} Let $\impl{n}\in \Nats{}$, let $f\in S_{n}$ and let $\mathit{args}\in \Terms{S}{m}^{n}$. \leangives{$\termApp{f}{\mathit{args}}$}.
+\leanfield{var} Let $x\in X$. \leangives{$\genVar{x}$}.
+\leanfield{app} Let $\impl{n}\in \Nats{}$, let $f\in S_{n}$ and let $\mathit{args}\in \TermsOn{S}{X}^{n}$. \leangives{$\genApp{f}{\mathit{args}}$}.
 \end{leanfields}
 \end{leaninductive}
+
+\begin{leandefinition}[name={Term}, kind={abbrev}]
+Let $S$ be a signature\univ{Type s} and let $m\in \Nats{}$. Define $\Terms{S}{m}$ as $\TermsOn{S}{\Below{m}}$.
+\end{leandefinition}
+
+\leannamespace{Term}
+
+\begin{leandefinition}[name={var}, kind={abbrev}]
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{m}\in \Nats{}$ and let $x\in \Below{m}$. Define $\leannamed[x]{var}{\termVar{x}}\in \Terms{S}{m}$ as $\genVar{x}$.
+\end{leandefinition}
+
+\begin{leandefinition}[name={app}, kind={abbrev}]
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{m,n}\in \Nats{}$, let $f\in S_{n}$ and let $\mathit{args}\in \Terms{S}{m}^{n}$. Define $\leannamed[f, \mathit{args}]{app}{\termApp{f}{\mathit{args}}}\in \Terms{S}{m}$ as $\genApp{f}{\mathit{args}}$.
+\end{leandefinition}
+
+\leanend{Term}
+
+\leannamespace{TermOn}
+
+\begin{leansetting}
+Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{X}$ be a set\univ{Type u} and let $\impl{A}$ be a set\univ{Type v}.
+\end{leansetting}
+
+\begin{leaninstance}[name={ops}, kind={instance}]
+Define $\termOps{}$, an $S$-algebra structure on $\TermsOn{S}{X}$, by setting:
+\begin{leanfields}
+\leanline $\leanop{act}:=\genApp{\leanslot{}}{\leanslot{}}$.
+\end{leanfields}
+\end{leaninstance}
+
+\begin{leandefinition}[name={eval}, kind={def}]
+Let $A$ be an $S$-algebra and let $\rho\colon X\to A$. Define $\evalOn{\rho}{\leanslot{}}\colon \TermsOn{S}{X}\to A$ by the equations:
+\begin{leanfields}
+\leanline $\evalOn{\rho}{\genVar{x}}:=\rho(x)$.
+\leanline $\evalOn{\rho}{\genApp{f}{\mathit{ts}}}:=\act{f}{j\mapsto \evalOn{\rho}{\mathit{ts}_{j}}}$.
+\end{leanfields}
+\end{leandefinition}
+
+\leanend{TermOn}
 
 \begin{leansetting}
 Let $\impl{S}$ be a signature\univ{Type s}, let $\impl{m}\in \Nats{}$, let $\impl{A}$ be a set\univ{Type u} and let $\impl{B}$ be a set\univ{Type v}.
 \end{leansetting}
 
-\begin{leandefinition}[name={eval}, kind={def}]
-Let $A$ be an $S$-algebra and let $\rho\in A^{m}$. Define $\eval{\rho}{\leanslot{}}\colon \Terms{S}{m}\to A$ by the equations:
-\begin{leanfields}
-\leanline $\eval{\rho}{\termVar{x}}:=\rho_{x}$.
-\leanline $\eval{\rho}{\termApp{f}{\mathit{ts}}}:=\act{f}{j\mapsto \eval{\rho}{\mathit{ts}_{j}}}$.
-\end{leanfields}
+\begin{leandefinition}[name={eval}, kind={abbrev}]
+Let $A$ be an $S$-algebra and let $\rho\in A^{m}$. Define $\eval{\rho}{\leanslot{}}\colon \Terms{S}{m}\to A$ as $\evalOn{\rho}{\leanslot{}}$.
 \end{leandefinition}
 
 \begin{leanremark}[style={line}]
@@ -82,12 +118,9 @@ Let $S$ be a signature\univ{Type s}, let $A$ be an $S$-algebra, let $B$ be an $S
 Let $A$ be an $S$-algebra and let $B$ be an $S$-algebra.
 \end{leansetting}
 
-\begin{leanremark}[style={line}]
-The only induction on syntax. It applies to every product projection.
-\end{leanremark}
-
-\begin{leanlemma}[name={map_eval}, kind={theorem}]
-Let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{hh}. Let $\rho\in A^{m}$ and let $t\in \Terms{S}{m}$. Then $h(\eval{\rho}{t})= \eval{h\circ \rho}{t}$.
+\begin{leanlemma}[name={TermOn.map_eval}, kind={theorem}]
+\leandoc{Evaluation commutes with every operation-preserving map.}
+Let $\impl{X}$ be a set\univ{Type w} and let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{hh}. Let $\rho\colon X\to A$ and let $t\in \TermsOn{S}{X}$. Then $h(\evalOn{\rho}{t})= \evalOn{h\circ \rho}{t}$.
 \leansketch{Induction on $t$.}
 \end{leanlemma}
 \begin{leanproof}
@@ -95,7 +128,15 @@ Let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{h
   induction t with
   | var => rfl
   | app f ts ih =>
-    exact (hh f (fun j => eval ρ (ts j))).trans (congrArg (Ops.act f) (funext ih))
+    exact (hh f (fun j => TermOn.eval ρ (ts j))).trans (congrArg (Ops.act f) (funext ih))
+\end{leanproof}
+
+\begin{leanlemma}[name={map_eval}, kind={theorem}]
+Let $h\colon A\to B$. Assume that $h$ preserves the operations of $S$ \leanhyp{hh}. Let $\rho\in A^{m}$ and let $t\in \Terms{S}{m}$. Then $h(\eval{\rho}{t})= \eval{h\circ \rho}{t}$.
+\leansketch{From \leancite{Lemma}{TermOn.map_eval}.}
+\end{leanlemma}
+\begin{leanproof}
+:= TermOn.map_eval h hh ρ t
 \end{leanproof}
 
 \begin{leanremark}[style={line}]
