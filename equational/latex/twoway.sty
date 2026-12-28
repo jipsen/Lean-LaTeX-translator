@@ -59,6 +59,18 @@
 % "and" and "or" inside a formula
 \newcommand{\leanand}{\mathrel{\text{and}}}
 \newcommand{\leanor}{\mathrel{\text{or}}}
+% x in a, after "for all"
+\newcommand{\leanbd}[2][]{#2}
+% operations of an algebra by the names of their fields: \leansign{mul}{P} without arguments, \leanfld{mul}{P}{a}{b} in a definition
+\newcommand{\lean@sg}[2]{\expandafter\def\csname lean@sg@#1\endcsname{#2}}
+\lean@sg{le}{\le}\lean@sg{mul}{\cdot}\lean@sg{ldiv}{\backslash}\lean@sg{rdiv}{/}\lean@sg{meet}{\wedge}\lean@sg{join}{\vee}
+\lean@sg{unit}{1}\lean@sg{top}{\top}\lean@sg{bot}{\bot}
+\newcommand{\leansign}[2]{{\csname lean@sg@#1\endcsname_{#2}}}
+\newcommand{\leanfldsign}[2]{\leansign{#1}{#2}}
+\newcommand{\leanfld}[4]{#3\mathbin{\csname lean@sg@#1\endcsname_{#2}}#4}
+\newcommand{\leanfldR}[4]{#4\in #2\circ_{#1}#3}
+% the name of the constant in the definition of a notation that shows only its argument
+\newcommand{\leannamed}[3][\relax]{\mathrm{#2}(\ifx\relax#1#3\else#1\fi)}
 % the empty place in (. \in l), and its brackets
 \newcommand{\leancdot}[1]{\,\cdot\,}
 \newcommand{\leansect}[1]{(#1)}

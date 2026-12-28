@@ -220,6 +220,7 @@
 \newcommand{\pomRdAt}[3]{#2\mathbin{/_{#1}}#3}
 \newcommand{\Compats}[1]{\mathrm{Pre}(#1)}
 \newcommand{\preLe}[3]{#2\sqsubseteq_{#1}#3}
+\newcommand{\preLeAt}[3]{#2\mathrel{#1}#3}
 \newcommand{\preEqv}[1]{{\equiv_{#1}}}
 \newcommand{\preCls}[2]{[#2]_{#1}}
 \newcommand{\preQuo}[2][\cdot]{#1/#2}
@@ -366,6 +367,99 @@
 \newcommand{\IsDiscr}[1]{#1\text{ is discrete}}
 \newcommand{\morAt}[2]{#1(#2)}
 \newcommand{\morAtFn}[2]{#1}
+\newcommand{\hornClauses}[1]{\mathrm{HCl}(#1)}
+\newcommand{\hornTheories}[1]{\mathcal{P}(\mathrm{HCl}(#1))}
+\newcommand{\atomForms}[2]{\mathrm{At}_{#1}(#2)}
+\newcommand{\atomSets}[1]{\mathcal{P}(\mathrm{At}_{#1})}
+\newcommand{\denials}[1]{\mathrm{Den}(#1)}
+\newcommand{\univTheories}[1]{\mathrm{UHT}(#1)}
+\newcommand{\univPos}[1]{#1^{+}}
+\newcommand{\univNeg}[2]{#2\in #1^{-}}
+\newcommand{\univNegFn}[2]{#1^{-}}
+\newcommand{\clauseVars}[1]{n_{#1}}
+\newcommand{\denialVars}[1]{n_{#1}}
+\newcommand{\factProof}[4]{#3\vdash_{#1,#2}#4}
+\newcommand{\closedUnder}[3]{#3\text{ is closed under }#1}
+\newcommand{\inconsWith}[2]{#2\text{ is inconsistent with }#1}
+\newcommand{\termStr}[2]{\mathbf{T}_{#1}(#2)}
+\newcommand{\termStrOn}[2]{\mathbf{T}_{#1}(#2)}
+\newcommand{\asFact}[1]{#1}
+\newcommand{\amongHyps}[2]{#2\in #1}
+\newcommand{\amongHypsFn}[2]{#1}
+\newcommand{\termHom}[1]{\hat{#1}}
+\newcommand{\termHomOn}[1]{\hat{#1}}
+\newcommand{\commonFacts}[2]{\theta_{#1}(#2)}
+\newcommand{\renamed}[2]{#2[#1]}
+\newcommand{\univLaws}[1]{\mathrm{UH}(#1)}
+\newcommand{\pomTheory}[1]{\mathrm{Th}(\mathrm{Pom})}
+\newcommand{\pomRelLe}[1]{{\le}}
+\newcommand{\funSyms}[2]{\mathrm{Fun}_{#2}(#1)}
+\newcommand{\funSymsFn}[2]{\mathrm{Fun}(#1)}
+\newcommand{\relSyms}[2]{\mathrm{Rel}_{#2}(#1)}
+\newcommand{\relSymsFn}[2]{\mathrm{Rel}(#1)}
+\newcommand{\strOps}[1]{#1}
+\newcommand{\termOps}[1]{\mathrm{ops}}
+\newcommand{\algSig}[1]{#1}
+\newcommand{\algStr}[1]{#1}
+\newcommand{\strRestr}[3]{#1{\upharpoonright}#2}
+\newcommand{\strIncl}[2]{\iota_{#1}}
+\newcommand{\reflRel}[1]{#1\text{ reflects relations}}
+\newcommand{\reflFacts}[1]{#1\text{ reflects facts}}
+\newcommand{\strLift}[1]{\langle #1_{i}\rangle}
+\newcommand{\strLiftAt}[1]{\langle #1\rangle}
+\newcommand{\eqPartOf}[1]{{\approx_{#1}}}
+\newcommand{\strQuoLift}[3]{\bar{#2}}
+\newcommand{\firstIso}[2]{\bar{#1}}
+\newcommand{\rsiModel}[2]{#2\in\mathrm{RSI}(#1)}
+\newcommand{\rsiModelFn}[2]{\mathrm{RSI}(#1)}
+\newcommand{\subdirEmb}[1]{#1\text{ is a subdirect embedding}}
+\newcommand{\sepClass}[2]{#1\text{ separates }#2}
+\newcommand{\ultraOn}[1]{\mathrm{Uf}(#1)}
+\newcommand{\inFilter}[2]{#2\in #1}
+\newcommand{\agreeCon}[2]{\theta_{#1}}
+\newcommand{\agreeOn}[3]{#3\in\theta_{#1}}
+\newcommand{\agreeOnFn}[3]{\theta_{#1}}
+\newcommand{\clPne}[1]{\mathbb{P}^{+}(#1)}
+\newcommand{\strIso}[2]{#1\cong #2}
+\newcommand{\pomStr}[1]{#1}
+\newcommand{\resPomStr}[1]{#1}
+\newcommand{\strPom}[2]{#1}
+\newcommand{\strPomAt}[2]{#1\text{, read as a pomonoid}}
+\newcommand{\resToPom}[1]{#1}
+\newcommand{\ordRed}[1]{#1}
+\newcommand{\ordRedOf}[1]{#1}
+\newcommand{\ordRedOfAt}[1]{#1\text{, read as a residuated pomonoid}}
+\newcommand{\preNat}[1]{\nu_{#1}}
+\newcommand{\preToCon}[1]{\theta_{#1}}
+\newcommand{\conToPre}[1]{{\sqsubseteq_{#1}}}
+\newcommand{\conPom}[2][\cdot]{#1/#2}
+\newcommand{\downHom}[1]{{\downarrow}}
+\newcommand{\relLE}[1]{\mathrm{Rel}(#1)}
+\newcommand{\complOrd}[1]{\mathrm{CL}(#1)}
+\newcommand{\resLats}[1]{\mathrm{RL}(#1)}
+\newcommand{\infAll}[1]{\textstyle\bigwedge #1}
+\newcommand{\rlHoms}[2]{\mathrm{Hom}(#1,#2)}
+\newcommand{\rlHomMk}[7]{\langle #1,#2,#3,#4,#5,#6,#7\rangle}
+\newcommand{\withOrder}[2]{(#1,\wedge,\vee)}
+\newcommand{\cutOrd}[1]{{\subseteq_{#1}}}
+\newcommand{\cutLat}[2][\cdot]{(\mathcal{D}(#1)_{#2},\subseteq)}
+\newcommand{\cutMeet}[2]{\textstyle\bigcap #2}
+\newcommand{\closedAlg}[2][\cdot]{(#1^{+})_{#2}}
+\newcommand{\cutNuc}[1]{\gamma_{#1}}
+\newcommand{\cutEmb}[1]{\eta}
+\newcommand{\toGal}[2]{\varphi_{#1}(#2)}
+\newcommand{\ofGal}[2]{\varphi_{#1}^{-1}(#2)}
+\newcommand{\ordFrame}[1]{(#1,\le)}
+\newcommand{\boxes}[1]{\mathrm{Box}(#1)}
+\newcommand{\boxFil}[2]{f^{#1}_{#2}}
+\newcommand{\boxIdl}[2]{i^{#1}_{#2}}
+\newcommand{\boxPts}[1]{\textstyle\prod_{k}(f^{#1}_{k}\cap i^{#1}_{k})}
+\newcommand{\asDown}[2]{#2}
+\newcommand{\discrMors}[2]{\mathrm{Mor}(#1,#2)}
+\newcommand{\discrInv}[3]{#3^{-1}}
+\newcommand{\bddHom}[3]{#1^{-1}}
+\newcommand{\inFilterSet}[3]{\{#2\mid #3\}\in #1}
+\newcommand{\factLe}[2]{#1\le #2}
 \newcommand{\bigSupFam}[2]{\textstyle\bigvee_{#1}#2}
 \newcommand{\bigSupSet}[3]{\textstyle\bigvee\{#3\mid #2\}}
 \newcommand{\bigInfFam}[2]{\textstyle\bigwedge_{#1}#2}
