@@ -69,6 +69,16 @@ December 28, 2026. Most of these are phrases (`sg`, `pl`, `say`, `inst` in `Voc.
 
 `Deduction` is the one published file that changed: `TermOn.ops` is printed ops.
 
+## Quasi-identities and classes of algebras
+
+December 28, 2026. 39 constants for algebras (`Quasi.Clause`, `Quasi.ModelsOf`, `Birkhoff.ℙ`, `Ultra.product` and others) say what a constant of `Horn` says for structures. They have the same symbols and words, with "quasi-identity" for `Quasi.Clause` and "equation" for `Quasi.Eqn`. The rows are at the end of `Voc.lean`; two rows cannot share a phrase, so these name the kind of object: "the relative congruence d is completely meet irreducible".
+
+- The definition of a statement that has a phrase reads "We say that … if …" when the source gives no type, and "We write … if …" when it says `Prop`.
+- The left side of a definition shows the arguments of the header. An argument that comes only from the type (`def consequence (T) := Laws (ModelsOf T)`) is left out, and one after a symbol is no longer lost (`Laws K c`, `fixHead`). `Quotient` changed in one line for this reason.
+- Lean takes the name of a declaration from its label, not from the symbol on the left side of the definition. A wrong symbol there is not noticed when the file is read back.
+
+In the 46 modules outside `Horn` and `Extension` that are not published here, a Lean name is still printed in 1,412 places (1,871 before).
+
 ## Notations for general Lean files
 
 Notations that came with this:

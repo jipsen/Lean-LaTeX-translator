@@ -47,7 +47,7 @@ private def Invariant (f : (Fin n → A) → B) : Prop :=
 
 <a id="fixHead"></a>**Definition 3** (`fixHead`)
 
-Let $f\colon A^{n+ 1}\to B$. Assume that $f$ is invariant under $s$. Let $q\in A/s$ and let $a\in A^{n}$. Define $f_{q}\in B$ as $\overline{x\mapsto f(\langle x,a\rangle)}(q)$.
+Let $f\colon A^{n+ 1}\to B$. Assume that $f$ is invariant under $s$. Let $q\in A/s$ and let $a\in A^{n}$. Define $f_{q}(a)\in B$ as $\overline{x\mapsto f(\langle x,a\rangle)}(q)$.
 
 <details><summary>Lean</summary>
 

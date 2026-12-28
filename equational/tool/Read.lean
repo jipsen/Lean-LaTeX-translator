@@ -329,6 +329,7 @@ def letPartR : R Bn := do
       do any ["a set", "sets"]; let u ← us; sepR; return mk (some (.sort u)),
       do any ["a signature", "signatures"]; let u ← us; sepR; return mk (some (.bin "→" (.voc "Nats" "" none []) (.sort u))),
       do any ["a family of sets indexed by ", "families of sets indexed by "]; let i ← mathR; let u ← us; sepR; return mk (some (.bin "→" i (.sort u))),
+      do any ["a set of quasi-identities over ", "sets of quasi-identities over "]; let i ← mathR; sepR; return mk (some (.bin "→" (.voc "quasiIds" "" none [i]) (.sort "Prop"))),
       do any ["a property of elements of ", "properties of elements of "]; let i ← mathR; sepR; return mk (some (.bin "→" i (.sort "Prop"))),
       do any ["a relation on ", "relations on "]; let i ← mathR; sepR; return mk (some (.bin "→" i (.bin "→" i (.sort "Prop")))),
       do let t ← rowPhrase (·.sg) sepR; return mk (some t),
@@ -462,6 +463,10 @@ def bodyR (kind : String) : R (Body × Option (List Unit)) := do
       return ← done (.struct bs l [] true (fs.map fun (n, t, d) => { name := n, val := t, doc := d }))
     let t ← stmtR; lit "."
     return ← done (.df bs l (some (.sort "Prop")) true t)
+  if ← tryLit "We say that " then
+    let l ← rowPhrase (·.say) (do lit " if ")
+    let t ← stmtR; lit "."
+    return ← done (.df bs l none false t)
   if ← tryLit "An element of " then
     let l ← mathR
     lit " consists of "
