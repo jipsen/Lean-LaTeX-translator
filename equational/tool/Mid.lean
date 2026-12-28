@@ -3,8 +3,8 @@ import Voc
 open Lean
 namespace TwoWay
 
-/-- kinds of binding: for all (statement), product of sets, there is, function -/
-inductive Q | all | pi | ex | lam deriving Inhabited, BEq, Repr
+/-- kinds of binding: for all (statement), product of sets, there is, function, subset `{x : X // p x}` -/
+inductive Q | all | pi | ex | lam | set deriving Inhabited, BEq, Repr
 
 mutual
 inductive Tm where
@@ -24,6 +24,8 @@ inductive Tm where
   | dot (t : Tm) (field : String)
   /-- `θ.toCongruence` for a `θ` with more structure: printed as `θ` -/
   | up (t : Tm) (field : String)
+  /-- an argument that Lean adds and the source must leave out: inside the rules for `GenF`, the lattice `B` -/
+  | auto (t : Tm)
   /-- the place `·` of a function, and the brackets `(· ∈ l)` that belong to it -/
   | cdot
   | sect (t : Tm)
@@ -115,8 +117,10 @@ structure Item where
   src : String := ""
   /-- models that the settings above have introduced, with the letters they are printed with -/
   algs : List (String × String) := []
+  /-- the variables of the settings above, with their types -/
+  sets : List (String × Tm) := []
   deriving Inhabited, Repr, BEq
-def Item.core (i : Item) : Item := { i with sketch := "", src := "", algs := [] }
+def Item.core (i : Item) : Item := { i with sketch := "", src := "", algs := [], sets := [] }
 
 /-! ## Printing. `md`: standard LaTeX without our macros, for Markdown. -/
 
@@ -124,6 +128,10 @@ structure Style where
   md : Bool := false
   /-- models in scope: the Lean name and the letter that is printed in bold -/
   algs : List (String × String) := []
+  /-- variables of the settings with their types -/
+  sets : List (String × Tm) := []
+  /-- structures that the page has to name: two of them on one set occur together -/
+  named : List String := []
 abbrev P := ReaderM Style
 
 /-- The letter for a variable of this type, if it is a model or a family of models: the letter of its set.
@@ -163,20 +171,42 @@ def nameTex (n : String) : P String := do
   let some l := (← read).algs.lookup n | return varTex n
   if (← read).md then return (if (varTex l).startsWith "\\" then "\\boldsymbol{" else "\\mathbf{") ++ varTex l ++ "}"
   return "\\alg{" ++ varTex l ++ "}{" ++ esc n ++ "}"
+/-- a structure read as a simpler one is the same structure -/
+def Tm.bare : Tm → Tm | .up t _ | .filled t | .auto t => t.bare | t => t
+/-- is the last argument of this row missing? -/
+def fnForm (r : Row) (as : List Tm) : Bool := r.fn != "" && as.getLast? == some .slot
+partial def Tm.mentions (n : String) : Tm → Bool
+  | .v m => m == n
+  | .voc _ _ e as => as.any (Tm.mentions n) || (e.map (Tm.mentions n)).getD false
+  | .tup as | .pair as => as.any (Tm.mentions n) | .app f as => f.mentions n || as.any (Tm.mentions n)
+  | .sub a b | .bin _ a b | .asc a b | .letI a b => a.mentions n || b.mentions n
+  | .not a | .dot a _ | .up a _ | .sect a | .filled a | .auto a => a.mentions n
+  | .quant _ bs b => bs.any (·.names.contains n) || b.mentions n | .code _ => true | _ => false
+/-- Does the page name the structure `#1`? A variable is named only if another structure on the same set occurs
+in the item; anything built from variables is always named. -/
+def needsIndex (st : Style) (r : Row) (as : List Tm) : Bool :=
+  if r.idx == "" then false
+  -- a residuated frame has the relation N
+  else if r.m == "polInc" then as.head? matches some (.up _ _)
+  else if bigs.any (·.1 == r.m) then (as.headD .hole).mentions "i"
+  else match (as.headD .hole).bare with | .v n => st.named.contains n | .hole => false | _ => true
 def lastPart (s : String) : String := ((s.splitOn ".").getLastD s)
 
 partial def Tm.prec : Tm → Nat
+  | .dot t "val" => t.prec
+  | .quant .set .. => 100
   | .v _ | .num _ | .hole | .slot | .cdot | .sect _ | .dot .. | .op _ | .tup _ | .pair _ | .code _ | .prf _ | .sort _ | .app .. | .sub .. => 100
   | .voc m _ _ as => match rowM m with
-    | some r => if r.m == "fnOf" || r.m == "relOf" then (as.head?.map Tm.prec').getD 100 else r.prec
+    | some r => if fnForm r as then (if r.fn == "#1" then (as.head?.map Tm.prec').getD 100 else if r.fn.contains '#' then 90 else 100)
+      else if r.tex == "#1" then (as.head?.map Tm.prec').getD 100 else r.prec
     | none => 100
   | .bin "→" (.voc "Below" ..) _ => 95
   | .bin o .. => ((opL o).map (·.prec)).getD 0
   | .not _ => 40
-  | .filled t | .up t _ => Tm.prec' t
+  | .filled t | .auto t | .up t _ => Tm.prec' t
   | .quant .. | .letI .. => 0
   | .asc e _ => e.prec
-where Tm.prec' : Tm → Nat | .bin o .. => ((opL o).map (·.prec)).getD 0 | .quant .. => 0 | .voc m _ _ _ => ((rowM m).map (·.prec)).getD 100 | _ => 100
+where Tm.prec' (t : Tm) : Nat := t.prec
 
 /-- put arguments into a LaTeX template -/
 def fill (tex : String) (extra : String) (args : Array String) : String := Id.run do
@@ -198,7 +228,10 @@ partial def Tm.tex (t : Tm) : P String := do
   | .num n => return n
   | .hole => return if md then "\\_" else "\\leanblank{}"
   | .filled t => if md then t.tex else return "\\leanblank{" ++ (← t.tex) ++ "}"
+  | .auto t => if md then t.tex else return "\\leanauto{" ++ (← t.tex) ++ "}"
   | .slot => return if md then "\\cdot" else "\\leanslot{}"
+  -- the inclusion of a subset is not shown
+  | .dot t "val" => if md then t.tex else return "\\leanval{" ++ (← t.tex) ++ "}"
   | .dot t f => do let t ← t.tex; return if md then "\\mathrm{" ++ esc f ++ "}_{" ++ t ++ "}" else "\\leandot{" ++ t ++ "}{" ++ esc f ++ "}"
   | .up t f => if md then t.tex else return "\\leanup{" ++ (← t.tex) ++ "}{" ++ esc f ++ "}"
   | .cdot => return if md then "\\cdot" else "\\leancdot{}"
@@ -209,12 +242,16 @@ partial def Tm.tex (t : Tm) : P String := do
   | .code s => return if md then "\\_".intercalate ((s.splitOn "_").map fun p => if p == "" then "" else s!"\\texttt\{{esc p}}") else s!"\\leanterm\{{esc s}}"
   | .voc m us ex as =>
     let some r := rowM m | return "?"
+    if us == "" then if let some s ← bigTex m as then return s
+    let isFn := fnForm r as
+    let isAt := !isFn && needsIndex (← read) r as
+    let (m, tpl) := if isFn then (m ++ "Fn", r.fn) else if isAt then (m ++ "At", r.idx) else (m, r.tex)
     let mut i := 0; let mut out : Array String := #[]
     for a in as do
       i := i + 1
       out := out.push (← if r.tight.contains i then a.at 95 else if r.prec < 100 && r.prec ≥ 40 then a.at (r.prec+1) else a.tex)
     let e ← match ex with | some e => e.tex | none => pure "\\cdot"
-    if md then return fill r.tex e out
+    if md then return fill tpl e out
     return "\\" ++ m ++ (if r.extra == "" then "" else s!"[{e}]") ++ (if out.isEmpty && r.extra == "" then "{}" else String.join (out.toList.map fun a => "{" ++ a ++ "}")) ++
       (if us == "" then "" else s!"\\univ\{{esc us}}")
   | .app f as => return (← f.at 95) ++ "(" ++ ", ".intercalate (← as.mapM Tm.tex) ++ ")"
@@ -240,7 +277,20 @@ partial def Tm.tex (t : Tm) : P String := do
       return (if typed then s!"({g})" else g) ++ "\\mapsto " ++ (← b.tex)
     | .all => return "\\forall " ++ ", ".intercalate gs ++ "\\colon " ++ (← b.tex)
     | .ex => return "\\exists " ++ ", ".intercalate gs ++ "\\colon " ++ (← b.tex)
+    | .set => return "\\{" ++ ", ".intercalate gs ++ "\\mid " ++ (← b.tex) ++ "\\}"
     | .pi => return "\\textstyle\\prod_{" ++ ", ".intercalate gs ++ "}" ++ (← b.at 60)
+/-- `⋁ᵢ aᵢ`, and `⋁ {f(x) | p(x)}` for a family on a subset -/
+partial def bigTex (m : String) (as : List Tm) : P (Option String) := do
+  let some sign := bigs.lookup m | return none
+  let [.quant .lam [bd] b] := as | return none
+  let .mk [x] "" ty := bd | return none
+  let md := (← read).md
+  if let some (.quant .set [.mk [y] "" none] p) := ty then if x == y then return ← withReader (·.bind [bd]) do
+    let (x, p, b) := (← nameTex x, ← p.tex, ← b.tex)
+    return some (if md then "\\textstyle" ++ sign ++ "\\{" ++ b ++ "\\mid " ++ p ++ "\\}" else "\\" ++ m ++ "Set{" ++ x ++ "}{" ++ p ++ "}{" ++ b ++ "}")
+  withReader (·.bind [bd]) do
+    let (g, b) := (← bd.tex, ← b.at 70)
+    return some (if md then "\\textstyle" ++ sign ++ "_{" ++ g ++ "}" ++ b else "\\" ++ m ++ "Fam{" ++ g ++ "}{" ++ b ++ "}")
 partial def Tm.at (t : Tm) (p : Nat) : P String := do
   let s ← t.tex
   return if t.prec < p then "(" ++ s ++ ")" else s
@@ -255,7 +305,7 @@ partial def Bd.namesTex (b : Bd) : P String := do
   return match b.kind with | "i" => s!"\\impl\{{ns}}" | "s" => s!"\\strict\{{ns}}" | _ => ns
 end
 /-- `md` prints membership as ordinary ∈ -/
-def mdFix (s : String) : String := s.replace "\\leanmem " "\\in "
+def mdFix (s : String) : String := ((s.replace "\\leanmem " "\\in ").replace "\\leanand " "\\text{ and }").replace "\\leanor " "\\text{ or }"
 /-- A formula between plain dollar signs, for Markdown. Many viewers read Markdown before mathematics, so
 whatever Markdown would take for its own gets another spelling: `[σ](ρ)` would be a link, `}_{i}` could start
 emphasis, `\\{` would lose its backslash, `<n` could start a tag, and `|` divides table cells. -/
@@ -292,6 +342,11 @@ def phrase (tpl : String) (as : List Tm) : P String := do
         | '#' :: d :: h => t := t ++ args.getD (d.toNat - 49) "?"; g := h
         | c :: h => t := t.push c; g := h
         | [] => pure ()
+      -- `$\m{#1}{#2}$` names a row
+      if (← read).md && f.head? == some '\\' then
+        if let some r := rowM (String.ofList ((f.drop 1).takeWhile Char.isAlpha)) then
+          let ds := f.filter Char.isDigit
+          t := fill r.tex "" (ds.map fun d => args.getD (d.toNat - 49) "?").toArray
       out := out ++ (← mstr t); cs := r.drop (f.length + 1)
     | c :: r => out := out.push c; cs := r
     | [] => pure ()
@@ -430,9 +485,45 @@ def Body.bns : Body → List Bn
 partial def Tm.patVars : Tm → List String
   | .v n => [n] | .voc _ _ _ as | .tup as | .pair as | .app _ as => as.flatMap Tm.patVars | .bin _ a b => a.patVars ++ b.patVars | _ => []
 
+/-! The structures that an item speaks of. -/
+mutual
+partial def Tm.all (t : Tm) : List Tm := t :: match t with
+  | .voc _ _ _ as | .tup as | .pair as => as.flatMap Tm.all | .app f as => f.all ++ as.flatMap Tm.all
+  | .sub a b | .bin _ a b | .asc a b | .letI a b => a.all ++ b.all
+  | .not a | .dot a _ | .up a _ | .sect a | .filled a | .auto a => a.all
+  | .quant _ bs b => bs.flatMap Bd.all ++ b.all | _ => []
+partial def Bd.all (b : Bd) : List Tm := (b.ty.map Tm.all).getD []
+end
+partial def Tm.binders (t : Tm) : List Bd := t.all.flatMap fun | .quant _ bs _ => bs | _ => []
+def Item.terms (i : Item) : List Tm :=
+  let o (t : Option Tm) := t.toList
+  i.body.bns.flatMap (fun b => o b.bd.ty) ++ match i.body with
+  | .thm _ c _ => [c] | .df _ l t _ v => l :: v :: o t | .eqs _ l t es => l :: o t ++ es.flatMap fun (_, a, b) => [a, b]
+  | .wher _ l t fs _ => l :: o t ++ fs.map (·.val) | .raw _ l t _ => l :: o t | .struct _ l e _ fs => l :: e ++ fs.map (·.val)
+  | .ind _ l t rs => l :: o t ++ rs.flatMap fun r => r.bns.flatMap (fun b => o b.bd.ty) ++ o r.ty ++ o r.shows | _ => []
+/-- the variables of an item whose structure the page has to name -/
+def Item.named (i : Item) : List String := Id.run do
+  let ts := i.terms
+  let bds := i.body.bns.map (·.bd) ++ ts.flatMap Tm.binders
+  let types := (bds.flatMap fun b => b.names.filterMap fun n => b.ty.map fun t => (n, t)).reverse ++ i.sets
+  -- the set that a structure lives on: the last argument of its type
+  let setOf (n : String) : Option Tm := match types.lookup n with
+    | some (.voc _ _ _ as) | some (.app _ as) => as.getLast? | _ => none
+  let all := ts.flatMap Tm.all
+  let objs := (all.filterMap fun
+    | .voc m _ _ as => do let r ← rowM m; if r.idx == "" || r.m == "polInc" || bigs.any (·.1 == m) then none else match (← as.head?).bare with | .v n => some n | _ => none
+    | _ => none).eraseDups
+  -- the sets with an order, meet or join of Lean's own
+  let own := all.flatMap fun
+    | .bin o a b => if ["≤", "⊓", "⊔"].contains o then [a, b].filterMap fun | .v n => some (types.lookup n) | _ => none else []
+    | _ => []
+  return objs.filter fun n =>
+    let same (m : String) := setOf m == setOf n || setOf m == none || setOf n == none
+    objs.any (fun m => m != n && same m) || own.any (fun t => t == none || t == setOf n)
+
 /-- the sentence of an item, and its list of fields or rules: (name, doc, text) -/
 def Item.words (i : Item) : P (String × List (String × Option String × String)) :=
-  withReader (fun s => { s with algs := i.algs }.bind (i.body.bns.map Bn.bd)) do
+  withReader (fun s => { s with algs := i.algs, named := i.named }.bind (i.body.bns.map Bn.bd)) do
   let fldEq (f : Fld) : P String := withReader (·.drop f.args) do
     let l := if f.args.isEmpty then Tm.op f.name else .app (.op f.name) (f.args.map .v)
     return "$" ++ (← l.tex) ++ ":=" ++ (← f.val.tex) ++ "$"
@@ -500,6 +591,10 @@ def wordsSty : String :=
         | c :: t => out := out ++ [c]; cs := t
         | [] => pure ()
       return out
-    if r.extra != "" then s!"\\newcommand\{\\{r.m}}[{n+1}][\\cdot]\{{shift 1 r.tex}}\n"
-    else if n == 0 then s!"\\newcommand\{\\{r.m}}[1]\{{r.tex}}\n" else s!"\\newcommand\{\\{r.m}}[{n}]\{{r.tex}}\n")
+    let new (m t : String) :=
+      if r.extra != "" then s!"\\newcommand\{\\{m}}[{n+1}][\\cdot]\{{shift 1 t}}\n"
+      else if n == 0 then s!"\\newcommand\{\\{m}}[1]\{{t}}\n" else s!"\\newcommand\{\\{m}}[{n}]\{{t}}\n"
+    new r.m r.tex ++ (if r.idx == "" then "" else new (r.m ++ "At") r.idx) ++ (if r.fn == "" then "" else new (r.m ++ "Fn") r.fn)) ++
+  String.join (bigs.map fun (m, sign) =>
+    s!"\\newcommand\{\\{m}Fam}[2]\{\\textstyle{sign}_\{#1}#2}\n\\newcommand\{\\{m}Set}[3]\{\\textstyle{sign}\\\{#3\\mid #2\\}}\n")
 end TwoWay

@@ -1,0 +1,66 @@
+\grp{Pomonoids}
+\row{$\pomLe{P}{x}{y}$}{\texttt{P.le x y}}{order; no index when $P$ is a variable}
+\row{$\pomMul{P}{x}{y}$, $\pomOne{P}$}{\texttt{P.mul x y, P.unit}}{product and unit}
+\row{$\pomLd{P}{x}{z}$, $\pomRd{P}{z}{y}$}{\texttt{P.ldiv x z, P.rdiv z y}}{residuals}
+\row{$\pomLeAt{Q}{x}{y}$, $\pomMulAt{Q}{x}{y}$}{\texttt{the same for Q}}{with index: $Q$ is constructed, or a second structure on the same set occurs}
+\row{$\preLe{p}{x}{y}$}{\texttt{p.r x y}}{compatible preorder}
+\row{$\preEqv{p}$, $\preCls{p}{x}$, $\preQuo[P]{p}$}{\texttt{p.eqv, p.cls x, p.quotient}}{its equivalence, a class, the quotient}
+\row{$\ordCons{P}$}{\texttt{OrderCon P}}{order congruences}
+\grp{Frames and downsets}
+\row{$\fraLe{F}{x}{y}$, $\fraOne{F}$}{\texttt{F.le x y, F.unit}}{order and unit}
+\row{$\fraR{F}{x}{y}{z}$}{\texttt{F.R x y z}}{ternary relation}
+\row{$\Downs{F}$}{\texttt{F.Down}}{downsets}
+\row{$\downMem{a}{x}$, $\downSub{a}{b}$}{\texttt{a.mem x, a.sub b}}{member, inclusion}
+\row{$\downCap{a}{b}$, $\downCup{a}{b}$}{\texttt{a.cap b, a.cup b}}{meet and join of downsets}
+\row{$\downMul{a}{b}$}{\texttt{a.fusion b}}{product}
+\row{$\downLd{a}{b}$, $\downRd{b}{a}$}{\texttt{a.leftRes b, b.rightRes a}}{residuals}
+\row{$\pomDown{P}{x}$}{\texttt{F.principal x, P.embed x, point x}}{principal downset}
+\row{$\downHull{a}$}{\texttt{a.hull}}{lower bounds of the upper bounds}
+\row{$\complexOf{F}{m}$, $\frameOf{P}$, $\envelopeOf{P}$}{\texttt{F.complex m, P.frame, P.envelope}}{complex algebra, frame of $P$, its complex algebra}
+\grp{Nuclei}
+\row{$\nucAt{J}{x}$, $\conucAt{K}{x}$}{\texttt{J.j x, J.close x, K.k x}}{the map}
+\row{$\nucFix[X]{J}$, $\nucAlg[P]{J}$}{\texttt{J.Fix, J.fixed}}{fixed points: set, algebra}
+\grp{Suprema and completions}
+\row{$\bigSupFam{i}{f(i)}$, $\bigInfFam{i}{f(i)}$}{\texttt{iSup f, iInf f}}{over a family}
+\row{$\bigSupSet{x}{p(x)}{f(x)}$}{\texttt{iSup (fun x : \{x // p x\} => f x)}}{over a subset}
+\row{$\ordMeet{x}{y}$, $\ordJoin{x}{y}$}{\texttt{CompleteOrder.meet x y, join x y}}{meet and join}
+\row{$\ordTop{}$, $\ordBot{}$}{\texttt{CompleteOrder.top, bot}}{top and bottom}
+\row{$\Cuts{P}$, $\cutAlg{P}$}{\texttt{Cut P, completion P}}{MacNeille completion: set, algebra}
+\row{$\cutEta{P}{x}$}{\texttt{eta P x}}{the embedding}
+\grp{Polarities and residuated frames}
+\row{$\polInc{R}{x}{y}$, $\polIncAt{D}{x}{y}$}{\texttt{R.inc x y, D.inc x y}}{the relation; $N$ for a residuated frame $D$}
+\row{$\polUpFn{R}{a}{}$, $\polDownFn{R}{b}{}$}{\texttt{R.upper a, R.lower b}}{polars}
+\row{$\polSpan{R}{a}$}{\texttt{R.cl a, R.span a}}{Galois closure}
+\row{$\Galois{R}$}{\texttt{R.Concept}}{Galois closed sets}
+\row{$\polRow{R}{x}$, $\polCol{R}{y}$}{\texttt{R.row x, R.column y}}{closure of a point, polar of a point}
+\row{$\rfLeft{D}{x}{y}$, $\rfRight{D}{y}{x}$}{\texttt{D.left x y, D.right y x}}{the actions on $Y$}
+\row{$\rfHull{D}{a}$, $\rfNuc{D}$, $\rfAlg{D}$}{\texttt{D.hull a, D.nucleus, D.algebra}}{closure, its nucleus, Galois algebra}
+\grp{Canonical extension}
+\row{$\Filters{B}$, $\Ideals{B}$}{\texttt{B.Filter, B.Ideal}}{filters, ideals}
+\row{$\upFil{B}{x}$, $\downIdl{B}{x}$}{\texttt{B.principalF x, B.principalI x}}{principal filter, ideal}
+\row{$\inGenF{B}{s}{x}$, $\inGenI{B}{s}{x}$}{\texttt{B.GenF s x, B.GenI s x}}{in the generated filter, ideal}
+\row{$f\mathrel{\meets{B}}i$}{\texttt{B.pol}}{$f$ and $i$ meet}
+\row{$\canExt{B}$, $\canEta{B}{x}$}{\texttt{B.Canonical, B.eta x}}{canonical extension, embedding}
+\row{$\canInf{B}{s}$, $\canSup{B}{s}$}{\texttt{B.inf s, B.sup s}}{meet and join of the image of $s$}
+\row{$\sigmaExt{f}{u}$, $\piExtn{f}{u}$}{\texttt{sigma f u, piExt f u}}{extensions of $f$}
+\grp{Bounded morphisms}
+\row{$\bddAt{p}{x}$, $\bddPull{p}{a}$}{\texttt{p.f x, p.pull a}}{the map, inverse image}
+\row{$\bddThen{p}{q}$}{\texttt{p.comp q}}{first $p$, then $q$}
+\row{$\morAt{m}{a}$}{\texttt{m.map a}}{a morphism of discrete frames}
+\grp{Structures and clauses}
+\row{$\strAct{A}{f}{t}$, $\strRel{A}{p}{t}$}{\texttt{A.act f t, A.rel p t}}{function and relation symbols}
+\row{$\strEval{A}{\rho}{t}$}{\texttt{A.eval $\rho$ t}}{value of a term}
+\row{$\Facts{L}{X}$}{\texttt{Fact L X}}{atomic facts over $X$}
+\row{$\factEq{x}{y}$, $\factRel{p}{t}$, $\factMap{f}{a}$}{\texttt{Fact.eq x y, Fact.rel p t, a.map f}}{facts, image of a fact}
+\row{$\TrueAt{A}{a}$, $\SatAt{A}{\rho}{a}$}{\texttt{A.trueAt a, Sat A $\rho$ a}}{truth}
+\row{$\premOf{c}$, $\goalOf{c}$}{\texttt{c.premises, c.goal}}{parts of a clause}
+\row{$\HoldsIn{A}{c}$, $\HornSat{T}{A}$, $\Avoids{A}{d}$}{\texttt{Holds A c, Models T A, Avoid A d}}{a clause, a theory, a denial holds}
+\row{$\HornProves{T}{c}$}{\texttt{Derivable T c}}{derivable}
+\row{$\relCons{T}{A}$, $\conHas{d}{a}$}{\texttt{Con T A, d.has a}}{congruences, a fact in one}
+\row{$\conQuo[A]{d}$, $\conNat{d}$}{\texttt{d.quotient, d.q}}{quotient, its map}
+\row{$\strCg{T}{A}{S}$, $\strCgOne{T}{A}{a}$}{\texttt{gen T A S, principal T A a}}{generated congruence}
+\grp{Classes of structures}
+\row{$\clS{K}$, $\clP{K}$, $\clPu{K}$, $\clH{K}$}{\texttt{$\mathbb{S}$ K, $\mathbb{P}$ K, $\mathbb{P}_{\mathrm u}$ K, $\mathbb{H}$ K}}{substructures, products, ultraproducts, images}
+\row{$\clQ{K}$, $\clV{K}$, $\clSD{K}$}{\texttt{$\mathbb{Q}$ K, $\mathbb{V}$ K, $\mathbb{SD}$ K}}{quasivariety, atomic class, subdirect products}
+\row{$\strPi{D}$, $\ultraOf{U}{D}$}{\texttt{pi D, ultra U D}}{product, ultraproduct}
+\row{$\HclOf{K}$, $\AtOf{K}$, $\ModOf{T}$}{\texttt{Laws K, At K, ModAt T}}{Horn clauses, atoms true in $K$; models}

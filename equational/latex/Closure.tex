@@ -100,13 +100,13 @@ Let $A$ be an $S$-algebra and let $\impl{P}$ be a property of elements of $A$.
 \leandoc{Restriction to the subtype. Use \leancode{letI := hp.ops} for local instance search.}
 Assume that $P$ is closed under the operations of $S$ \leanhyp{hp}. Define $\restr[P]{\mathit{hp}}$, an $S$-algebra structure on $\SubtypeOf{P}$, by setting:
 \begin{leanfields}
-\leanline $\leanop{act}(f, a):=\langle \act{f}{\Incl{}\circ a}, \leanprf{hp f \_ (fun i => (a i).property)}\rangle$.
+\leanline $\leanop{act}(f, a):=\langle \act{f}{\InclFn{\leanslot{}}\circ a}, \leanprf{hp f \_ (fun i => (a i).property)}\rangle$.
 \end{leanfields}
 \end{leandefinition}
 
 \begin{leanlemma}[name={preserves}, kind={theorem}]
 \leandoc{The inclusion of the subalgebra preserves operations by construction.}
-Assume that $P$ is closed under the operations of $S$ \leanhyp{hp}. Then with the structure $\restr[P]{\mathit{hp}}$, $\leanas{\Incl{}}{\SubtypeOf{P}\to A}$ preserves the operations of $S$.
+Assume that $P$ is closed under the operations of $S$ \leanhyp{hp}. Then with the structure $\restr[P]{\mathit{hp}}$, $\leanas{\InclFn{\leanslot{}}}{\SubtypeOf{P}\to A}$ preserves the operations of $S$.
 \end{leanlemma}
 \begin{leanproof}
 := by
