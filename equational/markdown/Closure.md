@@ -88,7 +88,7 @@ theorem Models.of_surjective [Models T A] (h : A → B) (hh : Preserves S h)
 
 > A predicate closed under all basic operations, including all constants.
 
-Let $S$ be a signature, let $A$ be an $S$-algebra and let $P$ be a property of elements of $A$. We write $P\text{ is closed}$ if for all $n\in \mathbb{N}$, all $f\in S_{n}$ and all $a\in A^{n}$, if for all $i\in \mathbb{N} _ {< n}$, $P(a_{i})$, then $P(f(a))$.
+Let $S$ be a signature, let $A$ be an $S$-algebra and let $P$ be a property of elements of $A$. We say that $P$ is closed under the operations of $S$ if for all $n\in \mathbb{N}$, all $f\in S_{n}$ and all $a\in A^{n}$, if for all $i\in \mathbb{N} _ {< n}$, $P(a_{i})$, then $P(f(a))$.
 
 <details><summary>Lean</summary>
 

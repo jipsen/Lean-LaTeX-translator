@@ -33,7 +33,7 @@ private theorem related {x y : A} {a b : Fin n → A} (h : s.r x y)
 
 <a id="Invariant"></a>**Definition 2** (`Invariant`)
 
-Let $f\colon A^{n}\to B$. We write $f\text{ is invariant}$ if for all $x,y\in A^{n}$, if for all $i\in \mathbb{N} _ {< n}$, $x_{i}\mathrel{s}y_{i}$, then $f(x)= f(y)$.
+Let $f\colon A^{n}\to B$. We say that $f$ is invariant under $s$ if for all $x,y\in A^{n}$, if for all $i\in \mathbb{N} _ {< n}$, $x_{i}\mathrel{s}y_{i}$, then $f(x)= f(y)$.
 
 <details><summary>Lean</summary>
 

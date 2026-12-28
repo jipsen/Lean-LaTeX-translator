@@ -87,7 +87,7 @@ where
 
 \begin{leandefinition}[name={Closed}, kind={def}]
 \leandoc{A predicate closed under all basic operations, including all constants.}
-Let $S$ be a signature\univ{Type s}, let $A$ be an $S$-algebra and let $P$ be a property of elements of $A$. We write $\ClosedP{S}{P}$ if for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $a\in A^{n}$, if for all $i\in \Below{n}$, $P(a_{i})$, then $P(\act{f}{a})$.
+Let $S$ be a signature\univ{Type s}, let $A$ be an $S$-algebra and let $P$ be a property of elements of $A$. We say that $P$ is closed under the operations of $S$ if \leanprop{}for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $a\in A^{n}$, if for all $i\in \Below{n}$, $P(a_{i})$, then $P(\act{f}{a})$.
 \end{leandefinition}
 
 \leannamespace{Closed}

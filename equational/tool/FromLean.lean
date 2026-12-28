@@ -55,7 +55,7 @@ def vocab (c : Name) (explicit dot : Bool) (us : String) (ex : Option Tm) (as : 
         -- `P.mul` alone, for a field of a class, keeps its name
         if r.isDot && r.idx != "" && xs.contains .slot then continue
         let h := Tm.voc r.m us (if r.extra == "" then none else ex) xs
-        return if rest.isEmpty then h else .app h rest
+        return applied h rest
   none
 def explicitParams (c : Name) : MetaM (List (Name × Expr)) := do
   forallTelescope (← getConstInfo c).type fun xs _ => xs.toList.filterMapM fun x => do
@@ -138,7 +138,7 @@ partial def ofExpr (e : Expr) : MetaM Tm := do
             let ex ← if r.extra == "" then pure none else match names.zip args.toList |>.find? (·.1.toString == r.extra) with
               | some (_, a) => try some <$> ofExpr a catch _ => pure none | none => pure none
             let h := Tm.voc r.m "" ex xs
-            return if rest.isEmpty then h else .app h rest
+            return applied h rest
     let env ← getEnv
     if let some info ← getProjectionFnInfo? c then if let some self := args[info.numParams]? then
       -- a class whose object is not the one that Lean would find: name the object
@@ -160,10 +160,21 @@ where
     if n.hasMacroScopes || ((← getLCtx).findFromUserName? n).map (·.fvarId) != some f then throwError "a variable without a name"
     return n.toString
   unfoldAbbrev (ty : Expr) : MetaM Expr := do let t := ty.consumeMData; if t.isForall then return t else whnfR t
+  /-- after `n` arguments, is this a class of algebras or a set of clauses? -/
+  isSetAfter (ty : Expr) : Nat → MetaM Bool
+    | 0 => do
+      let ty := ty.consumeMData
+      if let .const k _ := ty.getAppFn then return setTypes.contains k
+      let .forallE _ d b .default := ty | return false
+      return b == .sort .zero && (d.getAppFn.constName?.map clauseTypes.contains).getD false
+    | n+1 => do match ty.consumeMData with | .forallE _ _ b .default => isSetAfter b n | _ => return false
   fvarApp (h : Tm) (ty : Expr) (as : List Tm) : MetaM Tm := do
     if as.isEmpty then return h
     if let .const k _ := ty.consumeMData.getAppFn then
       if let some r := rows.find? (fun r => r.isVar && r.on == k) then if as.length + 1 == r.arity then return .voc r.m "" none (h :: as)
+    if ← isSetAfter ty (as.length - 1) then
+      if let some a := as.getLast? then if a != .slot then
+        return .voc "isIn" "" none [← fvarApp h ty as.dropLast, a]
     -- tuples, families of sets and members of a product are printed with an index
     if let i :: rest := as then
       let t ← whnfCore (← unfoldAbbrev ty)
@@ -639,6 +650,11 @@ def defItem (i : DI) (kind : String) (sig val : Syntax) : M Item := do
   -- and one that comes from the type, not from the header (`def f (x) := g`), is not an argument of the left side
   let own := bs.flatMap (·.bd.names)
   let mine : Tm → Bool | .v n => own.contains n | _ => false
+  let lhs := match lhs with
+    | .voc "isIn" _ _ [h, a] => if mine a || val.getKind == ``Parser.Command.declValEqns then lhs else h
+    | .voc "Axm" _ _ (h@(.voc ..) :: as) => if as.any mine || val.getKind == ``Parser.Command.declValEqns then lhs else h
+    | .voc m us ex as => if val.getKind != ``Parser.Command.declValEqns && (rowM m).any (·.fn != "") then .voc m us ex ((as.reverse.takeWhile (!mine ·)).map (fun _ => Tm.slot) ++ as.reverse.dropWhile (!mine ·)).reverse else lhs
+    | l => l
   let trim (voc : Bool) (as : List Tm) := if voc || as.any mine then (as.reverse.dropWhile (!mine ·)).reverse else as.filter (· != .slot)
   let lhs := if val.getKind == ``Parser.Command.declValEqns then lhs else match lhs with
     | .app h as => let as := trim (h matches .voc ..) as; if as.isEmpty then h else .app h as | l => l

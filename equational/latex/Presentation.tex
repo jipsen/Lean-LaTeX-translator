@@ -104,7 +104,7 @@ Let $T$ be a theory of signature $S$ and let $\impl{p,q}\in \TermsOn{S}{X}$. Ass
 
 \begin{leandefinition}[name={Respects}, kind={def}]
 \leandoc{Satisfaction of the given pairs by one valuation.}
-Let $R$ be a relation on $\TermsOn{S}{X}$, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. We write $\Resp{R}{\alg{A}{a}}{\rho}$ if for all $\strict{p,q}\in \TermsOn{S}{X}$, if $R(p, q)$, then $\evalOnIn{A}{\alg{A}{a}}{\rho}{p}= \evalOnIn{A}{\alg{A}{a}}{\rho}{q}$.
+Let $R$ be a relation on $\TermsOn{S}{X}$, let $\alg{A}{a}$ be a model of $T$ on $A$ and let $\rho\colon X\to A$. We say that $\rho$ respects the relations $R$ in $\alg{A}{a}$ if \leanprop{}for all $\strict{p,q}\in \TermsOn{S}{X}$, if $R(p, q)$, then $\evalOnIn{A}{\alg{A}{a}}{\rho}{p}= \evalOnIn{A}{\alg{A}{a}}{\rho}{q}$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={respects_gen}, kind={theorem}]

@@ -62,7 +62,7 @@ Let $S$ be a signature\univ{Type s}. Define $\Theories{S}$ as $\textstyle\prod_{
 \end{leandefinition}
 
 \begin{leanclass}[name={Models}, kind={class}]
-Let $\impl{S}$ be a signature\univ{Type s}, let $T$ be a theory of signature $S$, let $A$ be a set\univ{Type u} and let $A$ be an $S$-algebra. We write $\Sat{T}{A}$ if the following holds:
+Let $\impl{S}$ be a signature\univ{Type s}, let $T$ be a theory of signature $S$, let $A$ be a set\univ{Type u} and let $A$ be an $S$-algebra. We say that $A$ is a model of $T$ if the following holds:
 \begin{leanfields}
 \leanfield{holds} For all $\impl{m}\in \Nats{}$ and all $\impl{l,r}\in \Terms{S}{m}$, if $\Axm{T}{m}{l}{r}$, then for all $\rho\in A^{m}$, $\eval{\rho}{l}= \eval{\rho}{r}$.
 \end{leanfields}
@@ -75,7 +75,7 @@ Let $\impl{T}$ be a theory of signature $S$.
 \leansection{Homomorphisms}
 
 \begin{leandefinition}[name={Preserves}, kind={def}]
-Let $S$ be a signature\univ{Type s}, let $A$ be an $S$-algebra, let $B$ be an $S$-algebra and let $h\colon A\to B$. We write $\Pres{S}{h}$ if for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $a\in A^{n}$, $h(\act{f}{a})= \act{f}{h\circ a}$.
+Let $S$ be a signature\univ{Type s}, let $A$ be an $S$-algebra, let $B$ be an $S$-algebra and let $h\colon A\to B$. We say that $h$ preserves the operations of $S$ if \leanprop{}for all $\impl{n}\in \Nats{}$, all $f\in S_{n}$ and all $a\in A^{n}$, $h(\act{f}{a})= \act{f}{h\circ a}$.
 \end{leandefinition}
 
 \begin{leansetting}
