@@ -6,17 +6,20 @@ structure W where
   ns : Name := .anonymous
   /-- names of variables, which a short name must not meet -/
   avoid : List String := []
+  /-- the declaration that is written: inside `Universal.Models`, the name `Models` means this one -/
+  cur : String := ""
 /-- a name as it is written inside a namespace -/
 def shorten (ns : W) (h : String) : String :=
   let (at', h) := if h.startsWith "@" then ("@", (h.drop 1).toString) else ("", h)
   let p := ns.ns.toString ++ "."
   let sh := (h.drop p.length).toString
-  at' ++ (if ns.ns != .anonymous && h.startsWith p && !ns.avoid.contains ((sh.splitOn ".").headD "") then sh else h)
+  at' ++ (if ns.ns != .anonymous && h.startsWith p && !ns.avoid.contains ((sh.splitOn ".").headD "") && !ns.cur.endsWith ("." ++ sh) then sh else h)
 
 mutual
 partial def Tm.lean (ns : W) (t : Tm) : String := match t with
   | .v n | .num n | .op n => n
   | .hole | .slot | .filled _ => "_"
+  | .auto _ => ""
   | .dot t f | .up t f => t.arg ns ++ "." ++ f
   | .cdot => "·"
   | .sect t => "(" ++ t.lean ns ++ ")"
@@ -25,12 +28,14 @@ partial def Tm.lean (ns : W) (t : Tm) : String := match t with
     | none => "?"
     | some r => Id.run do
       -- missing last arguments are left out
-      let shown := r.pats.filter (· != "_")
+      let pats := (r.pats.zip (as ++ r.pats.map fun _ => .hole)).filterMap fun (p, a) => if a matches .auto _ then none else some p
+      let as := as.filter fun a => !(a matches .auto _)
+      let shown := pats.filter (· != "_")
       let as' := (as.reverse.dropWhile (· == .slot)).reverse
       let mut left := as'; let mut words : List String := []
       let mut n := shown.length - as'.length
       let _ := n
-      for p in r.pats do
+      for p in pats do
         if p == "_" then words := words ++ ["_"] else
         match left with
         | [] => break
@@ -56,6 +61,7 @@ partial def Tm.lean (ns : W) (t : Tm) : String := match t with
   | .quant q bs b =>
     let body := b.lean ns
     match q with
+    | .set => "{" ++ ", ".intercalate (bs.map fun b => " ".intercalate b.names ++ tyIn b) ++ " // " ++ body ++ "}"
     | .all | .pi => bs.foldr (fun b r => match b with
         | .mk ns' "m" (some t) => "∀ " ++ " ".intercalate ns' ++ " ∈ " ++ t.lean ns ++ ", " ++ r
         | .mk ns' "" none => "∀ " ++ " ".intercalate ns' ++ ", " ++ r
@@ -65,12 +71,14 @@ partial def Tm.lean (ns : W) (t : Tm) : String := match t with
         | .mk ns' _ none => "∃ " ++ " ".intercalate ns' ++ ", " ++ r
         | .mk ns' _ (some t) => "∃ " ++ " ".intercalate ns' ++ " : " ++ t.lean ns ++ ", " ++ r) body
     | .lam => "fun " ++ " ".intercalate (bs.map fun b => match b with | .mk ns' "" none => " ".intercalate ns' | b => b.lean ns) ++ " => " ++ body
+where tyIn (b : Bd) : String := match b.ty with | some t => " : " ++ t.lean ns | none => ""
 partial def Tm.arg (ns : W) (t : Tm) : String :=
   let s := t.lean ns
   let bare := match t with
     | .v _ | .num _ | .op _ | .hole | .slot | .filled _ | .tup _ | .pair _ | .asc .. | .dot .. | .up .. | .cdot | .sect _ => true
     | .sort s => s == "Prop"
     | .voc .. => !s.contains ' '
+    | .quant .set .. => true
     | _ => false
   if bare then s else "(" ++ s ++ ")"
 partial def Bd.lean (ns : W) : Bd → String
@@ -84,7 +92,7 @@ def bnsLean (ns : W) (bs : List Bn) : String := String.join (bs.map fun b => " "
 def tyLean (ns : W) : Option Tm → String | some t => " : " ++ t.lean ns | none => ""
 def docLean (ind : String) : Option String → String | some d => ind ++ "/-- " ++ d ++ " -/\n" | none => ""
 
-def Item.lean (ns : W) (i : Item) : String := (if i.deriv == "" then id else (· ++ "\n  deriving " ++ i.deriv)) <|
+def Item.lean (ns : W) (i : Item) : String := let ns := { ns with cur := i.name }; (if i.deriv == "" then id else (· ++ "\n  deriving " ++ i.deriv)) <|
   let head := docLean "" i.doc ++ (if i.attr == "" then "" else "@[" ++ i.attr ++ "] ") ++ (if i.priv then "private " else "") ++ i.kind ++ " " ++ i.name
   match i.body with
   | .cmd t | .header t => t

@@ -10,7 +10,7 @@
 \newcommand{\lean}[1]{{\footnotesize\texttt{#1}}}
 \begin{document}
 {\Large\bfseries Notation for the 16 Equational files}\par\smallskip
-The symbols that the translator prints and reads, as adopted on December 26, 2026. This page says what changed from the first version and why. Pages 2 and 3 list the notations in use.
+The symbols that the translator prints and reads, as adopted on December 26, 2026. This page says what changed from the first version and why. Pages 2 and 3 list the notations in use. The last pages add those for ordered structures, chosen on December 27.
 
 \medskip{\bfseries What changed}\par\smallskip
 {\small\renewcommand{\arraystretch}{1.25}
@@ -51,5 +51,17 @@ The symbols that the translator prints and reads, as adopted on December 26, 202
 {\bfseries The notations in use}\quad{\small Each entry gives the symbol, its Lean name and what it means.}
 \begin{multicols}{2}\raggedcolumns
 \input{table}
+\end{multicols}
+\newpage
+{\Large\bfseries Ordered structures}\par\smallskip
+Added on December 27, 2026 for the \lean{Horn} and \lean{Extension} modules, with the choices made on the draft sheet.
+{\small\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item An operation carries an index only if its structure is constructed, or if two structures on one set occur in the same statement. The \LaTeX{} file always names the structure.
+\item $\wedge$ and $\vee$ are operations. Between statements inside a formula the page has the words \emph{and} and \emph{or}.
+\item An element of a subset is printed as itself: \lean{x.val} is $x$. The inclusion as a map is still $\InclFn{}$.
+\item In words: pomonoids, frames, polarities, bounded lattices, nuclei, compatible preorders, homomorphisms and bounded morphisms; ``associative'', ``discrete'', ``onto'', ``an embedding'', ``completely meet irreducible'', ``subdirectly irreducible relative to $T$''.
+\end{itemize}}
+\begin{multicols}{2}\raggedcolumns
+\input{table-ordered}
 \end{multicols}
 \end{document}
