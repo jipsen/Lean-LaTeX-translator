@@ -438,6 +438,7 @@ def letPart (b : Bn) : P String := do
   if let .sort s := t then if s != "Prop" then return ← be ((if one then "a set" else "sets") ++ (← univMark s))
   if let .bin "→" i r := t then
     if let .sort s := r then
+      if s == "Prop" then if let .voc "quasiIds" "" _ [x] := i then return ← be ((if one then "a set" else "sets") ++ " of quasi-identities over " ++ (← math x))
       if s == "Prop" then return ← be ((if one then "a property" else "properties") ++ " of elements of " ++ (← math i))
       if i == .voc "Nats" "" none [] then return ← be ((if one then "a signature" else "signatures") ++ (← univMark s))
       if i.simple then return ← be ((if one then "a family" else "families") ++ " of sets indexed by " ++ (← math i) ++ (← univMark s))
@@ -484,7 +485,7 @@ name of the constant stays there. -/
 def lhsNamed (lhs : Tm) : Option String := match lhs with
   | .voc m "" _ _ => (rowM m).bind fun r => if namedHere.contains m then some (lastPart r.const.toString) else none
   | _ => none
-where namedHere : List String := ["asFact", "algSig", "algStr", "pomStr", "resPomStr", "strPom", "ordRed", "asDown", "strOps", "envelopeOf"]
+where namedHere : List String := ["asFact", "algSig", "algStr", "pomStr", "resPomStr", "strPom", "ordRed", "asDown", "strOps", "envelopeOf", "asTermEl"]
 /-- "Define LHS, a model of T on A," ; the reader needs the set, not the left side -/
 def defHead (lhs : Tm) (ty : Option Tm) : P String := do
   if let some n := lhsNamed lhs then
@@ -604,6 +605,9 @@ def Item.words (i : Item) : P (String × List (String × Option String × String
     return ((← lets bns) ++ (if bns.isEmpty then cap c else "Then " ++ c) ++ ".", [])
   | .df bns lhs ty isProp val =>
     if isProp then return ((← lets bns) ++ "We write " ++ (← math lhs) ++ " if " ++ (← stmt val) ++ ".", [])
+    -- a definition of a statement in words
+    if let (.voc m "" _ as, none) := (lhs, ty) then if let some r := rowM m then if r.say != "" && as.length == r.arity && !as.contains .slot then
+      return ((← lets bns) ++ "We say that " ++ (← phrase r.say as) ++ " if " ++ (← stmt val) ++ ".", [])
     -- "P/d as P/d, read as a pomonoid"
     if let .voc m "" _ as := val then if ownRule.readAs.contains m then
       let as ← as.mapM Tm.tex

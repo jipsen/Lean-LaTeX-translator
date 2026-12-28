@@ -636,9 +636,12 @@ def defItem (i : DI) (kind : String) (sig val : Syntax) : M Item := do
   let ty ← tyOf sig
   let lhs ← lhsOf i.full
   -- missing arguments of a function are shown only where equations fill them
+  -- and one that comes from the type, not from the header (`def f (x) := g`), is not an argument of the left side
+  let own := bs.flatMap (·.bd.names)
+  let mine : Tm → Bool | .v n => own.contains n | _ => false
+  let trim (voc : Bool) (as : List Tm) := if voc || as.any mine then (as.reverse.dropWhile (!mine ·)).reverse else as.filter (· != .slot)
   let lhs := if val.getKind == ``Parser.Command.declValEqns then lhs else match lhs with
-    | .app h@(.voc ..) _ => h
-    | .app h as => let as := as.filter (· != .slot); if as.isEmpty then h else .app h as | l => l
+    | .app h as => let as := trim (h matches .voc ..) as; if as.isEmpty then h else .app h as | l => l
   let src ← textOf val
   let raw := i.base kind (.raw bs lhs ty src)
   -- an instance that is a statement is a theorem

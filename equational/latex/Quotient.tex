@@ -54,7 +54,7 @@ Let $f\colon A^{n}\to B$. We write $\Invt{s}{f}$ if for all $x,y\in A^{n}$, if f
 \end{leandefinition}
 
 \begin{leandefinition}[name={fixHead}, kind={def}, private={yes}]
-Let $f\colon A^{n+ 1}\to B$. Assume that $f$ is invariant under $s$ \leanhyp{h}. Let $q\in \Classes[A]{s}$ and let $a\in A^{n}$. Define $\fixHead{s}{f}{h}{q}\in B$ as $\LiftFn{x\mapsto f(\Front{x}{a})}{\leanprf{fun \_ \_ r => h \_ \_ (related s r (fun i => s.iseqv.refl (a i)))}}{q}$.
+Let $f\colon A^{n+ 1}\to B$. Assume that $f$ is invariant under $s$ \leanhyp{h}. Let $q\in \Classes[A]{s}$ and let $a\in A^{n}$. Define $\fixHead{s}{f}{h}{q}(a)\in B$ as $\LiftFn{x\mapsto f(\Front{x}{a})}{\leanprf{fun \_ \_ r => h \_ \_ (related s r (fun i => s.iseqv.refl (a i)))}}{q}$.
 \end{leandefinition}
 
 \begin{leanlemma}[name={invariant_fixHead}, kind={theorem}, private={yes}]
