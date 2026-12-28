@@ -12,7 +12,7 @@
 \newcommand{\leantag}[1]{{\footnotesize\ttfamily\color{gray}\catcode`\_=12 \endlinechar=-1 \scantokens{#1}}}
 \define@key{lean}{name}{\def\lean@name{#1}}
 \define@key{lean}{attr}{\ifleanattrs\def\lean@attr{\detokenize{#1}}\fi}
-\define@key{lean}{kind}{}\define@key{lean}{private}{}\define@key{lean}{style}{}
+\define@key{lean}{kind}{}\define@key{lean}{private}{}\define@key{lean}{deriving}{}\define@key{lean}{style}{}
 \newcommand{\lean@head}[2]{\par\medskip\def\lean@name{}\let\lean@attr\@empty\setkeys{lean}{#2}%
   \refstepcounter{leanitem}\noindent\textbf{#1 \theleanitem.}%
   \ifx\lean@name\@empty\else\expandafter\lean@lab\expandafter{\lean@name}\hfill\expandafter\leantag\expandafter{\lean@name}\fi
@@ -49,6 +49,12 @@
 \newcommand{\leanmem}{\in}
 \newcommand{\leanas}[2]{#1}
 \newcommand{\leanop}[1]{\mathrm{#1}}
+% a field of a structure that is itself an argument, P.le; and a structure read as a simpler one
+\newcommand{\leandot}[2]{{\mathrm{#2}_{#1}}}
+\newcommand{\leanup}[2]{#1}
+% the empty place in (. \in l), and its brackets
+\newcommand{\leancdot}[1]{\,\cdot\,}
+\newcommand{\leansect}[1]{(#1)}
 \newcommand{\leansort}[1]{\ifstrequal{#1}{Prop}{\mathrm{Prop}}{\mathrm{Set}}}
 \newcommand{\leanprf}[1]{{\color{gray}\checkmark}}
 \newcommand{\leanterm}[1]{\text{\ttfamily\footnotesize #1}}

@@ -20,6 +20,13 @@ inductive Tm where
   /-- another constant, as the source writes it -/
   | op (n : String)
   | app (f : Tm) (args : List Tm)
+  /-- `P.le`, where Lean takes `P` as an argument that is not written: printed `le_P` -/
+  | dot (t : Tm) (field : String)
+  /-- `θ.toCongruence` for a `θ` with more structure: printed as `θ` -/
+  | up (t : Tm) (field : String)
+  /-- the place `·` of a function, and the brackets `(· ∈ l)` that belong to it -/
+  | cdot
+  | sect (t : Tm)
   /-- `x i` for tuples and families, printed `x_i` -/
   | sub (f i : Tm)
   | bin (o : String) (l r : Tm)
@@ -98,6 +105,8 @@ structure Item where
   kind : String := ""
   name : String := ""
   attr : String := ""
+  /-- the classes after `deriving` -/
+  deriv : String := ""
   priv : Bool := false
   doc : Option String := none
   body : Body
@@ -157,14 +166,14 @@ def nameTex (n : String) : P String := do
 def lastPart (s : String) : String := ((s.splitOn ".").getLastD s)
 
 partial def Tm.prec : Tm → Nat
-  | .v _ | .num _ | .hole | .slot | .op _ | .tup _ | .pair _ | .code _ | .prf _ | .sort _ | .app .. | .sub .. => 100
+  | .v _ | .num _ | .hole | .slot | .cdot | .sect _ | .dot .. | .op _ | .tup _ | .pair _ | .code _ | .prf _ | .sort _ | .app .. | .sub .. => 100
   | .voc m _ _ as => match rowM m with
     | some r => if r.m == "fnOf" || r.m == "relOf" then (as.head?.map Tm.prec').getD 100 else r.prec
     | none => 100
   | .bin "→" (.voc "Below" ..) _ => 95
   | .bin o .. => ((opL o).map (·.prec)).getD 0
   | .not _ => 40
-  | .filled t => Tm.prec' t
+  | .filled t | .up t _ => Tm.prec' t
   | .quant .. | .letI .. => 0
   | .asc e _ => e.prec
 where Tm.prec' : Tm → Nat | .bin o .. => ((opL o).map (·.prec)).getD 0 | .quant .. => 0 | .voc m _ _ _ => ((rowM m).map (·.prec)).getD 100 | _ => 100
@@ -190,6 +199,10 @@ partial def Tm.tex (t : Tm) : P String := do
   | .hole => return if md then "\\_" else "\\leanblank{}"
   | .filled t => if md then t.tex else return "\\leanblank{" ++ (← t.tex) ++ "}"
   | .slot => return if md then "\\cdot" else "\\leanslot{}"
+  | .dot t f => do let t ← t.tex; return if md then "\\mathrm{" ++ esc f ++ "}_{" ++ t ++ "}" else "\\leandot{" ++ t ++ "}{" ++ esc f ++ "}"
+  | .up t f => if md then t.tex else return "\\leanup{" ++ (← t.tex) ++ "}{" ++ esc f ++ "}"
+  | .cdot => return if md then "\\cdot" else "\\leancdot{}"
+  | .sect t => do let t ← t.tex; return if md then "(" ++ t ++ ")" else "\\leansect{" ++ t ++ "}"
   | .op n => return if md then s!"\\mathrm\{{esc (lastPart n)}}" else s!"\\leanop\{{esc n}}"
   | .sort s => return if md then (if s == "Prop" then "\\mathrm{Prop}" else "\\mathrm{Set}") else s!"\\leansort\{{esc s}}"
   | .prf s => return if md then "\\checkmark" else s!"\\leanprf\{{esc s}}"
@@ -460,7 +473,7 @@ def leanproof (s : String) : String := if s == "" then "" else "\\begin{leanproo
 def Item.tex (i : Item) : String :=
   let env := Body.env i
   let opts := (if i.name == "" then [] else [("name", i.name)]) ++ (if i.kind == "" then [] else [("kind", i.kind)]) ++
-    (if i.priv then [("private", "yes")] else []) ++ (if i.attr == "" then [] else [("attr", i.attr)])
+    (if i.priv then [("private", "yes")] else []) ++ (if i.attr == "" then [] else [("attr", i.attr)]) ++ (if i.deriv == "" then [] else [("deriving", i.deriv)])
   let doc (d : Option String) := match d with | some d => "\\leandoc{" ++ docTex d ++ "}\n" | none => ""
   let wrap (o b : String) := "\\begin{" ++ env ++ "}" ++ o ++ "\n" ++ b ++ "\n\\end{" ++ env ++ "}\n"
   match i.body with

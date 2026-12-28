@@ -163,6 +163,10 @@ partial def atom : R Tm := do
   | some "leanblank" =>
     if ← tryLit "\\leanblank{}" then return .hole
     lit "\\leanblank{"; let t ← expr; lit "}"; return .filled t
+  | some "leandot" => lit "\\leandot{"; let t ← expr; ws; lit "}"; return .dot t (← verb)
+  | some "leanup" => lit "\\leanup{"; let t ← expr; ws; lit "}"; return .up t (← verb)
+  | some "leancdot" => lit "\\leancdot{}"; return .cdot
+  | some "leansect" => lit "\\leansect{"; let t ← expr; ws; lit "}"; return .sect t
   | some "leanslot" => lit "\\leanslot{}"; return .slot
   | some "leanop" => lit "\\leanop"; return .op (← verb)
   | some "leansort" => lit "\\leansort"; return .sort (← verb)
@@ -460,7 +464,7 @@ def itemR : R (Option Item) := do
     let pr ← proof
     let b := match b with
       | .thm bs t _ => .thm bs t pr | .raw bs l t _ => .raw bs l t pr | .wher bs l t fs _ => .wher bs l t fs pr | b => b
-    return some { kind := get' "kind", name := get' "name", attr := get' "attr", priv := get' "private" == "yes", doc, body := b, sketch := sk.getD "" }
+    return some { kind := get' "kind", name := get' "name", attr := get' "attr", deriv := get' "deriving", priv := get' "private" == "yes", doc, body := b, sketch := sk.getD "" }
 
 partial def readTex (s : String) : Except String (List Item) := do
   let body := match s.splitOn "\\begin{document}" with | _ :: b :: _ => b | _ => s

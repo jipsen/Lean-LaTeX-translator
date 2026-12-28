@@ -42,7 +42,8 @@ The library pins Lean 4.37.1. The tool was run with Lean 4.34.0, so set the libr
     export LEAN_PATH=$PWD/.lake/build/lib/lean
     T=/path/to/this/repository/equational/tool
     bash $T/lean2tex.sh Equational/Core.lean Core Core.tex
-    bash $T/tex2lean.sh Core.tex CoreBack.lean
+    bash $T/tex2lean.sh Core.tex CoreBack.lean Equational/Core.lean   # Lean checks the result and compares
+    bash $T/check.sh Equational/*.lean                                # the whole trip for many files
     bash $T/lean2md.sh Equational/Core.lean Core.md
 
 For a PDF, put `twoway.sty` and `words.sty` from `equational/tool/` beside `Core.tex` and run `pdflatex` twice.

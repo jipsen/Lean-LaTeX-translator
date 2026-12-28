@@ -35,6 +35,23 @@ December 25, 2026; notation revised December 26, 2026. Input: the 16 Lean files 
 
 The last five are mostly programs that write Lean declarations, so they appear as code with their comments as text. For them "same" says little about the format.
 
+## The rest of the library
+
+December 27, 2026. `tool/check.sh` takes a file through the whole trip, Lean to LaTeX to Lean, and compares the result with the original. All 82 modules in `Equational/` of version 0.14.1 come back the same; before the changes of that day 60 did. This run used Lean 4.34.0 as well.
+
+- In four modules (`Extension/Atomic`, `Horn/Basic`, `Horn/Subdirect`, `TermConditions`) some types or proofs are the same only up to the order of universes in `max`, or a universe name that Lean makes up from the text of the file. The comparison says where.
+- The LaTeX and PDFs in this folder are still those of the 16 files above; the changes left their LaTeX and Lean text as it was.
+- Notation covers the 16 files. In the other modules, constants without a row in `Voc.lean` are printed with their full Lean name, and some lines are too wide for the page.
+
+Notations that came with this:
+
+| Lean | On the page | In the LaTeX |
+|---|---|---|
+| `P.le x y`, where `le` is a field of a class | le with index P, applied to x, y | `\leandot{P}{le}(x, y)` |
+| `θ.quotientModel`, where θ is an `InvCon`, which extends `Congruence` | as for a congruence θ | `\leanup{θ}{toCongruence}` |
+| `(· ∈ l)` | (· ∈ l) | `\leansect{\leancdot{}\in l}` |
+| `deriving Inhabited` | not shown | option `deriving={Inhabited}` |
+
 ## What the format does not carry or say
 
 - Proofs travel as unprinted Lean. The sketch under a lemma only names the induction and the library results that the proof mentions.
@@ -64,9 +81,13 @@ Tried on the pages of 11 files, 1214 formulas: commonmark.js, markdown-it and ma
 
     export LEAN_PATH=<folder with the compiled Equational modules>
     bash tool/lean2tex.sh Equational/Core.lean Core Core.tex
-    bash tool/tex2lean.sh Core.tex New/Equational/Core.lean
+    bash tool/tex2lean.sh Core.tex New/Equational/Core.lean                        # Lean checks the result
+    bash tool/tex2lean.sh Core.tex New/Equational/Core.lean Equational/Core.lean   # and compares it with the original
+    bash tool/check.sh Equational/Core.lean Equational/Horn/Orders.lean            # the whole trip, one line for each file
     bash tool/lean2md.sh Equational/Core.lean Core.md
 
 Run them from the folder that contains `Equational/`. The first one compiles the tool. This tool is separate from the one for Mathlib's lattice file, in `../lattice-file`, whose words it does not have yet.
 
-Not translated: the other 46 modules in the project's `Equational/` folder, its examples and its tests. The Python tools were not run.
+`check.sh` and `tex2lean.sh` with an original end with exit code 0 only if nothing differs. The comparison covers names, types, values and proofs, argument names, kinds of brackets, universe names, docstrings and the number of recorded attributes.
+
+Not translated: the project's examples and its tests. The Python tools were not run.

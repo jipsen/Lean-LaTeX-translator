@@ -28,6 +28,11 @@ partial def binders : Expr → List (Name × BinderInfo)
 partial def outer : Expr → List (Name × BinderInfo)
   | .forallE n _ b i => (if n.hasMacroScopes then `_ else n, i) :: outer b | .mdata _ e => outer e | _ => []
 
+/-- universe levels in one order, so that `max u v` and `max v u` count as the same, and without the
+numbers in universe names that Lean makes up from the text of the file -/
+def levels (ps : List Name) (e : Expr) : Expr := (e.instantiateLevelParams ps (ps.map (.param <| strip ·))).replace fun
+  | .sort l => some (.sort l.normalize) | .const n ls => some (.const n (ls.map (·.normalize))) | _ => none
+
 unsafe def main (args : List String) : IO UInt32 := do
   let (p, q, first, last, m, m') ← match args with
     | [p, q, first, last] => pure (p, q, first, last, `Mathlib.Order.Lattice, `Mathlib.Order.Lattice)
@@ -45,27 +50,34 @@ unsafe def main (args : List String) : IO UInt32 := do
   IO.println s!"names only in the returned file: {onlyB.toList.take 20}"
   let secNames := a.names.filter fun n => inSec n && user n
   IO.println s!"named declarations of the section, with the duals and helpers Lean makes: {secNames.size}"
+  let mut same := onlyA.isEmpty && onlyB.isEmpty && !a.names.isEmpty
   for (label, ns) in [("section", secNames), ("whole file", a.names.filter fun n => sb.contains n)] do
-    let mut n := 0
+    let mut n := 0; let mut order : List Name := []
     let mut bad : List (String × List Name) := []
     let add (k : String) (x : Name) (l : List (String × List Name)) := (k, x :: ((l.lookup k).getD [])) :: l.filter (·.1 != k)
     for x in ns do
       let some c := a.env.find? x | continue
       let some d := b.env.find? x | bad := add "missing" x bad; continue
       n := n + 1
-      unless c.type == d.type do bad := add "type" x bad
+      if c.type != d.type then
+        if levels c.levelParams c.type == levels d.levelParams d.type then order := x :: order else bad := add "type" x bad
       unless (binders c.type).map (·.2) == (binders d.type).map (·.2) do bad := add "binder kinds" x bad
       unless (outer c.type).map (·.1) == (outer d.type).map (·.1) do bad := add "argument names" x bad
       unless (binders c.type).map (·.1) == (binders d.type).map (·.1) do bad := add "names of bound variables inside" x bad
-      unless c.levelParams == d.levelParams do bad := add "universe names" x bad
+      unless c.levelParams.map strip == d.levelParams.map strip do bad := add "universe names" x bad
       unless c.isTheorem == d.isTheorem && c.isAxiom == d.isAxiom && c.isDefinition == d.isDefinition do bad := add "kind" x bad
-      unless c.value? (allowOpaque := true) == d.value? (allowOpaque := true) do bad := add (if c.isTheorem then "proof term" else "value") x bad
+      let v := c.value? (allowOpaque := true); let w := d.value? (allowOpaque := true)
+      if v != w then
+        if v.map (levels c.levelParams) == w.map (levels d.levelParams) then order := if order.contains x then order else x :: order
+        else bad := add (if c.isTheorem then "proof term" else "value") x bad
       unless isProtected a.env x == isProtected b.env x do bad := add "protected" x bad
       unless getReducibilityStatusCore a.env x == getReducibilityStatusCore b.env x do bad := add "reducibility" x bad
       let da ← findDocString? a.env x; let db ← findDocString? b.env x
       unless da == db do bad := add "docstring" x bad
     IO.println s!"{label}: compared {n}"
     if bad.isEmpty then IO.println "  all the same: type, binder kinds, argument names, bound variables, universe names, value or proof, protected, reducibility, docstring"
+    unless order.isEmpty do IO.println s!"  same up to the order of universes in `max` or a universe name made by Lean: {order.length}: {order.take 60}"
+    same := same && bad.isEmpty
     for (k, l) in bad do IO.println s!"  {k} differs: {l.length}: {l.take 60}"
   -- everything else the file records for later files (attributes and so on), by number of entries
   let cnt (s : Side) := s.mod.entries.map fun (n, es) => (n, es.size)
@@ -73,4 +85,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   let other (n : Name) : Nat := (cb.find? (fun (m, _) => m == n)).elim 0 (·.2)
   let diff := ca.filter fun (n, k) => other n != k
   IO.println s!"kinds of attribute data recorded: {(ca.filter (·.2 > 0)).size}; kinds whose number of entries differs: {diff.map fun (n, k) => (n, k, other n)}"
-  return 0
+  -- which modules Lean loaded on the way is not part of the declarations
+  let diff := diff.filter fun (n, _) => privateToUserName n != `Lean.extraModUses
+  -- 1: something differs
+  return if same && diff.isEmpty then 0 else 1

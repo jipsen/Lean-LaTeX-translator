@@ -17,6 +17,9 @@ mutual
 partial def Tm.lean (ns : W) (t : Tm) : String := match t with
   | .v n | .num n | .op n => n
   | .hole | .slot | .filled _ => "_"
+  | .dot t f | .up t f => t.arg ns ++ "." ++ f
+  | .cdot => "·"
+  | .sect t => "(" ++ t.lean ns ++ ")"
   | .sort s => s | .prf s | .code s => s
   | .voc m us _ as => match rowM m with
     | none => "?"
@@ -65,7 +68,7 @@ partial def Tm.lean (ns : W) (t : Tm) : String := match t with
 partial def Tm.arg (ns : W) (t : Tm) : String :=
   let s := t.lean ns
   let bare := match t with
-    | .v _ | .num _ | .op _ | .hole | .slot | .filled _ | .tup _ | .pair _ | .asc .. => true
+    | .v _ | .num _ | .op _ | .hole | .slot | .filled _ | .tup _ | .pair _ | .asc .. | .dot .. | .up .. | .cdot | .sect _ => true
     | .sort s => s == "Prop"
     | .voc .. => !s.contains ' '
     | _ => false
@@ -81,7 +84,7 @@ def bnsLean (ns : W) (bs : List Bn) : String := String.join (bs.map fun b => " "
 def tyLean (ns : W) : Option Tm → String | some t => " : " ++ t.lean ns | none => ""
 def docLean (ind : String) : Option String → String | some d => ind ++ "/-- " ++ d ++ " -/\n" | none => ""
 
-def Item.lean (ns : W) (i : Item) : String :=
+def Item.lean (ns : W) (i : Item) : String := (if i.deriv == "" then id else (· ++ "\n  deriving " ++ i.deriv)) <|
   let head := docLean "" i.doc ++ (if i.attr == "" then "" else "@[" ++ i.attr ++ "] ") ++ (if i.priv then "private " else "") ++ i.kind ++ " " ++ i.name
   match i.body with
   | .cmd t | .header t => t
@@ -106,7 +109,7 @@ def Item.lean (ns : W) (i : Item) : String :=
 partial def Tm.bound : Tm → List String
   | .quant _ bs b => (bs.flatMap fun | .mk n _ t => n ++ (t.map Tm.bound).getD []) ++ b.bound
   | .voc _ _ _ as | .tup as | .pair as => as.flatMap Tm.bound | .app f as => f.bound ++ as.flatMap Tm.bound
-  | .sub a b | .bin _ a b | .asc a b | .letI a b => a.bound ++ b.bound | .not a => a.bound | _ => []
+  | .sub a b | .bin _ a b | .asc a b | .letI a b => a.bound ++ b.bound | .not a | .dot a _ | .up a _ | .sect a => a.bound | _ => []
 def Item.bound (i : Item) : List String :=
   let bn (bs : List Bn) := bs.flatMap fun b => b.bd.names ++ (b.bd.ty.map Tm.bound).getD []
   let o (t : Option Tm) := (t.map Tm.bound).getD []
