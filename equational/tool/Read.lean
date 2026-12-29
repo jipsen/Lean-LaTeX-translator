@@ -523,7 +523,14 @@ def itemR : R (Option Item) := do
       | .thm bs t _ => .thm bs t pr | .raw bs l t _ => .raw bs l t pr | .wher bs l t fs _ => .wher bs l t fs pr | b => b
     return some { kind := get' "kind", name := get' "name", attr := get' "attr", deriv := get' "deriving", priv := get' "private" == "yes", doc, body := b, sketch := sk.getD "" }
 
+/-- the marks of a linked document say nothing to Lean -/
+def dropMarks (s : String) : String := match s.splitOn "\\leanword{" with
+  | [] => s
+  | a :: r => a ++ String.join (r.map fun p =>
+    let p := "}{".intercalate ((p.splitOn "}{").drop 1)
+    "}".intercalate ((p.splitOn "}").headD "" :: []) ++ "}".intercalate ((p.splitOn "}").drop 1))
 partial def readTex (s : String) : Except String (List Item) := do
+  let s := dropMarks s
   let body := match s.splitOn "\\begin{document}" with | _ :: b :: _ => b | _ => s
   let body := (body.splitOn "\\maketitle").getLastD body
   let rec go (l : List Char) (acc : List Item) : Except String (List Item) := do

@@ -6,6 +6,7 @@ December 25, 2026; notation revised December 26, 2026. Adapted on December 28 to
 - `pdf/Ordered-structures.pdf`: 16 modules on ordered structures and polarities, 39 pages.
 - `pdf/Varieties-and-quasivarieties.pdf`: 28 modules on varieties, quasivarieties, congruences and term conditions, 69 pages.
 - `pdf/Universal-classes.pdf`: the seven modules in `Universal/`, 12 pages.
+- `pdf/Linked-varieties-and-universal-classes.pdf`: 16 modules in one document with links, 41 pages. See "Links" below.
 - `pdf/BandGenerated.pdf`: the 86 declarations that `equational class Band` writes, as statements. For reading only.
 - `latex/`: the LaTeX that Lean reads back, with `twoway.sty` (layout) and `words.sty` (notation).
 - `lean-returned/UniversalAlgebra/`: the Lean files made from that LaTeX.
@@ -154,6 +155,21 @@ Notations that came with this:
 - Universe levels and kinds of brackets are in the .tex file and not on the page.
 - In SICatalogue, Lemma 5 has one term in Lean code (`@decide _ (D.sameTest E c)`).
 - Some of the notation is invented here, such as `ν_θ` for the quotient map and `N_{<n}` for `Fin n`.
+
+## Links
+
+`tool/ToLinked.lean` writes several files as one LaTeX document whose logical structure can be followed by clicking. The sample has nine modules of `Variety/` and seven of `Universal/`, 254 items.
+
+- A symbol or phrase links to its definition. Blue goes to an item in the document, green to the line of the Lean source on GitHub, at a fixed commit.
+- So do the names and numbers in a proof sketch.
+- "Uses" (or "Also uses") lists what the checked proof or definition rests on and the text above does not already link. It is read from the compiled library, so it includes what tactics and instances brought in. A definition that is only part of another one in the item is left out; without this rule the lists of the sample would have 1292 more entries.
+- "Used by" lists the items of the document that use this one. If there are more than 30, the list is at the end of the document.
+
+In the sample, all 1961 links inside the document lead to an existing place, and the 533 different places in the Lean source were checked against the source at that commit: wherever the link shows a name, it is the name declared there. The links are added only in this document: without them its items are the text of the unlinked pages, and all 122 files still come back unchanged.
+
+Not covered: the document cannot be read back into Lean itself. A symbol whose printed form has no part that can stand alone has no link (148 of 991 uses of the table's symbols in the sample), nor has a notion without a word in the table. "Uses" does not name Lean's own library. The whole library in one document (102 files) needed more memory than the test machine had.
+
+    bash tool/linked.sh UniversalAlgebra "Title" out.tex https://github.com/…/blob/<commit> UniversalAlgebra/Variety/HSP.lean UniversalAlgebra/Variety/Basic.lean
 
 ## The letter for an algebra
 
