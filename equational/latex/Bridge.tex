@@ -4,13 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Bridge}
-\date{From \texttt{Equational/Bridge.lean}, printed by Lean}
+\title{\vspace{-3.5em}Basic/Bridge}
+\date{From \texttt{UniversalAlgebra/Basic/Bridge.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Core
+import UniversalAlgebra.Basic.Core
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -21,7 +21,7 @@ proofs refer to the specific class projections and the specific reflected laws.
 No instance from models back to classes is registered, avoiding search cycles.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u v
@@ -106,5 +106,5 @@ Let $t\in \Terms{S}{m}$ and let $\mathit{ts}\in \Terms{S}{m}^{n}$. Then $(i\maps
   cases i using Fin.cases <;> rfl
 \end{leanproof}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

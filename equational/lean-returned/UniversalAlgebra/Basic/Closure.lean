@@ -1,4 +1,4 @@
-import Equational.Core
+import UniversalAlgebra.Basic.Core
 
 /-!
 # Subalgebras and homomorphic images
@@ -8,7 +8,7 @@ The image argument only needs to lift a finite tuple of variables, so even
 for an infinite theory it needs no choice principle.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 
 universe s u v
 
@@ -52,19 +52,19 @@ def Closed (S : Nat → (Type s)) [Ops S A] (P : A → Prop) : Prop :=
 
 namespace Closed
 
-variable [Equational.Ops S A] {P : A → Prop}
+variable [UniversalAlgebra.Ops S A] {P : A → Prop}
 
 /-- Restriction to the subtype. Use `letI := hp.ops` for local instance search. -/
-abbrev ops (hp : Equational.Closed S P) : Equational.Ops S (Subtype P) where
-  act f a := ⟨Equational.Ops.act f (Subtype.val ∘ a), hp f _ (fun i => (a i).property)⟩
+abbrev ops (hp : UniversalAlgebra.Closed S P) : UniversalAlgebra.Ops S (Subtype P) where
+  act f a := ⟨UniversalAlgebra.Ops.act f (Subtype.val ∘ a), hp f _ (fun i => (a i).property)⟩
 
 /-- The inclusion of the subalgebra preserves operations by construction. -/
-theorem preserves (hp : Equational.Closed S P) : letI := hp.ops; Equational.Preserves S (Subtype.val : (Subtype P) → A) := by
+theorem preserves (hp : UniversalAlgebra.Closed S P) : letI := hp.ops; UniversalAlgebra.Preserves S (Subtype.val : (Subtype P) → A) := by
   intro n f a
   rfl
 
 /-- Every subalgebra inherits its ambient identities. -/
-theorem models [Equational.Models T A] (hp : Equational.Closed S P) : @Equational.Models _ T (Subtype P) hp.ops := by
+theorem models [UniversalAlgebra.Models T A] (hp : UniversalAlgebra.Closed S P) : @UniversalAlgebra.Models _ T (Subtype P) hp.ops := by
   letI := hp.ops
   exact Models.of_injective Subtype.val hp.preserves (fun _ _ h => Subtype.ext h)
 
@@ -73,13 +73,13 @@ end Closed
 namespace Model
 
 /-- Restrict a model to a closed predicate, keeping all operations explicit. -/
-def sub (a : Equational.Model T A) (P : A → Prop) (hp : @Equational.Closed _ S (Equational.Model.ops a) P) : Equational.Model T (Subtype P) := by
+def sub (a : UniversalAlgebra.Model T A) (P : A → Prop) (hp : @UniversalAlgebra.Closed _ S (UniversalAlgebra.Model.ops a) P) : UniversalAlgebra.Model T (Subtype P) := by
   letI := a.ops
   letI := a.laws
   exact ⟨hp.ops, hp.models⟩
 
 /-- Given operations on the target, transfer the laws along an onto homomorphism. -/
-def image (a : Equational.Model T A) (ops : Equational.Ops S B) (h : A → B) (hh : @Equational.Preserves _ _ S (Equational.Model.ops a) ops h) (onto : ∀ (y : B), ∃ x : A, (h x) = y) : Equational.Model T B := by
+def image (a : UniversalAlgebra.Model T A) (ops : UniversalAlgebra.Ops S B) (h : A → B) (hh : @UniversalAlgebra.Preserves _ _ S (UniversalAlgebra.Model.ops a) ops h) (onto : ∀ (y : B), ∃ x : A, (h x) = y) : UniversalAlgebra.Model T B := by
   letI := a.ops
   letI := a.laws
   letI := ops
@@ -87,4 +87,4 @@ def image (a : Equational.Model T A) (ops : Equational.Ops S B) (h : A → B) (h
 
 end Model
 
-end Equational
+end UniversalAlgebra

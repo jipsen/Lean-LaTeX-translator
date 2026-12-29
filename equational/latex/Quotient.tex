@@ -4,14 +4,14 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Quotient}
-\date{From \texttt{Equational/Quotient.lean}, printed by Lean}
+\title{\vspace{-3.5em}Congruence/Quotient}
+\date{From \texttt{UniversalAlgebra/Congruence/Quotient.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Hom
-import Equational.Closure
+import UniversalAlgebra.Morphism.Hom
+import UniversalAlgebra.Basic.Closure
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -23,7 +23,7 @@ arities. The projection is a surjective homomorphism. A homomorphism
 constant on each class factors uniquely through the projection.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u v
@@ -383,5 +383,5 @@ Assume that for all $y\in B$, there is $x\in A$ such that $f(x)= y$ \leanhyp{ont
 
 \leanend{Hom}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

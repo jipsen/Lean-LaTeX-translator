@@ -4,15 +4,15 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Free}
-\date{From \texttt{Equational/Free.lean}, printed by Lean}
+\title{\vspace{-3.5em}Free/Basic}
+\date{From \texttt{UniversalAlgebra/Free/Basic.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Deduction
-import Equational.Quotient
-import Equational.Category
+import UniversalAlgebra.Logic.Deduction
+import UniversalAlgebra.Congruence.Quotient
+import UniversalAlgebra.Morphism.Category
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -23,7 +23,7 @@ in the empty theory of the same signature. The proof system supplies both
 a congruence on terms and the proof that the quotient satisfies all axioms.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u v
@@ -233,5 +233,5 @@ Let equality on $X$ be decidable, let $\alg{A}{a}$ be a model of $T$ on $A$ and 
 
 \leanend{Free}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

@@ -4,14 +4,14 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}DeriveFree}
-\date{From \texttt{Equational/DeriveFree.lean}, printed by Lean}
+\title{\vspace{-3.5em}Derive/Free}
+\date{From \texttt{UniversalAlgebra/Derive/Free.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.DeriveAlgebra
-import Equational.Consequence
+import UniversalAlgebra.Derive.Algebra
+import UniversalAlgebra.Logic.Consequence
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -22,7 +22,7 @@ Each proof rule for an identity is an instance of the generic axiom rule.
 This keeps syntax separate from the quotient in which the laws hold.
 \end{leanremark}
 
-\leannamespace{Equational.Automation}
+\leannamespace{UniversalAlgebra.Automation}
 
 \begin{leancommand}
 open Lean Elab Command Parser.Term Reflect
@@ -44,14 +44,14 @@ private def termAliases (cls : Name) : CommandElabM Unit := do
   let derId := mkIdent (cls ++ `Derives)
   let entId := mkIdent (cls ++ `Entails)
   let evalId := mkIdent (cls ++ `evalTerm)
-  elabCommand (← `(abbrev $termId:ident ($X:ident : Type _) := Equational.TermOn $sym $X))
+  elabCommand (← `(abbrev $termId:ident ($X:ident : Type _) := UniversalAlgebra.TermOn $sym $X))
   let tm := mkCIdent (cls ++ `Term)
   elabCommand (← `(abbrev $derId:ident {$X:ident : Type _} (p q : $tm $X) :=
-      Equational.Derives $law p q))
+      UniversalAlgebra.Derives $law p q))
   elabCommand (← `(abbrev $entId:ident {$X:ident : Type _} (p q : $tm $X) :=
-      Equational.Representation.Valid $rep p q))
+      UniversalAlgebra.Representation.Valid $rep p q))
   elabCommand (← `(abbrev $evalId:ident {$X:ident : Type _} {$A:ident : Type _} [a : $c $A]
-      (ρ : $X → $A) (p : $tm $X) := @Equational.TermOn.eval _ $X $A ($ops a) ρ p))
+      (ρ : $X → $A) (p : $tm $X) := @UniversalAlgebra.TermOn.eval _ $X $A ($ops a) ρ p))
   let der := mkCIdent (cls ++ `Derives)
   let ent := mkCIdent (cls ++ `Entails)
   let ev := mkCIdent (cls ++ `evalTerm)
@@ -61,10 +61,10 @@ private def termAliases (cls : Name) : CommandElabM Unit := do
   let toM := mkCIdent (cls ++ `toModel)
   elabCommand (← `(theorem $sound:ident {$X:ident : Type _} {p q : $tm $X} (d : $der p q)
       {$A:ident : Type _} [a : $c $A] (ρ : $X → $A) : $ev ρ p = $ev ρ q :=
-    Equational.Derives.sound d ($toM a) ρ))
+    UniversalAlgebra.Derives.sound d ($toM a) ρ))
   elabCommand (← `(theorem $iffId:ident {$X:ident : Type _} {p q : $tm $X} :
       $der p q ↔ $ent p q :=
-    Equational.derives_iff_entails.trans (Equational.Representation.valid_iff $rep).symm))
+    UniversalAlgebra.derives_iff_entails.trans (UniversalAlgebra.Representation.valid_iff $rep).symm))
   let iffThm := mkCIdent (cls ++ `derives_iff_entails)
   elabCommand (← `(theorem $complete:ident {$X:ident : Type _} {p q : $tm $X} (h : $ent p q) :
       $der p q := Iff.mpr $iffThm h))
@@ -95,21 +95,21 @@ private def freeMaps (cls : Name) : CommandElabM Unit := do
   let liftId := mkIdent (name ++ `lift)
   let mapId := mkIdent (name ++ `map)
   let objId := mkIdent (name ++ `algebra)
-  elabCommand (← `(abbrev $freeId:ident ($X:ident : Type _) := Equational.Free $law $X))
+  elabCommand (← `(abbrev $freeId:ident ($X:ident : Type _) := UniversalAlgebra.Free $law $X))
   let fr := mkCIdent name
   elabCommand (← `(instance $instId:ident ($X:ident : Type _) : $c ($fr $X) :=
-    $ofM (Equational.Free.model $law $X)))
+    $ofM (UniversalAlgebra.Free.model $law $X)))
   elabCommand (← `(def $genId:ident {$X:ident : Type _} (x : $X) : $fr $X :=
-    Equational.Free.gen $law x))
+    UniversalAlgebra.Free.gen $law x))
   elabCommand (← `(def $projId:ident {$X:ident : Type _} (p : $tm $X) : $fr $X :=
-    Equational.Free.ofTerm $law p))
+    UniversalAlgebra.Free.ofTerm $law p))
   elabCommand (← `(def $liftId:ident {$X:ident : Type _} {$A:ident : Type _} [a : $c $A] (ρ : $X → $A) :
       $hom ($fr $X) $A :=
-    Equational.Hom.reindex (Equational.Free.lift ($toM a) ρ) ($toOf _) rfl))
+    UniversalAlgebra.Hom.reindex (UniversalAlgebra.Free.lift ($toM a) ρ) ($toOf _) rfl))
   elabCommand (← `(def $mapId:ident {$X:ident : Type _} {$Y:ident : Type _} (f : $X → $Y) :
       $hom ($fr $X) ($fr $Y) :=
-    Equational.Hom.reindex (Equational.Free.map $law f) ($toOf _) ($toOf _)))
-  elabCommand (← `(abbrev $objId:ident ($X:ident : Type _) := Equational.Free.algebra $law $X))
+    UniversalAlgebra.Hom.reindex (UniversalAlgebra.Free.map $law f) ($toOf _) ($toOf _)))
+  elabCommand (← `(abbrev $objId:ident ($X:ident : Type _) := UniversalAlgebra.Free.algebra $law $X))
   let gen := mkCIdent (name ++ `gen)
   let pr := mkCIdent (name ++ `ofTerm)
   let lift := mkCIdent (name ++ `lift)
@@ -127,18 +127,18 @@ private def freeMaps (cls : Name) : CommandElabM Unit := do
   let unique := mkIdent (name ++ `lift_unique)
   let mapGen := mkIdent (name ++ `map_gen)
   elabCommand (← `(theorem $equality:ident {$X:ident : Type _} {p q : $tm $X} :
-      $pr p = $pr q ↔ $der p q := Equational.Free.ofTerm_eq $law))
+      $pr p = $pr q ↔ $der p q := UniversalAlgebra.Free.ofTerm_eq $law))
   elabCommand (← `(theorem $semantic:ident {$X:ident : Type _} {p q : $tm $X} :
-      $pr p = $pr q ↔ $ent p q := (Equational.Free.ofTerm_eq $law).trans $iffThm))
+      $pr p = $pr q ↔ $ent p q := (UniversalAlgebra.Free.ofTerm_eq $law).trans $iffThm))
   elabCommand (← `(theorem $subst:ident {$X:ident : Type _} {$Y:ident : Type _} (σ : $X → $tm $Y) (p : $tm $X) :
-      $pr (Equational.TermOn.subst σ p) = $lift ($pr ∘ σ) ($pr p) :=
-    Equational.Free.ofTerm_subst_of_eq ($toOf (Equational.Free.model $law $Y)) σ p))
+      $pr (UniversalAlgebra.TermOn.subst σ p) = $lift ($pr ∘ σ) ($pr p) :=
+    UniversalAlgebra.Free.ofTerm_subst_of_eq ($toOf (UniversalAlgebra.Free.model $law $Y)) σ p))
   elabCommand (← `(theorem $evalGen:ident {$X:ident : Type _} (p : $tm $X) :
       $ev $gen p = $pr p :=
-    Equational.Free.eval_gen_of_eq ($toOf (Equational.Free.model $law $X)) p))
+    UniversalAlgebra.Free.eval_gen_of_eq ($toOf (UniversalAlgebra.Free.model $law $X)) p))
   elabCommand (← `(theorem $inj:ident {$X:ident : Type _} [DecidableEq $X] {$A:ident : Type _} [a : $c $A]
       {p q : $A} (hne : p ≠ q) ⦃x y : $X⦄ (h : $gen x = $gen y) : x = y :=
-    Equational.Free.gen_injective ($toM a) hne h))
+    UniversalAlgebra.Free.gen_injective ($toM a) hne h))
   elabCommand (← `(@[simp] theorem $beta:ident {$X:ident : Type _} {$A:ident : Type _} [$c $A]
       (ρ : $X → $A) (x : $X) : $lift ρ ($gen x) = ρ x := rfl))
   elabCommand (← `(@[simp] theorem $evalId:ident {$X:ident : Type _} {$A:ident : Type _} [$c $A]
@@ -147,7 +147,7 @@ private def freeMaps (cls : Name) : CommandElabM Unit := do
       (f : $X → $Y) (x : $X) : $mapFn f ($gen x) = $gen (f x) := rfl))
   elabCommand (← `(theorem $extId:ident {$X:ident : Type _} {$A:ident : Type _} [$c $A]
       {f g : $hom ($fr $X) $A} (h : ∀ x, f ($gen x) = g ($gen x)) :
-      f = g := Equational.Free.hom_ext_of_eq ($toOf (Equational.Free.model $law $X)) h))
+      f = g := UniversalAlgebra.Free.hom_ext_of_eq ($toOf (UniversalAlgebra.Free.model $law $X)) h))
   let ext := mkCIdent (name ++ `hom_ext)
   elabCommand (← `(theorem $unique:ident {$X:ident : Type _} {$A:ident : Type _} [$c $A]
       (ρ : $X → $A) (f : $hom ($fr $X) $A) (h : ∀ x, f ($gen x) = ρ x) :
@@ -180,7 +180,7 @@ private def termOperation (cls : Name) (op : Op) : CommandElabM Unit := do
   let params ← xs.mapM fun x => `(bracketedBinder| ($x:ident : $tm $X))
   let v ← pack xs
   elabCommand (← `(abbrev $fld:ident {$X:ident : Type _} $params:bracketedBinder* :
-      $tm $X := Equational.TermOn.app $sym $v))
+      $tm $X := UniversalAlgebra.TermOn.app $sym $v))
   let fn := mkCIdent (cls ++ `Term ++ op.field)
   let valName := mkIdent (cls ++ Name.mkSimple ("eval_" ++ op.field.toString))
   let prName := mkIdent (cls ++ `Free ++ Name.mkSimple ("ofTerm_" ++ op.field.toString))
@@ -196,19 +196,19 @@ private def termOperation (cls : Name) (op : Op) : CommandElabM Unit := do
   let ys := vars "y" op.arity
   let hs := vars "h" op.arity
   let implicitArgs ← (xs ++ ys).mapM fun x => `(bracketedBinder| {$x:ident : $tm $X})
-  let mut pointwise ← `(Equational.rel_nil (Equational.Derives $law))
+  let mut pointwise ← `(UniversalAlgebra.rel_nil (UniversalAlgebra.Derives $law))
   let mut proofs := #[]
   for i in (Array.range op.arity).reverse do
     let x := xs[i]!
     let y := ys[i]!
     let h := hs[i]!
     proofs := proofs.push (← `(bracketedBinder| ($h:ident : $der $x $y)))
-    pointwise ← `(Equational.rel_cons $h $pointwise)
+    pointwise ← `(UniversalAlgebra.rel_cons $h $pointwise)
   let args := implicitArgs ++ proofs.reverse
   let name := mkIdent (cls ++ `Derives ++ Name.mkSimple ("congr_" ++ op.field.toString))
   elabCommand (← `(theorem $name:ident {$X:ident : Type _} $args:bracketedBinder* :
       $der (@$fn $X $xs*) (@$fn $X $ys*) :=
-      Equational.Derives.congr $sym $pointwise))
+      UniversalAlgebra.Derives.congr $sym $pointwise))
 \end{leansource}
 
 \begin{leannosentence}
@@ -244,9 +244,9 @@ private def axiomRule (cls : Name) (rule : Law) : CommandElabM Unit := do
   let rhs ← syntaxTerm cls xs rule.rhs
   elabCommand (← `(theorem $name:ident {$X:ident : Type _} $args:bracketedBinder* :
       $der $lhs $rhs := by
-    have h := Equational.Derives.axiom_ $ax (show Fin $n → $tm $X from $sub)
-    simp only [Equational.Term.instantiate, Equational.eval, Equational.TermOn.eval, Equational.Term.var, Equational.Term.app,
-      Equational.eval_cons, Equational.eval_nil] at h
+    have h := UniversalAlgebra.Derives.axiom_ $ax (show Fin $n → $tm $X from $sub)
+    simp only [UniversalAlgebra.Term.instantiate, UniversalAlgebra.eval, UniversalAlgebra.TermOn.eval, UniversalAlgebra.Term.var, UniversalAlgebra.Term.app,
+      UniversalAlgebra.eval_cons, UniversalAlgebra.eval_nil] at h
     exact h))
 \end{leansource}
 
@@ -262,10 +262,10 @@ def deriveFree (cls : Name) (p : Presentation) : CommandElabM Unit := do
     let tm := mkCIdent (cls ++ `Term)
     let varId := mkIdent (cls ++ `Term.var)
     elabCommand (← `(abbrev $varId:ident {$X:ident : Type _} (x : $X) : $tm $X :=
-      Equational.TermOn.var x))
+      UniversalAlgebra.TermOn.var x))
   for op in p.ops do termOperation cls op
   for rule in p.laws do axiomRule cls rule
 \end{leansource}
 
-\leanend{Equational.Automation}
+\leanend{UniversalAlgebra.Automation}
 \end{document}

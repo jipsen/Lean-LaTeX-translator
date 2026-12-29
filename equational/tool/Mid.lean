@@ -509,7 +509,7 @@ def lhsNamed (lhs : Tm) : Option String := match lhs with
   | _ => none
 where namedHere : List String := ["asFact", "algSig", "algStr", "ordRed", "asDown", "strOps", "envelopeOf", "asTermEl",
     "eqsAsQuasi", "rawCon", "conTheory", "subQTheory", "extMods", "subQGen", "relVarGen", "radCg", "quasiAgree", "zigzagCon",
-    "sameCon", "isoOf", "sameHom", "classHom", "freeAlgebra", "invPush", "condVal", "theoryPart", "varCons", "closGen", "termVar", "termApp"]
+    "sameCon", "isoOf", "sameHom", "classHom", "freeAlgebra", "invPush", "condVal", "theoryPart", "varCons", "closGen", "termVar", "termApp", "univTheoryOf", "univClassOf"]
 -- each of these names has a row
 #guard lhsNamed.namedHere.all fun m => (rowM m).isSome
 /-- the left side with the name of the constant -/
@@ -521,6 +521,10 @@ def namedTex (lhs : Tm) (n : String) : P String := do
       | .voc _ _ _ as => do pure (", ".intercalate (← as.mapM Tm.tex))
       | _ => pure ""
     return if (← read).md then "\\mathrm{" ++ esc n ++ "}(" ++ (if o == "" then t else o) ++ ")" else "\\leannamed" ++ (if o == "" then "" else "[" ++ o ++ "]") ++ "{" ++ esc n ++ "}{" ++ t ++ "}"
+/-- what a defined statement means; an implication as a formula, because "if if" is hard to read -/
+def meaning (val : Tm) : P String := do
+  let s ← stmt val
+  if s.startsWith "if " then math val else return s
 /-- "Define LHS, a model of T on A," ; the reader needs the set, not the left side -/
 def defHead (lhs : Tm) (ty : Option Tm) : P String := do
   if let some n := lhsNamed lhs then
@@ -648,11 +652,11 @@ def Item.words (i : Item) : P (String × List (String × Option String × String
   | .df bns lhs ty isProp val =>
     if isProp then
       if let .voc m "" _ as := lhs then if let some r := rowM m then if r.say != "" && as.length == r.arity && !as.contains .slot then
-        return ((← lets bns) ++ "We say that " ++ (← phrase r.say as) ++ " if " ++ (if (← read).md then "" else "\\leanprop{}") ++ (← stmt val) ++ ".", [])
-      return ((← lets bns) ++ "We write " ++ (← math lhs) ++ " if " ++ (← stmt val) ++ ".", [])
+        return ((← lets bns) ++ "We say that " ++ (← phrase r.say as) ++ " if " ++ (if (← read).md then "" else "\\leanprop{}") ++ (← meaning val) ++ ".", [])
+      return ((← lets bns) ++ "We write " ++ (← math lhs) ++ " if " ++ (← meaning val) ++ ".", [])
     -- a definition of a statement in words
     if let (.voc m "" _ as, none) := (lhs, ty) then if let some r := rowM m then if r.say != "" && as.length == r.arity && !as.contains .slot then
-      return ((← lets bns) ++ "We say that " ++ (← phrase r.say as) ++ " if " ++ (← stmt val) ++ ".", [])
+      return ((← lets bns) ++ "We say that " ++ (← phrase r.say as) ++ " if " ++ (← meaning val) ++ ".", [])
     -- a definition of a statement that is written with a sign, such as `A ∈ 𝕊(K)`
     if let (.voc m "" _ as, none) := (lhs, ty) then if let some r := rowM m then if r.prec == 50 && as.length == r.arity && !as.contains .slot then
       let l ← match m, as with
@@ -663,7 +667,7 @@ def Item.words (i : Item) : P (String × List (String × Option String × String
       let l ← if (← read).md && l.startsWith "\\isIn" then match as with
         | [h, a] => do pure ((← a.tex) ++ "\\in " ++ (← namedTex h ((lhsNamed h).getD "")))
         | _ => pure l else pure l
-      return ((← lets bns) ++ "We say that " ++ (← mstr l) ++ " if " ++ (← stmt val) ++ ".", [])
+      return ((← lets bns) ++ "We say that " ++ (← mstr l) ++ " if " ++ (← meaning val) ++ ".", [])
     -- "P/d as P/d, read as a pomonoid"
     if let .voc m "" _ as := val then if ownRule.readAs.contains m then
       let as ← as.mapM Tm.tex

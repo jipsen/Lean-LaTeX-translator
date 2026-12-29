@@ -37,14 +37,14 @@ Use a Mathlib checkout at commit `5ed2965` with the modules you import already b
 
 ### Files of the Equational library
 
-The tool is for version 0.15.0 of the library, with the Lean version that it pins, 4.37.1. Build the library with `lake build`. Then, in the folder that contains `Equational/`:
+The tool is for version 0.17.0 of the library, with the Lean version that it pins, 4.37.1. Build the library with `lake build`. Then, in the folder that contains `UniversalAlgebra/`:
 
     export LEAN_PATH=$PWD/.lake/build/lib/lean
     T=/path/to/this/repository/equational/tool
-    bash $T/lean2tex.sh Equational/Core.lean Core Core.tex
-    bash $T/tex2lean.sh Core.tex CoreBack.lean Equational/Core.lean   # Lean checks the result and compares
-    bash $T/check.sh Equational/*.lean                                # the whole trip for many files
-    bash $T/lean2md.sh Equational/Core.lean Core.md
+    bash $T/lean2tex.sh UniversalAlgebra/Basic/Core.lean Core Core.tex
+    bash $T/tex2lean.sh Core.tex CoreBack.lean UniversalAlgebra/Basic/Core.lean   # Lean checks the result and compares
+    bash $T/check.sh UniversalAlgebra/*/*.lean                           # the whole trip for many files
+    bash $T/lean2md.sh UniversalAlgebra/Basic/Core.lean Core.md
 
 For a PDF, put `twoway.sty` and `words.sty` from `equational/tool/` beside `Core.tex` and run `pdflatex` twice.
 

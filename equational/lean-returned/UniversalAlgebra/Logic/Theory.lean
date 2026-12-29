@@ -1,4 +1,4 @@
-import Equational.Deduction
+import UniversalAlgebra.Logic.Deduction
 
 /-!
 # Deductively closed theories
@@ -8,7 +8,7 @@ collects every provable identity in each such context. The cut theorem lets
 a proof reuse any stock of previously derived identities as axioms.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 
 universe s u
 
@@ -55,4 +55,4 @@ theorem Theory.models_closure_iff (T : Theory S) (A : Type u) [a : Ops S A] : (M
     rw [TermOn.eval_instantiate, TermOn.eval_instantiate] at eq
     exact eq
 
-end Equational
+end UniversalAlgebra

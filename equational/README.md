@@ -1,13 +1,14 @@
 # Equational library: Lean to LaTeX and back, and a Markdown sample
 
-December 25, 2026; notation revised December 26, 2026. Adapted on December 28 to version 0.15.0 of the library and Lean 4.37.1; see "Version 0.15.0" below, which holds where an older section differs. Input of the first run: the 16 Lean files Peter attached, which are byte for byte the same as the copies in the project zip. The zip supplied the modules they import. Nothing in the project was changed. It pins Lean 4.37.1; everything here was run with Lean 4.34.0, which compiles these files as they stand.
+December 25, 2026; notation revised December 26, 2026. Adapted on December 28 to version 0.17.0 of the library and Lean 4.37.1; see "Version 0.17.0" below, which holds where an older section differs. Input of the first run: the 16 Lean files Peter attached, which are byte for byte the same as the copies in the project zip. The zip supplied the modules they import. Nothing in the project was changed. It pins Lean 4.37.1; everything here was run with Lean 4.34.0, which compiles these files as they stand.
 
 - `Equational.pdf`: all 16 PDFs in one file, 46 pages. `pdf/` has them one by one.
 - `pdf/Ordered-structures.pdf`: 16 modules on ordered structures and polarities, 39 pages.
-- `pdf/Varieties-and-quasivarieties.pdf`: 28 modules on varieties, quasivarieties, congruences and term conditions, 68 pages.
+- `pdf/Varieties-and-quasivarieties.pdf`: 28 modules on varieties, quasivarieties, congruences and term conditions, 69 pages.
+- `pdf/Universal-classes.pdf`: the seven modules in `Universal/`, 12 pages.
 - `pdf/BandGenerated.pdf`: the 86 declarations that `equational class Band` writes, as statements. For reading only.
 - `latex/`: the LaTeX that Lean reads back, with `twoway.sty` (layout) and `words.sty` (notation).
-- `lean-returned/Equational/`: the Lean files made from that LaTeX.
+- `lean-returned/UniversalAlgebra/`: the Lean files made from that LaTeX.
 - `markdown/`: two samples, Closure and Quotient, with formulas between plain dollar signs. For reading only.
 - `tool/`: the tool, written in Lean. The notation table is `Voc.lean`, one line for each notation.
 - `notation/notation-sheet.pdf`: the notation in use, what changed on December 26, and the notation for ordered structures, clauses and theories added on December 27 and 28.
@@ -33,9 +34,25 @@ December 25, 2026; notation revised December 26, 2026. Adapted on December 28 to
 | DeriveFree | same | 0 | 0 | 6 | 8 |
 | DeriveInduction | same | 0 | 0 | 1 | 1 |
 | DerivePresented | same | 1 | 0 | 1 | 2 |
-| Generate | same | 0 | 0 | 13 | 20 |
+| Generate | same | 0 | 0 | 11 | 17 |
 
 The last five are mostly programs that write Lean declarations, so they appear as code with their comments as text. For them "same" says little about the format.
+
+## Version 0.17.0
+
+December 28, 2026, commit `1d1a1c7` of the library. The library is now called `UniversalAlgebra` and its modules are grouped by subject. All 122 files (102 with declarations or commands, 20 with imports only) come back the same under Lean 4.37.1, and all are typeset without errors.
+
+The 16 files keep their short names here. In the library they are: Core = `Basic/Core`, Bridge = `Basic/Bridge`, Closure = `Basic/Closure`, Deduction = `Logic/Deduction`, Theory = `Logic/Theory`, Quotient = `Congruence/Quotient`, Category = `Morphism/Category`, Free = `Free/Basic`, Compactness = `Logic/Compactness`, Presentation = `Free/Presentation`, SICatalogue = `Finite/SICatalogue`, DeriveAlgebra = `Derive/Algebra`, DeriveFree = `Derive/Free`, DeriveInduction = `Derive/Induction`, DerivePresented = `Derive/Presented`, Generate = `Derive/Generate`.
+
+- Titles show the folder, as in "Free/Basic", because many modules are called `Basic`.
+- Eight rows follow constants with longer names: `RelativelySubdirectlyIrreducible` (for `Horn` and for `Quasi`), `RelativelyCongruenceDistributive`, `StructurallyComplete`, `AlmostStructurallyComplete`, `EquationalPart`, `freeOfRank`, `IndexFilter.cones`.
+- 39 new rows: universal clauses and classes, 𝕌, quantifier-free formulas and their normal form, `diagramHom`, `Quasi.Realizes`. A set of universal clauses has members, c ∈ T, like the other sets of clauses.
+- A definition whose meaning is an implication shows it as a formula, "We say that A ⊨ c[ρ] if (…) ⇒ (…)", and not "if if …".
+- `Compare.lean` also compares the imports, and accepts a file that has nothing else.
+
+No row became superfluous in this version. The constants behind all rows exist, and the five rows that no module uses are the ones named under version 0.15.0.
+
+`universal class`, `quasiequational class` and the other commands that declare a class are shown as Lean code.
 
 ## Version 0.15.0
 
@@ -156,14 +173,14 @@ Tried on the pages of 11 files, 1214 formulas: commonmark.js, markdown-it and ma
 
 ## Commands
 
-    export LEAN_PATH=<folder with the compiled Equational modules>
-    bash tool/lean2tex.sh Equational/Core.lean Core Core.tex
-    bash tool/tex2lean.sh Core.tex New/Equational/Core.lean                        # Lean checks the result
-    bash tool/tex2lean.sh Core.tex New/Equational/Core.lean Equational/Core.lean   # and compares it with the original
-    bash tool/check.sh Equational/Core.lean Equational/Horn/Orders.lean            # the whole trip, one line for each file
-    bash tool/lean2md.sh Equational/Core.lean Core.md
+    export LEAN_PATH=<folder with the compiled UniversalAlgebra modules>
+    bash tool/lean2tex.sh UniversalAlgebra/Basic/Core.lean Core Core.tex
+    bash tool/tex2lean.sh Core.tex New/Core.lean                        # Lean checks the result
+    bash tool/tex2lean.sh Core.tex New/Core.lean UniversalAlgebra/Basic/Core.lean   # and compares it with the original
+    bash tool/check.sh UniversalAlgebra/Basic/Core.lean UniversalAlgebra/Horn/Orders.lean            # the whole trip, one line for each file
+    bash tool/lean2md.sh UniversalAlgebra/Basic/Core.lean Core.md
 
-Run them from the folder that contains `Equational/`. The first one compiles the tool. This tool is separate from the one for Mathlib's lattice file, in `../lattice-file`, whose words it does not have yet.
+Run them from the folder that contains `UniversalAlgebra/`. The first one compiles the tool. This tool is separate from the one for Mathlib's lattice file, in `../lattice-file`, whose words it does not have yet.
 
 `check.sh` and `tex2lean.sh` with an original end with exit code 0 only if nothing differs. The comparison covers names, types, values and proofs, argument names, kinds of brackets, universe names, docstrings and the number of recorded attributes.
 

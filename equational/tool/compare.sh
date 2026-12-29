@@ -1,7 +1,7 @@
 #!/bin/bash
-# compare.sh Equational/Core.lean New.lean     Lean compiles New.lean in place of the original and compares every declaration.
+# compare.sh UniversalAlgebra/Basic/Core.lean New.lean     Lean compiles New.lean in place of the original and compares every declaration.
 # Exit code: 0 the same, 1 something differs, 2 Lean does not accept New.lean.
-# Run it from the folder that contains Equational/, with LEAN_PATH naming the folder with the compiled modules.
+# Run it from the folder that contains UniversalAlgebra/, with LEAN_PATH naming the folder with the compiled modules.
 HERE=$(cd "$(dirname "$0")" && pwd)
 old=$1; new=$2; path=${old%.lean}; path=${path#./}; mod=${path//\//.}
 core=$(lean --print-prefix)/lib/lean

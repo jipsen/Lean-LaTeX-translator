@@ -1,4 +1,4 @@
-import Equational.Core
+import UniversalAlgebra.Basic.Core
 
 /-!
 # The class–model correspondence
@@ -8,7 +8,7 @@ proofs refer to the specific class projections and the specific reflected laws.
 No instance from models back to classes is registered, avoiding search cycles.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 
 universe s u v
 
@@ -55,4 +55,4 @@ theorem eval_cons (t : Term S m) (ts : (Fin n) → (Term S m)) : (fun i => eval 
   funext i
   cases i using Fin.cases <;> rfl
 
-end Equational
+end UniversalAlgebra

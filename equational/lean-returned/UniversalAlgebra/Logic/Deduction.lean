@@ -1,4 +1,4 @@
-import Equational.Core
+import UniversalAlgebra.Basic.Core
 
 /-!
 # Terms on arbitrary generators and equational deduction
@@ -9,7 +9,7 @@ The deduction rules include all substitution instances of the axioms.
 Substitution in an entire derivation is then an admissible rule.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 
 universe s u v w
 
@@ -21,29 +21,29 @@ def Term.instantiate (σ : (Fin n) → (TermOn S X)) (t : Term S n) : TermOn S X
 
 namespace TermOn
 
-def subst (σ : X → (Equational.TermOn S Y)) (t : Equational.TermOn S X) : Equational.TermOn S Y :=
+def subst (σ : X → (UniversalAlgebra.TermOn S Y)) (t : UniversalAlgebra.TermOn S X) : UniversalAlgebra.TermOn S Y :=
   eval σ t
 
-theorem eval_preserves [Equational.Ops S A] (ρ : X → A) : Equational.Preserves S (eval ρ : (Equational.TermOn S X) → A) :=
+theorem eval_preserves [UniversalAlgebra.Ops S A] (ρ : X → A) : UniversalAlgebra.Preserves S (eval ρ : (UniversalAlgebra.TermOn S X) → A) :=
   fun {_} _ _ => rfl
 
-theorem eval_instantiate [Equational.Ops S A] (ρ : X → A) (σ : (Fin n) → (Equational.TermOn S X)) (t : Equational.Term S n) : (eval ρ (Equational.Term.instantiate σ t)) = (Equational.eval ((eval ρ) ∘ σ) t) :=
-  Equational.map_eval _ (eval_preserves ρ) σ t
+theorem eval_instantiate [UniversalAlgebra.Ops S A] (ρ : X → A) (σ : (Fin n) → (UniversalAlgebra.TermOn S X)) (t : UniversalAlgebra.Term S n) : (eval ρ (UniversalAlgebra.Term.instantiate σ t)) = (UniversalAlgebra.eval ((eval ρ) ∘ σ) t) :=
+  UniversalAlgebra.map_eval _ (eval_preserves ρ) σ t
 
-theorem eval_subst {D : Type w} [Equational.Ops S D] (ρ : Y → D) (σ : X → (Equational.TermOn S Y)) (t : Equational.TermOn S X) : (eval ρ (subst σ t)) = (eval ((eval ρ) ∘ σ) t) :=
+theorem eval_subst {D : Type w} [UniversalAlgebra.Ops S D] (ρ : Y → D) (σ : X → (UniversalAlgebra.TermOn S Y)) (t : UniversalAlgebra.TermOn S X) : (eval ρ (subst σ t)) = (eval ((eval ρ) ∘ σ) t) :=
   map_eval _ (eval_preserves ρ) σ t
 
-@[simp] theorem subst_var (σ : X → (Equational.TermOn S Y)) (x : X) : (subst σ (var x)) = (σ x) := rfl
+@[simp] theorem subst_var (σ : X → (UniversalAlgebra.TermOn S Y)) (x : X) : (subst σ (var x)) = (σ x) := rfl
 
-@[simp] theorem subst_id (t : Equational.TermOn S X) : (subst var t) = t := by
+@[simp] theorem subst_id (t : UniversalAlgebra.TermOn S X) : (subst var t) = t := by
   induction t with
   | var => rfl
   | app f ts ih => exact congrArg (app f) (funext ih)
 
-theorem subst_subst (σ : X → (Equational.TermOn S Y)) (τ : Y → (Equational.TermOn S Z)) (t : Equational.TermOn S X) : (subst τ (subst σ t)) = (subst ((subst τ) ∘ σ) t) :=
+theorem subst_subst (σ : X → (UniversalAlgebra.TermOn S Y)) (τ : Y → (UniversalAlgebra.TermOn S Z)) (t : UniversalAlgebra.TermOn S X) : (subst τ (subst σ t)) = (subst ((subst τ) ∘ σ) t) :=
   eval_subst τ σ t
 
-theorem subst_instantiate (τ : X → (Equational.TermOn S Y)) (σ : (Fin n) → (Equational.TermOn S X)) (t : Equational.Term S n) : (subst τ (Equational.Term.instantiate σ t)) = (Equational.Term.instantiate ((subst τ) ∘ σ) t) :=
+theorem subst_instantiate (τ : X → (UniversalAlgebra.TermOn S Y)) (σ : (Fin n) → (UniversalAlgebra.TermOn S X)) (t : UniversalAlgebra.Term S n) : (subst τ (UniversalAlgebra.Term.instantiate σ t)) = (UniversalAlgebra.Term.instantiate ((subst τ) ∘ σ) t) :=
   eval_instantiate τ σ t
 
 end TermOn
@@ -58,10 +58,10 @@ inductive Derives {S : Nat → (Type s)} (T : Theory S) {X : Type u} : (TermOn S
 
 namespace Derives
 
-variable {T U : Equational.Theory S} {l r : Equational.TermOn S X}
+variable {T U : UniversalAlgebra.Theory S} {l r : UniversalAlgebra.TermOn S X}
 
 /-- A proof remains valid after substituting terms in a new variable type. -/
-theorem subst (d : Equational.Derives T l r) (σ : X → (Equational.TermOn S Y)) : Equational.Derives T (Equational.TermOn.subst σ l) (Equational.TermOn.subst σ r) := by
+theorem subst (d : UniversalAlgebra.Derives T l r) (σ : X → (UniversalAlgebra.TermOn S Y)) : UniversalAlgebra.Derives T (UniversalAlgebra.TermOn.subst σ l) (UniversalAlgebra.TermOn.subst σ r) := by
   induction d with
   | axiom_ e τ =>
     rw [TermOn.subst_instantiate, TermOn.subst_instantiate]
@@ -71,7 +71,7 @@ theorem subst (d : Equational.Derives T l r) (σ : X → (Equational.TermOn S Y)
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
   | congr f _ ih => exact .congr f ih
 
-theorem mono (d : Equational.Derives T l r) (incl : ∀ ⦃m : Nat⦄, ∀ ⦃a b : Equational.Term S m⦄, (T m a b) → (U m a b)) : Equational.Derives U l r := by
+theorem mono (d : UniversalAlgebra.Derives T l r) (incl : ∀ ⦃m : Nat⦄, ∀ ⦃a b : UniversalAlgebra.Term S m⦄, (T m a b) → (U m a b)) : UniversalAlgebra.Derives U l r := by
   induction d with
   | axiom_ e τ => exact .axiom_ (incl e) τ
   | refl => exact .refl _
@@ -81,7 +81,7 @@ theorem mono (d : Equational.Derives T l r) (incl : ∀ ⦃m : Nat⦄, ∀ ⦃a 
 
 /-- Every derivation is valid under every valuation in every model,
 independently of the universes of the signature, variables and carrier. -/
-theorem sound (d : Equational.Derives T l r) (a : Equational.Model T A) (ρ : X → A) : (@Equational.TermOn.eval _ _ A (Equational.Model.ops a) ρ l) = (@Equational.TermOn.eval _ _ A (Equational.Model.ops a) ρ r) := by
+theorem sound (d : UniversalAlgebra.Derives T l r) (a : UniversalAlgebra.Model T A) (ρ : X → A) : (@UniversalAlgebra.TermOn.eval _ _ A (UniversalAlgebra.Model.ops a) ρ l) = (@UniversalAlgebra.TermOn.eval _ _ A (UniversalAlgebra.Model.ops a) ρ r) := by
   letI := a.ops
   induction d with
   | axiom_ e τ =>
@@ -94,4 +94,4 @@ theorem sound (d : Equational.Derives T l r) (a : Equational.Model T A) (ρ : X 
 
 end Derives
 
-end Equational
+end UniversalAlgebra

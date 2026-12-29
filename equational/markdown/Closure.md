@@ -4,7 +4,7 @@ Every theorem applies to any signature and any set of identities.
 The image argument only needs to lift a finite tuple of variables, so even
 for an infinite theory it needs no choice principle.
 
-### Names in `Equational`
+### Names in `UniversalAlgebra`
 
 **Setting.** Let $S$ be a signature, let $T$ be a theory of signature $S$, let $A$ be a set and let $B$ be a set.
 
@@ -206,4 +206,4 @@ def image (a : Model T A) (ops : Ops S B) (h : A → B)
 
 *End of* `Model`
 
-*End of* `Equational`
+*End of* `UniversalAlgebra`
