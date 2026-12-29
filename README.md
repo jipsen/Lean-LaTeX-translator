@@ -22,7 +22,7 @@ The two tools are separate and each has its own table of words and symbols: `equ
 
 ## Running it
 
-You need Lean 4.34.0 (`lean` on the PATH) and, for PDFs, `pdflatex`.
+You need Lean (`lean` on the PATH) and, for PDFs, `pdflatex`. The Mathlib tool was run with Lean 4.34.0, the Equational tool with Lean 4.37.1.
 
 ### Files that use Mathlib
 
@@ -37,7 +37,7 @@ Use a Mathlib checkout at commit `5ed2965` with the modules you import already b
 
 ### Files of the Equational library
 
-The library pins Lean 4.37.1. The tool was run with Lean 4.34.0, so set the library's `lean-toolchain` file to `leanprover/lean4:v4.34.0` in a separate copy and build that. Then, in the folder that contains `Equational/`:
+The tool is for version 0.15.0 of the library, with the Lean version that it pins, 4.37.1. Build the library with `lake build`. Then, in the folder that contains `Equational/`:
 
     export LEAN_PATH=$PWD/.lake/build/lib/lean
     T=/path/to/this/repository/equational/tool

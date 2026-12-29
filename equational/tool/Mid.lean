@@ -461,7 +461,8 @@ def letPart (b : Bn) : P String := do
     if let .sort s := r then
       if s == "Prop" then if let .voc "quasiIds" "" _ [x] := i then return ← be ((if one then "a set" else "sets") ++ " of quasi-identities over " ++ (← math x))
       if s == "Prop" then return ← be ((if one then "a property" else "properties") ++ " of elements of " ++ (← math i))
-      if i == .voc "Nats" "" none [] then return ← be ((if one then "a signature" else "signatures") ++ (← univMark s))
+      -- `S`, but not `Atom : Nat → Type u`, which is a family
+      if i == .voc "Nats" "" none [] && b.bd.names.all (·.length ≤ 3) then return ← be ((if one then "a signature" else "signatures") ++ (← univMark s))
       if i.simple then return ← be ((if one then "a family" else "families") ++ " of sets indexed by " ++ (← math i) ++ (← univMark s))
     if let .bin "→" b (.sort "Prop") := r then if i == b then return ← be ((if one then "a relation" else "relations") ++ " on " ++ (← math i))
     let tuple := match i with | .voc "Below" .. => true | _ => false
@@ -506,9 +507,11 @@ name of the constant stays there. -/
 def lhsNamed (lhs : Tm) : Option String := match lhs with
   | .voc m "" _ _ => (rowM m).bind fun r => if namedHere.contains m then some (lastPart r.const.toString) else none
   | _ => none
-where namedHere : List String := ["asFact", "algSig", "algStr", "pomStr", "resPomStr", "strPom", "ordRed", "asDown", "strOps", "envelopeOf", "asTermEl",
-    "eqsAsQuasi", "termToInv", "invToTerm", "rawCon", "conTheory", "subQTheory", "extMods", "subQGen", "relVarGen", "radCg", "quasiAgree", "zigzagCon",
-    "sameCon", "isoOf", "sameHom", "classHom", "freeAlgebra", "invPush", "condVal", "theoryPart", "varCons"]
+where namedHere : List String := ["asFact", "algSig", "algStr", "ordRed", "asDown", "strOps", "envelopeOf", "asTermEl",
+    "eqsAsQuasi", "rawCon", "conTheory", "subQTheory", "extMods", "subQGen", "relVarGen", "radCg", "quasiAgree", "zigzagCon",
+    "sameCon", "isoOf", "sameHom", "classHom", "freeAlgebra", "invPush", "condVal", "theoryPart", "varCons", "closGen", "termVar", "termApp"]
+-- each of these names has a row
+#guard lhsNamed.namedHere.all fun m => (rowM m).isSome
 /-- the left side with the name of the constant -/
 def namedTex (lhs : Tm) (n : String) : P String := do
     let t ← lhs.tex

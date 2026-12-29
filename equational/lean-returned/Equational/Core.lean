@@ -12,15 +12,41 @@ universe s u v w
 class Ops (S : Nat → (Type s)) (A : Type u) where
   act : ∀ {n : Nat}, (S n) → ((Fin n) → A) → A
 
-inductive Term (S : Nat → (Type s)) (m : Nat) where
-  | var (x : Fin m)
-  | app {n : Nat} (f : S n) (args : (Fin n) → (Term S m))
+/-- Finitary syntax on arbitrary generators; finite contexts are a specialization. -/
+inductive TermOn (S : Nat → (Type s)) (X : Type u) where
+  | var (x : X)
+  | app {n : Nat} (f : S n) (args : (Fin n) → (TermOn S X))
+
+abbrev Term (S : Nat → (Type s)) (m : Nat) :=
+  TermOn S (Fin m)
+
+namespace Term
+
+abbrev var {S : Nat → (Type s)} {m : Nat} (x : Fin m) : Equational.Term S m :=
+  Equational.TermOn.var x
+
+abbrev app {S : Nat → (Type s)} {m n : Nat} (f : S n) (args : (Fin n) → (Equational.Term S m)) : Equational.Term S m :=
+  Equational.TermOn.app f args
+
+end Term
+
+namespace TermOn
+
+variable {S : Nat → (Type s)} {X : Type u} {A : Type v}
+
+instance ops : Equational.Ops S (Equational.TermOn S X) where
+  act := app
+
+def eval [Equational.Ops S A] (ρ : X → A) : (Equational.TermOn S X) → A
+  | var x => ρ x
+  | app f ts => Equational.Ops.act f (fun j => eval ρ (ts j))
+
+end TermOn
 
 variable {S : Nat → (Type s)} {m : Nat} {A : Type u} {B : Type v}
 
-def eval [Ops S A] (ρ : (Fin m) → A) : (Term S m) → A
-  | Term.var x => ρ x
-  | Term.app f ts => Ops.act f (fun j => eval ρ (ts j))
+abbrev eval [Ops S A] (ρ : (Fin m) → A) : (Term S m) → A :=
+  TermOn.eval ρ
 
 -- T m l r says that l = r in m variables is an axiom of T.
 
@@ -39,13 +65,14 @@ def Preserves (S : Nat → (Type s)) [Ops S A] [Ops S B] (h : A → B) : Prop :=
 
 variable [Ops S A] [Ops S B]
 
--- The only induction on syntax. It applies to every product projection.
-
-theorem map_eval (h : A → B) (hh : Preserves S h) (ρ : (Fin m) → A) (t : Term S m) : (h (eval ρ t)) = (eval (h ∘ ρ) t) := by
+/-- Evaluation commutes with every operation-preserving map. -/
+theorem TermOn.map_eval {X : Type w} (h : A → B) (hh : Preserves S h) (ρ : X → A) (t : TermOn S X) : (h (TermOn.eval ρ t)) = (TermOn.eval (h ∘ ρ) t) := by
   induction t with
   | var => rfl
   | app f ts ih =>
-    exact (hh f (fun j => eval ρ (ts j))).trans (congrArg (Ops.act f) (funext ih))
+    exact (hh f (fun j => TermOn.eval ρ (ts j))).trans (congrArg (Ops.act f) (funext ih))
+
+theorem map_eval (h : A → B) (hh : Preserves S h) (ρ : (Fin m) → A) (t : Term S m) : (h (eval ρ t)) = (eval (h ∘ ρ) t) := TermOn.map_eval h hh ρ t
 
 -- After applying any homomorphism into a model, each axiom holds.
 -- For products, equality after every projection implies equality.

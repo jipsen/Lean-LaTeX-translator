@@ -69,7 +69,14 @@ def pathUp (env : Environment) (parent child : Name) : List String :=
 def isParentField (env : Environment) (c : Name) : Bool :=
   isStructure env c.getPrefix && (isSubobjectField? env c.getPrefix (Name.mkSimple c.getString!)).isSome
 /-- the constant that a type is built with, such as `Congruence` for `Congruence a` -/
-def structOf (ty : Expr) : MetaM (Option Name) := return (← instantiateMVars ty).consumeMData.getAppFn.constName?
+partial def structOf (ty : Expr) : MetaM (Option Name) := do
+  let ty := (← instantiateMVars ty).consumeMData
+  let some c := ty.getAppFn.constName? | return none
+  if isStructure (← getEnv) c then return some c
+  -- `FCon S` is short for `InvCon (omegaTerms S)`; for `Cut P`, a set `{x // …}`, see `finish` below
+  if let some ty' ← unfoldDefinition? ty then
+    if let some k ← structOf ty' then if isStructure (← getEnv) k && k != ``Subtype then return some k
+  return some c
 
 /-- a type or term that Lean worked out, as a term with words; fails where there are none -/
 partial def ofExpr (e : Expr) : MetaM Tm := do
@@ -122,7 +129,7 @@ partial def ofExpr (e : Expr) : MetaM Tm := do
     let kinds := info.paramInfo.map (·.binderInfo)
     let as ← (args.toList.zipIdx.filter fun (_, i) => (kinds[i]?.map (·.isExplicit)).getD true).mapM fun (a, _) => ofExpr a
     let names := (← getConstInfo c).type.getForallBinderNames
-    -- a function in a structure, such as a homomorphism, applied to an element
+    -- a function in a structure, such as a homomorphism, applied to an element. Only `Generated.lean` needs this.
     if c == `Equational.Hom.toFun && args.size > 7 then return .app (← ofExpr args[6]!) (← (args.toList.drop 7).mapM ofExpr)
     -- first the rows that name the model, then the short ones
     let mine := rows.filter fun r => !r.isVar && r.const == privateToUserName c
@@ -703,7 +710,7 @@ def declItem (stx : Syntax) : M Item := do
   if programTypes ci.type then throw "part of a program that writes Lean declarations"
   let i : DI := { d, full, base := fun kind body => { kind, name := short.toString, attr, priv := vis != "", doc, body } }
   -- `deriving`, the last part of a type or definition
-  let last ← textOf (d.getArgs.back?.getD .missing)
+  let last ← textOf ((d.getArgs.find? (·.isOfKind ``Parser.Command.optDeriving)).getD (d.getArgs.back?.getD .missing))
   let deriv := if last.startsWith "deriving" then (last.drop 8).trimAscii.toString else ""
   let i := { i with base := fun kind body => { i.base kind body with deriv } }
   withReader (fun c => { c with cur := full }) do
@@ -750,7 +757,9 @@ def command (stx : Syntax) : M (Item) := do
   | ``Parser.Command.end => return { body := .scope "end" (←textOf stx[1]) }
   | ``Parser.Command.open | ``Parser.Command.universe => return { body := .cmd src }
   | ``Parser.Command.variable =>
-    try return { body := .setting (← stx[1].getArgs.toList.flatMapM bn) }
+    -- the binders come last; Lean 4.37 has a place for `public` or `private` before the word
+    if stx.getNumArgs > 2 && !stx[0].isNone then return { body := .code "a variable line with a visibility" src }
+    try return { body := .setting (← stx.getArgs.back!.getArgs.toList.flatMapM bn) }
     catch e => return { body := .code e src }
   | ``Parser.Command.declaration =>
     try declItem stx

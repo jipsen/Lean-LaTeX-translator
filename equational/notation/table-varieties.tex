@@ -14,7 +14,6 @@
 \srow{$\axVars{a}$}{\texttt{Theory.Axiom.arity a}}
 \srow{$\axLeft{a}$}{\texttt{Theory.Axiom.lhs a}}
 \srow{$\axRight{a}$}{\texttt{Theory.Axiom.rhs a}}
-\srow{$\clHSP{K}$}{\texttt{HSP K}}
 \row{in words}{\texttt{Stable K}}{the class $K$ is closed under $\mathrm{H}$, $\mathrm{S}$ and $\mathrm{P}$}
 \srow{$\relFree{K}{X}$}{\texttt{relativelyFree K X}}
 \srow{$\finFrees{T}$}{\texttt{finiteFree T}}
@@ -38,9 +37,6 @@
 \row{$\termCons{S}$}{\texttt{FCon S}}{a fully invariant congruence on terms over $S$}
 \srow{$\omegaTm{S}$}{\texttt{omegaTerms S}}
 \row{$\invToCon{\theta}$}{\texttt{InvCon.toCongruence $\theta$}}{not shown}
-\row{$\termToCon{\theta}$}{\texttt{FCon.toCongruence $\theta$}}{not shown}
-\row{$\termToInv{c}$}{\texttt{FCon.inv c}}{not shown}
-\row{$\invToTerm{c}$}{\texttt{InvCon.term c}}{not shown}
 \srow{$\varTermCon{V}$}{\texttt{Variety.fcon V}}
 \srow{$\thTermCon{T}$}{\texttt{EqTheory.fcon T}}
 \srow{$\conIds{\theta}$}{\texttt{FCon.identities $\theta$}}
@@ -51,7 +47,6 @@
 \srow{$\invCgPair{a}{x}{y}$}{\texttt{InvCon.principal a x y}}
 \srow{$\invCgList{a}{L}$}{\texttt{InvCon.ofPairs a L}}
 \srow{$\CgList{a}{L}$}{\texttt{Congruence.ofPairs a L}}
-\srow{$\termConMeet{P}$}{\texttt{FCon.intersection P}}
 \srow{$\invConMeet{P}$}{\texttt{InvCon.intersection P}}
 \srow{$\termDiag{S}$}{\texttt{FCon.diagonal S}}
 \srow{$\padded{\sigma}{t}{i}$}{\texttt{FCon.extend $\sigma$ t i}}
@@ -63,10 +58,10 @@
 \row{in words}{\texttt{InvCon.QuotientStable $\theta$ d}}{the quotient of $d$ by $\theta$ is fully invariant}
 \srow{$\quoOfEnd{\theta}{f}$}{\texttt{InvCon.descend $\theta$ f}}
 \row{$\pairBases{C}{A}$}{\texttt{PairBasis C A}}{a presentation of $C$ by pairs from $A$}
-\srow{$\pairRel{B}{c}{x}{y}$}{\texttt{PairBasis.rel B c x y}}
-\srow{$\pairGen{B}{L}$}{\texttt{PairBasis.gen B L}}
-\srow{$\pairPiece{B}{c}{p}$}{\texttt{PairBasis.pieces B c p}}
-\row{in words}{\texttt{PairBasis.Supports B}}{every pair in a join of $B$ lies in a finite join}
+\srow{$\hasFact{B}{c}{p}$}{\texttt{FactBasis.has B c p}}
+\srow{$\factGen{B}{L}$}{\texttt{FactBasis.gen B L}}
+\srow{$\factPiece{B}{c}{p}$}{\texttt{FactBasis.pieces B c p}}
+\row{in words}{\texttt{FactBasis.Supports B}}{every fact in a join of $B$ lies in a finite join}
 \srow{$\conPairs{a}$}{\texttt{Congruence.basis a}}
 \srow{$\invPairs{a}$}{\texttt{InvCon.basis a}}
 \grp{Quasivarieties}
@@ -182,3 +177,19 @@
 \srow{$\initialMap{a}$}{\texttt{Free.initialMap a}}
 \srow{$\reprModel{R}{a}$}{\texttt{Representation.toModel R a}}
 \srow{$\reprValid{R}{p}{q}$}{\texttt{Representation.Valid R p q}}
+\grp{Shared foundations of version 0.15.0}
+\row{$\posClauses{F}$}{\texttt{PositiveClause F}}{a positive clause with atoms from $F$}
+\row{in words}{\texttt{PositiveClause.Holds c A s}}{$c$ holds in $A$ with the truth of atoms given by $s$}
+\row{in words}{\texttt{CompleteOrder.CMI c}}{the element $c$ is completely meet irreducible}
+\row{$\factBases{C}{F}$}{\texttt{FactBasis C F}}{a presentation of $C$ by facts from $F$}
+\srow{$\conFacts{T}{A}$}{\texttt{Con.basis T A}}
+\row{$\closOps{X}$}{\texttt{PredicateClosure X}}{a closure operator on the subsets of $X$}
+\srow{$\closAt{C}{a}{x}$}{\texttt{C.cl a x}}
+\row{$\closedSets{C}$}{\texttt{C.Closed}}{a closed set of $C$}
+\srow{$\closGen{C}{a}$}{\texttt{C.generate a}}
+\srow{$\closOf{P}{h}$}{\texttt{ofIntersections P h}}
+\srow{$\polClos{R}$}{\texttt{Polarity.closure R}}
+\row{$\identities{S}$}{\texttt{Identity S}}{an identity over $S$}
+\row{$\satIds{S}$}{\texttt{satisfaction S}}{satisfaction, as a polarity}
+\row{$\clToHorn{c}$, $\eqnToHorn{e}$, $\thToHorn{T}$, $\conToHorn{d}$}{\texttt{toHorn, toAtom, toTheory}}{the same as a Horn clause, atomic formula, set of Horn clauses, congruence}
+\row{$\clOfHorn{c}$, $\eqnOfHorn{a}$, $\conOfHorn{d}$}{\texttt{fromHorn, fromAtom}}{back to equations}

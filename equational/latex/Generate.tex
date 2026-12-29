@@ -15,7 +15,7 @@ import Equational.DerivePresented
 import Equational.DeriveFree
 import Equational.DeriveAlgebra
 import Equational.Reflect
-import Equational.Bridge
+import Equational.ElabSupport
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -28,26 +28,8 @@ The products below use the same generic theorem for every generated theory.
 \leannamespace{Equational.Generate}
 
 \begin{leancommand}
-open Lean Elab Command Parser.Term Reflect
+open Lean Elab Command Parser.Term Reflect ElabSupport
 \end{leancommand}
-
-\begin{leannosentence}
-\leanwhy{part of a program that writes Lean declarations}
-\end{leannosentence}
-\begin{leansource}
-private def numeral (i : Nat) : Lean.Term := ⟨Syntax.mkNumLit (toString i)⟩
-\end{leansource}
-
-\begin{leannosentence}
-\leanwhy{part of a program that writes Lean declarations}
-\end{leannosentence}
-\begin{leansource}
-private def tuple (xs : Array Lean.Term) : CommandElabM Lean.Term := do
-  let mut v ← `(Equational.nil)
-  for x in xs.reverse do
-    v ← `(Equational.cons $x $v)
-  return v
-\end{leansource}
 
 \begin{leannosentence}
 \leanwhy{a modifier with no place in the format}
@@ -141,19 +123,6 @@ private def forward (cls : Name) (p : Presentation) : CommandElabM Unit := do
     laws := @Equational.Models.mk _ _ _ ($toOps c) $holds))
 \end{leansource}
 
-\begin{leannosentence}
-\leanwhy{part of a program that writes Lean declarations}
-\end{leannosentence}
-\begin{leansource}
-private def abstractArgs (arity : Nat) (mkBody : Lean.Term → CommandElabM Lean.Term) :
-    CommandElabM Lean.Term := do
-  let xs ← (Array.range arity).mapM fun _ => mkIdent <$> liftCoreM (mkFreshUserName `x)
-  let v ← tuple (xs.map fun x => ⟨x.raw⟩)
-  let body ← mkBody v
-  if xs.isEmpty then return body
-  `(@fun $xs* => $body)
-\end{leansource}
-
 \begin{leanremark}[style={line}]
 Curry the model's interpretation into fields. Instantiate the semantic
 equations on a tuple of variables, then push evaluation through each tuple.
@@ -175,7 +144,7 @@ private def backward (cls : Name) (p : Presentation) : CommandElabM Unit := do
     let ax := mkCIdent (cls ++ `Law ++ law.field)
     let rhs ← abstractArgs law.arity fun v => `(by
       have h := @Equational.Models.holds _ _ _ M.ops M.laws _ _ _ $ax $v
-      simp only [Equational.eval, Equational.eval_cons, Equational.eval_nil] at h
+      simp only [Equational.eval, Equational.TermOn.eval, Equational.Term.var, Equational.Term.app, Equational.eval_cons, Equational.eval_nil] at h
       exact h)
     fs := fs.push (← `(structInstField| $field:ident := $rhs))
   let ofId := mkIdent (cls ++ `ofModel)
