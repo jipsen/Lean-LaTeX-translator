@@ -35,6 +35,8 @@
 \newcommand{\leanhypi}[2]{\leanhyp{#2}}
 \newcommand{\leangives}[1]{This gives #1}
 \newcommand{\leanname}[1]{\leantag{#1}}
+% the words of a phrase that a linked document makes clickable, see links.sty; \leansym in words.sty does this for symbols
+\newcommand{\leanword}[2]{#2}
 \newcommand{\leancite}[2]{#1~\ref{lean:\leanunit:\detokenize{#2}}}
 \newcommand{\leansketch}[1]{\ifleansketches\par\nobreak\noindent{\small\color{black!65}\textit{Proof sketch.} #1\par}\fi}
 % what the format keeps and the page does not show: kinds of brackets and universes

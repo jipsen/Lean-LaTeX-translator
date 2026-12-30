@@ -1,0 +1,37 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{links}[2026/12/29 links from symbols, words and proofs to definitions and lemmas]
+% Load it after twoway.sty. The targets are set by the file that ToLinked.lean writes.
+\RequirePackage{twoway}
+\definecolor{leansymcolor}{rgb}{0.05,0.10,0.45}
+\definecolor{leanextcolor}{rgb}{0.10,0.35,0.30}
+\hypersetup{linkcolor=blue!60!black,urlcolor=leanextcolor,bookmarksnumbered,bookmarksopenlevel=1}
+\renewcommand{\theleanitem}{\thesection.\arabic{leanitem}}
+\renewcommand{\theHleanitem}{\thesection.\arabic{leanitem}}
+\counterwithin*{leanitem}{section}
+% \leantarget{row}{\hyperlink{leanitem.3.4}} or {\href{url}}: where a symbol or phrase leads
+\newcommand{\leantarget}[2]{\expandafter\def\csname lean@at@#1\endcsname{#2}}
+\newcommand{\lean@go}[2]{\begingroup\def\@linkcolor{leansymcolor}\def\@urlcolor{leanextcolor}\csname lean@at@#1\endcsname{#2}\endgroup}
+\renewcommand{\leansym}[3]{\ifcsname lean@at@#1\endcsname\csname lean@k@#2\endcsname{\lean@go{#1}{#3}}\else#3\fi}
+\def\lean@k@ord#1{{#1}}\def\lean@k@rel{\mathrel}\def\lean@k@bin{\mathbin}\def\lean@k@op{\mathop}
+\renewcommand{\leanword}[2]{\ifcsname lean@at@#1\endcsname\lean@go{#1}{#2}\else#2\fi}
+% \leanitem{Lemma}{3.4}, \leanext{url}{name}
+\newcommand{\leanitemlink}[2]{\hyperlink{leanitem.#2}{#1~#2}}
+% the items have numbers as targets; names may occur twice in a file
+\renewcommand{\lean@lab}[1]{}
+\newcommand{\leannum}[1]{\hyperlink{leanitem.#1}{#1}}
+\newcommand{\leanext}[2]{\begingroup\footnotesize\href{#1}{\ttfamily\detokenize{#2}}\endgroup}
+\newcommand{\leanuses}[1]{\par\nobreak\noindent{\footnotesize\color{black!65}\textsc{uses}\enspace #1\par}}
+\newcommand{\leanalso}[1]{\par\nobreak\noindent{\footnotesize\color{black!65}\textsc{also uses}\enspace #1\par}}
+\newcommand{\leanusedby}[1]{\par\nobreak\noindent{\footnotesize\color{black!65}\textsc{used by}\enspace #1\par}}
+\renewcommand{\leansketch}[1]{\par\nobreak\noindent{\footnotesize\color{black!65}\textit{Proof sketch.} #1\par}}
+\newcommand{\leanfrom}[2]{{\footnotesize\color{black!65}From \href{#1}{\ttfamily #2}, printed by Lean\par}}
+\newcommand{\leanguide}{\noindent\begingroup\small\color{black!75}How to read the links. A symbol or a phrase leads to its definition.
+  {\color{blue!60!black}Blue} stays in this document, {\color{leanextcolor}green} opens the Lean source of the library.
+  Under each item, \textsc{uses} lists the results and definitions that its proof or definition needs and that are not linked in the text above it.
+  A definition that is only part of another one in the item is left out;
+  \textsc{used by} lists the items of this document that need it. Both are read from the proofs that Lean has checked.\par\endgroup}
+% an item that is used very often: its list is at the end
+\newcommand{\leanmany}[2]{\par\nobreak\noindent{\footnotesize\color{black!65}\textsc{used by}\enspace\hyperlink{leanmany.#1}{#2 items, listed at the end}\par}}
+\newcommand{\leanentry}[4]{\par\medskip\noindent\Hy@raisedlink{\hypertarget{leanmany.#1}{}}\textbf{#2}\hfill\leantag{#3}\par\nobreak\noindent{\footnotesize #4\par}}
+% no page break between a comment and its statement
+\renewcommand{\leandoc}[1]{\ifleandocs{\par\noindent\footnotesize\color{black!65}\ignorespaces#1\par}\nobreak\noindent\fi\ignorespaces}

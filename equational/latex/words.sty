@@ -1,86 +1,87 @@
 % Made from Voc.lean. Change the table there, not this file.
 \ProvidesPackage{words}
-\newcommand{\Nats}[1]{\mathbb{N}}
-\newcommand{\Bools}[1]{\mathrm{Bool}}
-\newcommand{\EmptySet}[1]{\varnothing}
-\newcommand{\TrueP}[1]{\mathrm{true}}
-\newcommand{\FalseP}[1]{\mathrm{false}}
-\newcommand{\Below}[1]{\mathbb{N}_{<#1}}
+\providecommand{\leansym}[3]{#3}
+\newcommand{\Nats}[1]{\leansym{Nats}{ord}{\mathbb{N}}}
+\newcommand{\Bools}[1]{\leansym{Bools}{ord}{\mathrm{Bool}}}
+\newcommand{\EmptySet}[1]{\leansym{EmptySet}{ord}{\varnothing}}
+\newcommand{\TrueP}[1]{\leansym{TrueP}{ord}{\mathrm{true}}}
+\newcommand{\FalseP}[1]{\leansym{FalseP}{ord}{\mathrm{false}}}
+\newcommand{\Below}[1]{\leansym{Below}{ord}{\mathbb{N}}_{<#1}}
 \newcommand{\Succ}[1]{#1+1}
 \newcommand{\NoTuple}[1]{\langle\rangle}
 \newcommand{\Front}[2]{\langle #1,#2\rangle}
-\newcommand{\ProjL}[1]{\pi_1}
-\newcommand{\ProjR}[1]{\pi_2}
+\newcommand{\ProjL}[1]{\leansym{ProjL}{ord}{\pi}_1}
+\newcommand{\ProjR}[1]{\leansym{ProjR}{ord}{\pi}_2}
 \newcommand{\SubtypeOf}[1]{\{x\mid #1(x)\}}
 \newcommand{\Incl}[1]{#1}
-\newcommand{\InclFn}[1]{\iota}
-\newcommand{\Inhab}[1]{#1\ne\varnothing}
-\newcommand{\DecEq}[1]{\mathrm{DecEq}(#1)}
-\newcommand{\CoeFn}[2]{\mathrm{CoeFun}(#1,#2)}
-\newcommand{\Lists}[1]{\mathrm{List}(#1)}
+\newcommand{\InclFn}[1]{\leansym{Incl}{ord}{\iota}}
+\newcommand{\Inhab}[1]{#1\leansym{Inhab}{rel}{\ne}\varnothing}
+\newcommand{\DecEq}[1]{\leansym{DecEq}{ord}{\mathrm{DecEq}}(#1)}
+\newcommand{\CoeFn}[2]{\leansym{CoeFn}{ord}{\mathrm{CoeFun}}(#1,#2)}
+\newcommand{\Lists}[1]{\leansym{Lists}{ord}{\mathrm{List}}(#1)}
 \newcommand{\Length}[1]{|#1|}
 \newcommand{\Entry}[2]{#1_{#2}}
-\newcommand{\Pairw}[2]{\mathrm{Pairwise}(#1,#2)}
-\newcommand{\Equiv}[1]{\mathrm{Eq}(#1)}
+\newcommand{\Pairw}[2]{\leansym{Pairw}{ord}{\mathrm{Pairwise}}(#1,#2)}
+\newcommand{\Equiv}[1]{\leansym{Equiv}{ord}{\mathrm{Eq}}(#1)}
 \newcommand{\Related}[3]{#2\mathrel{#1}#3}
-\newcommand{\Classes}[2][\cdot]{#1/#2}
+\newcommand{\Classes}[2][\cdot]{#1\leansym{Classes}{ord}{/}#2}
 \newcommand{\ClassOfElt}[2]{[#2]_{#1}}
 \newcommand{\LiftFn}[3]{\overline{#1}(#3)}
-\newcommand{\BTrue}[1]{\mathrm{true}}
-\newcommand{\standard}[1]{\mathrm{std}}
-\newcommand{\AnyIn}[2]{\mathrm{any}_{#1}(#2)}
+\newcommand{\BTrue}[1]{\leansym{BTrue}{ord}{\mathrm{true}}}
+\newcommand{\standard}[1]{\leansym{standard}{ord}{\mathrm{std}}}
+\newcommand{\AnyIn}[2]{\leansym{AnyIn}{ord}{\mathrm{any}}_{#1}(#2)}
 \newcommand{\Filter}[2]{[\,#2\mid #1\,]}
-\newcommand{\FlatMap}[2]{\textstyle\bigcup_{#2}(#1)}
-\newcommand{\OpsOn}[2]{\mathrm{Ops}_{#1}(#2)}
+\newcommand{\FlatMap}[2]{\textstyle\leansym{FlatMap}{op}{\bigcup}_{#2}(#1)}
+\newcommand{\OpsOn}[2]{\leansym{OpsOn}{ord}{\mathrm{Ops}}_{#1}(#2)}
 \newcommand{\act}[2]{#1(#2)}
 \newcommand{\actIn}[3]{#2^{#1}(#3)}
-\newcommand{\Terms}[2]{\mathrm{Tm}_{#1}(#2)}
-\newcommand{\termVar}[1]{\mathsf{x}_{#1}}
+\newcommand{\Terms}[2]{\leansym{Terms}{ord}{\mathrm{Tm}}_{#1}(#2)}
+\newcommand{\termVar}[1]{\leansym{termVar}{ord}{\mathsf{x}}_{#1}}
 \newcommand{\termApp}[2]{#1(#2)}
 \newcommand{\eval}[2]{#2(#1)}
 \newcommand{\evalIn}[3]{#3^{#1}(#2)}
-\newcommand{\Theories}[1]{\mathrm{Th}(#1)}
-\newcommand{\Axm}[4]{(#3\approx #4)\in #1}
-\newcommand{\Sat}[2]{#2\models #1}
-\newcommand{\SatWith}[3]{(#2,#3)\models #1}
-\newcommand{\Pres}[2]{#2\text{ preserves }#1}
-\newcommand{\PresIn}[4]{#4\text{ preserves }#1}
-\newcommand{\PresWith}[4]{#4\text{ preserves }#1}
-\newcommand{\prodOf}[2]{#1\times #2}
-\newcommand{\piOf}[1]{\textstyle\prod(#1)}
-\newcommand{\Mod}[2]{\mathrm{Mod}_{#1}(#2)}
-\newcommand{\opsOf}[1]{\mathrm{ops}(#1)}
-\newcommand{\modProd}[2]{#1\times #2}
-\newcommand{\modPi}[1]{\textstyle\prod(#1)}
+\newcommand{\Theories}[1]{\leansym{Theories}{ord}{\mathrm{Th}}(#1)}
+\newcommand{\Axm}[4]{(#3\leansym{Axm}{rel}{\approx} #4)\in #1}
+\newcommand{\Sat}[2]{#2\leansym{Sat}{rel}{\models} #1}
+\newcommand{\SatWith}[3]{(#2,#3)\leansym{SatWith}{rel}{\models} #1}
+\newcommand{\Pres}[2]{#2\leansym{Pres}{ord}{\text{ preserves }}#1}
+\newcommand{\PresIn}[4]{#4\leansym{PresIn}{ord}{\text{ preserves }}#1}
+\newcommand{\PresWith}[4]{#4\leansym{PresWith}{ord}{\text{ preserves }}#1}
+\newcommand{\prodOf}[2]{#1\leansym{prodOf}{bin}{\times} #2}
+\newcommand{\piOf}[1]{\textstyle\leansym{piOf}{op}{\prod}(#1)}
+\newcommand{\Mod}[2]{\leansym{Mod}{ord}{\mathrm{Mod}}_{#1}(#2)}
+\newcommand{\opsOf}[1]{\leansym{opsOf}{ord}{\mathrm{ops}}(#1)}
+\newcommand{\modProd}[2]{#1\leansym{modProd}{bin}{\times} #2}
+\newcommand{\modPi}[1]{\textstyle\leansym{modPi}{op}{\prod}(#1)}
 \newcommand{\modSub}[3]{#1|_{#2}}
 \newcommand{\modImage}[5]{#3[#1]}
-\newcommand{\Repr}[2]{\mathrm{Rep}(#1,#2)}
+\newcommand{\Repr}[2]{\leansym{Repr}{ord}{\mathrm{Rep}}(#1,#2)}
 \newcommand{\nilT}[1]{\langle\rangle}
 \newcommand{\consT}[2]{\langle #1,#2\rangle}
-\newcommand{\ClosedP}[2]{#2\text{ is closed}}
-\newcommand{\ClosedIn}[3]{#3\text{ is closed}}
-\newcommand{\restr}[2][\cdot]{\mathrm{ops}_{#1}}
-\newcommand{\Homs}[2]{\mathrm{Hom}(#1,#2)}
+\newcommand{\ClosedP}[2]{#2\leansym{ClosedP}{ord}{\text{ is closed}}}
+\newcommand{\ClosedIn}[3]{#3\leansym{ClosedIn}{ord}{\text{ is closed}}}
+\newcommand{\restr}[2][\cdot]{\leansym{restr}{ord}{\mathrm{ops}}_{#1}}
+\newcommand{\Homs}[2]{\leansym{Homs}{ord}{\mathrm{Hom}}(#1,#2)}
 \newcommand{\fnOf}[1]{#1}
-\newcommand{\after}[2]{#1\circ #2}
-\newcommand{\idOf}[1]{\mathrm{id}_{#1}}
-\newcommand{\kerOf}[1]{\ker(#1)}
+\newcommand{\after}[2]{#1\leansym{after}{bin}{\circ} #2}
+\newcommand{\idOf}[1]{\leansym{idOf}{ord}{\mathrm{id}}_{#1}}
+\newcommand{\kerOf}[1]{\leansym{kerOf}{ord}{\ker}(#1)}
 \newcommand{\factorOf}[1]{\bar{#1}}
-\newcommand{\AlgCat}[1]{\mathrm{Cat}(#1)}
-\newcommand{\Algs}[1]{\mathrm{Mod}(#1)}
-\newcommand{\AlgHoms}[2]{\mathrm{Hom}(#1,#2)}
-\newcommand{\algCat}[1]{\mathbf{Alg}(#1)}
+\newcommand{\AlgCat}[1]{\leansym{AlgCat}{ord}{\mathrm{Cat}}(#1)}
+\newcommand{\Algs}[1]{\leansym{Algs}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\AlgHoms}[2]{\leansym{AlgHoms}{ord}{\mathrm{Hom}}(#1,#2)}
+\newcommand{\algCat}[1]{\leansym{algCat}{ord}{\mathbf{Alg}}(#1)}
 \newcommand{\carrierOf}[1]{|#1|}
-\newcommand{\modelOf}[1]{\mathbf{m}(#1)}
-\newcommand{\algProd}[2]{#1\times #2}
-\newcommand{\algFst}[2]{\pi_1^{#1,#2}}
-\newcommand{\algSnd}[2]{\pi_2^{#1,#2}}
+\newcommand{\modelOf}[1]{\leansym{modelOf}{ord}{\mathbf{m}}(#1)}
+\newcommand{\algProd}[2]{#1\leansym{algProd}{bin}{\times} #2}
+\newcommand{\algFst}[2]{\leansym{algFst}{ord}{\pi}_1^{#1,#2}}
+\newcommand{\algSnd}[2]{\leansym{algSnd}{ord}{\pi}_2^{#1,#2}}
 \newcommand{\algPair}[2]{\langle #1,#2\rangle}
-\newcommand{\algPi}[1]{\textstyle\prod #1}
-\newcommand{\algProj}[2]{\pi_{#2}^{#1}}
+\newcommand{\algPi}[1]{\textstyle\leansym{algPi}{op}{\prod} #1}
+\newcommand{\algProj}[2]{\leansym{algProj}{ord}{\pi}_{#2}^{#1}}
 \newcommand{\algLift}[1]{\langle #1\rangle}
-\newcommand{\TermsOn}[2]{\mathrm{Tm}_{#1}(#2)}
-\newcommand{\genVar}[1]{\mathsf{x}_{#1}}
+\newcommand{\TermsOn}[2]{\leansym{TermsOn}{ord}{\mathrm{Tm}}_{#1}(#2)}
+\newcommand{\genVar}[1]{\leansym{genVar}{ord}{\mathsf{x}}_{#1}}
 \newcommand{\genVarAt}[1]{#1}
 \newcommand{\genApp}[2]{#1(#2)}
 \newcommand{\evalOn}[2]{#2(#1)}
@@ -88,191 +89,191 @@
 \newcommand{\evalOnWith}[4]{#4^{#2}(#3)}
 \newcommand{\subst}[2]{#2[#1]}
 \newcommand{\inst}[2]{#2[#1]}
-\newcommand{\Proves}[3]{#1\vdash #2\approx #3}
-\newcommand{\closureOf}[1]{\mathrm{Cn}(#1)}
-\newcommand{\Invt}[2]{#2\text{ is invariant}}
+\newcommand{\Proves}[3]{#1\leansym{Proves}{rel}{\vdash} #2\approx #3}
+\newcommand{\closureOf}[1]{\leansym{closureOf}{ord}{\mathrm{Cn}}(#1)}
+\newcommand{\Invt}[2]{#2\leansym{Invt}{ord}{\text{ is invariant}}}
 \newcommand{\fixHead}[4]{#2_{#4}}
 \newcommand{\descend}[4]{\overline{#2}(#4)}
-\newcommand{\Congs}[1]{\mathrm{Con}(#1)}
+\newcommand{\Congs}[1]{\leansym{Congs}{ord}{\mathrm{Con}}(#1)}
 \newcommand{\relOf}[1]{#1}
-\newcommand{\diag}[1]{\Delta_{#1}}
-\newcommand{\total}[1]{\nabla_{#1}}
-\newcommand{\meetAll}[2]{\textstyle\bigcap #2}
-\newcommand{\Cg}[2]{\mathrm{Cg}^{#1}(#2)}
-\newcommand{\Quo}[2][\cdot]{#1/#2}
-\newcommand{\quoOps}[1]{\mathrm{ops}/#1}
-\newcommand{\quoMod}[2][\cdot]{#1/#2}
-\newcommand{\quoFn}[1]{\nu_{#1}}
-\newcommand{\nat}[1]{\nu_{#1}}
+\newcommand{\diag}[1]{\leansym{diag}{ord}{\Delta}_{#1}}
+\newcommand{\total}[1]{\leansym{total}{ord}{\nabla}_{#1}}
+\newcommand{\meetAll}[2]{\textstyle\leansym{meetAll}{op}{\bigcap} #2}
+\newcommand{\Cg}[2]{\leansym{Cg}{ord}{\mathrm{Cg}}^{#1}(#2)}
+\newcommand{\Quo}[2][\cdot]{#1\leansym{Quo}{ord}{/}#2}
+\newcommand{\quoOps}[1]{\leansym{quoOps}{ord}{\mathrm{ops}}/#1}
+\newcommand{\quoMod}[2][\cdot]{#1\leansym{quoMod}{ord}{/}#2}
+\newcommand{\quoFn}[1]{\leansym{quoFn}{ord}{\nu}_{#1}}
+\newcommand{\nat}[1]{\leansym{nat}{ord}{\nu}_{#1}}
 \newcommand{\quoLift}[3]{\overline{#2}_{#1}}
-\newcommand{\noLaws}[1]{\varnothing_{#1}}
-\newcommand{\rawMod}[1]{\mathrm{raw}(#1)}
-\newcommand{\freeCong}[2]{{\equiv_{#1,#2}}}
-\newcommand{\FreeAlg}[2]{F_{#1}(#2)}
+\newcommand{\noLaws}[1]{\leansym{noLaws}{ord}{\varnothing}_{#1}}
+\newcommand{\rawMod}[1]{\leansym{rawMod}{ord}{\mathrm{raw}}(#1)}
+\newcommand{\freeCong}[2]{{\leansym{freeCong}{rel}{\equiv}_{#1,#2}}}
+\newcommand{\FreeAlg}[2]{\leansym{FreeAlg}{ord}{F}_{#1}(#2)}
 \newcommand{\classOf}[2]{[#2]_{#1}}
-\newcommand{\freeMod}[2]{\mathbf{F}_{#1}(#2)}
+\newcommand{\freeMod}[2]{\leansym{freeMod}{ord}{\mathbf{F}}_{#1}(#2)}
 \newcommand{\gen}[2]{\bar{#2}}
 \newcommand{\interp}[2]{\tilde{#2}^{#1}}
 \newcommand{\freeLift}[2]{\hat{#2}^{#1}}
-\newcommand{\Entl}[3]{#1\models #2\approx #3}
-\newcommand{\AxiomsOf}[1]{\mathrm{Ax}(#1)}
+\newcommand{\Entl}[3]{#1\leansym{Entl}{rel}{\models} #2\approx #3}
+\newcommand{\AxiomsOf}[1]{\leansym{AxiomsOf}{ord}{\mathrm{Ax}}(#1)}
 \newcommand{\onlyAx}[2]{#1_{#2}}
 \newcommand{\relPairs}[4]{#3\mathrel{[#2]_{#1}}#4}
-\newcommand{\relCong}[2]{{\equiv_{#1,#2}}}
-\newcommand{\PresAlg}[3][\cdot]{F_{#2}(#1)/#3}
-\newcommand{\presMod}[3][\cdot]{\mathbf{F}_{#2}(#1)/#3}
-\newcommand{\presAlg}[2]{\mathbf{P}_{#1}(#2)}
+\newcommand{\relCong}[2]{{\leansym{relCong}{rel}{\equiv}_{#1,#2}}}
+\newcommand{\PresAlg}[3][\cdot]{\leansym{PresAlg}{ord}{F}_{#2}(#1)/#3}
+\newcommand{\presMod}[3][\cdot]{\leansym{presMod}{ord}{\mathbf{F}}_{#2}(#1)/#3}
+\newcommand{\presAlg}[2]{\leansym{presAlg}{ord}{\mathbf{P}}_{#1}(#2)}
 \newcommand{\presClass}[3]{[#3]_{#1,#2}}
 \newcommand{\presGen}[3]{\bar{#3}}
-\newcommand{\Resp}[3]{#3\text{ respects }#1}
+\newcommand{\Resp}[3]{#3\leansym{Resp}{ord}{\text{ respects }}#1}
 \newcommand{\presLift}[4]{\hat{#3}^{#2}}
-\newcommand{\presEntl}[4]{#1,#2\models #3\approx #4}
-\newcommand{\ClassesOf}[1]{\mathrm{Cls}(#1)}
-\newcommand{\AlgOf}[1]{\mathrm{Alg}(#1)}
-\newcommand{\Varieties}[1]{\mathrm{Var}(#1)}
-\newcommand{\VarOf}[1]{\mathbb{V}(#1)}
-\newcommand{\genVariety}[1]{\mathbb{V}(#1)}
+\newcommand{\presEntl}[4]{#1,#2\leansym{presEntl}{rel}{\models} #3\approx #4}
+\newcommand{\ClassesOf}[1]{\leansym{ClassesOf}{ord}{\mathrm{Cls}}(#1)}
+\newcommand{\AlgOf}[1]{\leansym{AlgOf}{ord}{\mathrm{Alg}}(#1)}
+\newcommand{\Varieties}[1]{\leansym{Varieties}{ord}{\mathrm{Var}}(#1)}
+\newcommand{\VarOf}[1]{\leansym{VarOf}{ord}{\mathbb{V}}(#1)}
+\newcommand{\genVariety}[1]{\leansym{genVariety}{ord}{\mathbb{V}}(#1)}
 \newcommand{\membersOf}[1]{#1}
-\newcommand{\SIin}[2]{#2\in\mathrm{Si}(#1)}
-\newcommand{\FinGen}[1]{#1\text{ is finite}}
-\newcommand{\CDis}[1]{#1\text{ is congruence distributive}}
-\newcommand{\HSof}[2]{#1\in\mathbb{H}\mathbb{S}(#2)}
-\newcommand{\IsoTo}[2]{#1\cong #2}
-\newcommand{\Tables}[1]{\mathrm{Tab}(#1)}
-\newcommand{\algOf}[1]{\mathrm{alg}(#1)}
-\newcommand{\ChecksFor}[1]{\mathrm{Chk}(#1)}
-\newcommand{\testSI}[2]{\mathrm{si}(#1)}
-\newcommand{\secOf}[2]{\mathbb{H}\mathbb{S}(#1)}
-\newcommand{\familyOf}[1]{\mathcal{K}(#1)}
-\newcommand{\uniq}[2]{\mathrm{uniq}(#2)}
-\newcommand{\cands}[2]{\mathrm{cand}(#2)}
-\newcommand{\catal}[2]{\mathrm{cat}(#2)}
-\newcommand{\Catals}[1]{\mathrm{SICat}(#1)}
-\newcommand{\repsOf}[1]{\mathrm{reps}(#1)}
-\newcommand{\IndexOf}[1]{\mathrm{I}(#1)}
+\newcommand{\SIin}[2]{#2\leansym{SIin}{rel}{\in}\mathrm{Si}(#1)}
+\newcommand{\FinGen}[1]{#1\leansym{FinGen}{ord}{\text{ is finite}}}
+\newcommand{\CDis}[1]{#1\leansym{CDis}{ord}{\text{ is congruence distributive}}}
+\newcommand{\HSof}[2]{#1\leansym{HSof}{rel}{\in}\mathbb{H}\mathbb{S}(#2)}
+\newcommand{\IsoTo}[2]{#1\leansym{IsoTo}{ord}{\cong} #2}
+\newcommand{\Tables}[1]{\leansym{Tables}{ord}{\mathrm{Tab}}(#1)}
+\newcommand{\algOf}[1]{\leansym{algOf}{ord}{\mathrm{alg}}(#1)}
+\newcommand{\ChecksFor}[1]{\leansym{ChecksFor}{ord}{\mathrm{Chk}}(#1)}
+\newcommand{\testSI}[2]{\leansym{testSI}{ord}{\mathrm{si}}(#1)}
+\newcommand{\secOf}[2]{\leansym{secOf}{ord}{\mathbb{H}}\mathbb{S}(#1)}
+\newcommand{\familyOf}[1]{\leansym{familyOf}{ord}{\mathcal{K}}(#1)}
+\newcommand{\uniq}[2]{\leansym{uniq}{ord}{\mathrm{uniq}}(#2)}
+\newcommand{\cands}[2]{\leansym{cands}{ord}{\mathrm{cand}}(#2)}
+\newcommand{\catal}[2]{\leansym{catal}{ord}{\mathrm{cat}}(#2)}
+\newcommand{\Catals}[1]{\leansym{Catals}{ord}{\mathrm{SICat}}(#1)}
+\newcommand{\repsOf}[1]{\leansym{repsOf}{ord}{\mathrm{reps}}(#1)}
+\newcommand{\IndexOf}[1]{\leansym{IndexOf}{ord}{\mathrm{I}}(#1)}
 \newcommand{\catAt}[2]{#1_{#2}}
-\newcommand{\catLe}[3]{#2\le_{#1}#3}
-\newcommand{\RelSigs}[1]{\mathrm{Sig}}
-\newcommand{\Strs}[1]{\mathrm{Str}(#1)}
+\newcommand{\catLe}[3]{#2\leansym{catLe}{rel}{\le}_{#1}#3}
+\newcommand{\RelSigs}[1]{\leansym{RelSigs}{ord}{\mathrm{Sig}}}
+\newcommand{\Strs}[1]{\leansym{Strs}{ord}{\mathrm{Str}}(#1)}
 \newcommand{\algPart}[1]{#1}
 \newcommand{\strAct}[3]{#2^{#1}(#3)}
 \newcommand{\strActFn}[3]{#2^{#1}}
 \newcommand{\strRel}[3]{#2^{#1}(#3)}
 \newcommand{\strRelFn}[3]{#2^{#1}}
 \newcommand{\strEval}[3]{#3^{#1}(#2)}
-\newcommand{\Facts}[2]{\mathrm{At}_{#1}(#2)}
-\newcommand{\factEq}[2]{#1\approx #2}
+\newcommand{\Facts}[2]{\leansym{Facts}{ord}{\mathrm{At}}_{#1}(#2)}
+\newcommand{\factEq}[2]{#1\leansym{factEq}{rel}{\approx} #2}
 \newcommand{\factRel}[2]{#1(#2)}
 \newcommand{\factMap}[2]{#1(#2)}
-\newcommand{\TrueAt}[2]{#1\models #2}
-\newcommand{\SatAt}[3]{#1\models #3[#2]}
-\newcommand{\premOf}[1]{\mathrm{prem}(#1)}
-\newcommand{\denOf}[1]{\mathrm{prem}(#1)}
-\newcommand{\goalOf}[1]{\mathrm{goal}(#1)}
-\newcommand{\HoldsIn}[2]{#1\models #2}
-\newcommand{\HornSat}[2]{#2\models #1}
-\newcommand{\UnivSat}[2]{#2\models #1}
-\newcommand{\HornProves}[2]{#1\vdash #2}
-\newcommand{\Avoids}[2]{#1\models #2}
-\newcommand{\strHoms}[2]{\mathrm{Hom}(#1,#2)}
+\newcommand{\TrueAt}[2]{#1\leansym{TrueAt}{rel}{\models} #2}
+\newcommand{\SatAt}[3]{#1\leansym{SatAt}{rel}{\models} #3[#2]}
+\newcommand{\premOf}[1]{\leansym{premOf}{ord}{\mathrm{prem}}(#1)}
+\newcommand{\denOf}[1]{\leansym{denOf}{ord}{\mathrm{prem}}(#1)}
+\newcommand{\goalOf}[1]{\leansym{goalOf}{ord}{\mathrm{goal}}(#1)}
+\newcommand{\HoldsIn}[2]{#1\leansym{HoldsIn}{rel}{\models} #2}
+\newcommand{\HornSat}[2]{#2\leansym{HornSat}{rel}{\models} #1}
+\newcommand{\UnivSat}[2]{#2\leansym{UnivSat}{rel}{\models} #1}
+\newcommand{\HornProves}[2]{#1\leansym{HornProves}{rel}{\vdash} #2}
+\newcommand{\Avoids}[2]{#1\leansym{Avoids}{rel}{\models} #2}
+\newcommand{\strHoms}[2]{\leansym{strHoms}{ord}{\mathrm{Hom}}(#1,#2)}
 \newcommand{\homPart}[1]{#1}
-\newcommand{\strAfter}[2]{#1\circ #2}
-\newcommand{\strId}[1]{\mathrm{id}_{#1}}
-\newcommand{\IsEmb}[1]{#1\text{ is an embedding}}
-\newcommand{\IsOnto}[1]{#1\text{ is onto}}
-\newcommand{\noClauses}[1]{\varnothing_{#1}}
-\newcommand{\relCons}[2]{\mathrm{Con}_{#1}(#2)}
-\newcommand{\conHas}[2]{#2\in #1}
+\newcommand{\strAfter}[2]{#1\leansym{strAfter}{bin}{\circ} #2}
+\newcommand{\strId}[1]{\leansym{strId}{ord}{\mathrm{id}}_{#1}}
+\newcommand{\IsEmb}[1]{#1\leansym{IsEmb}{ord}{\text{ is an embedding}}}
+\newcommand{\IsOnto}[1]{#1\leansym{IsOnto}{ord}{\text{ is onto}}}
+\newcommand{\noClauses}[1]{\leansym{noClauses}{ord}{\varnothing}_{#1}}
+\newcommand{\relCons}[2]{\leansym{relCons}{ord}{\mathrm{Con}}_{#1}(#2)}
+\newcommand{\conHas}[2]{#2\leansym{conHas}{rel}{\in} #1}
 \newcommand{\conHasFn}[2]{#1}
-\newcommand{\conQuo}[2][\cdot]{#1/#2}
-\newcommand{\conNat}[1]{\nu_{#1}}
-\newcommand{\strKer}[2]{\ker(#1)}
-\newcommand{\strCg}[3]{\mathrm{Cg}_{#1}(#3)}
-\newcommand{\strCgOne}[3]{\mathrm{Cg}_{#1}(#3)}
-\newcommand{\IsCMI}[1]{#1\text{ is completely meet irreducible}}
-\newcommand{\IsRSI}[2]{#2\text{ is subdirectly irreducible relative to }#1}
-\newcommand{\strClasses}[1]{\mathrm{Cls}(#1)}
-\newcommand{\strPi}[1]{\textstyle\prod #1}
-\newcommand{\strProj}[2]{\pi_{#2}^{#1}}
-\newcommand{\ultraOf}[2]{\textstyle\prod #2/#1}
-\newcommand{\clS}[1]{\mathbb{S}(#1)}
-\newcommand{\clP}[1]{\mathbb{P}(#1)}
-\newcommand{\clPu}[1]{\mathbb{P}_{\mathrm{u}}(#1)}
-\newcommand{\clQ}[1]{\mathbb{Q}(#1)}
-\newcommand{\clH}[1]{\mathbb{H}(#1)}
-\newcommand{\clV}[1]{\mathbb{V}(#1)}
-\newcommand{\clSD}[1]{\mathbb{S}_{\mathrm{D}}(#1)}
-\newcommand{\HclOf}[1]{\mathrm{Hcl}(#1)}
-\newcommand{\AtOf}[1]{\mathrm{At}(#1)}
-\newcommand{\ModOf}[1]{\mathrm{Mod}(#1)}
-\newcommand{\Pomons}[1]{\mathrm{Pom}(#1)}
-\newcommand{\ResPomons}[1]{\mathrm{RPom}(#1)}
-\newcommand{\pomLe}[3]{#2\le #3}
-\newcommand{\pomLeAt}[3]{#2\le_{#1}#3}
+\newcommand{\conQuo}[2][\cdot]{#1\leansym{conQuo}{ord}{/}#2}
+\newcommand{\conNat}[1]{\leansym{conNat}{ord}{\nu}_{#1}}
+\newcommand{\strKer}[2]{\leansym{strKer}{ord}{\ker}(#1)}
+\newcommand{\strCg}[3]{\leansym{strCg}{ord}{\mathrm{Cg}}_{#1}(#3)}
+\newcommand{\strCgOne}[3]{\leansym{strCgOne}{ord}{\mathrm{Cg}}_{#1}(#3)}
+\newcommand{\IsCMI}[1]{#1\leansym{IsCMI}{ord}{\text{ is completely meet irreducible}}}
+\newcommand{\IsRSI}[2]{#2\leansym{IsRSI}{ord}{\text{ is subdirectly irreducible relative to }}#1}
+\newcommand{\strClasses}[1]{\leansym{strClasses}{ord}{\mathrm{Cls}}(#1)}
+\newcommand{\strPi}[1]{\textstyle\leansym{strPi}{op}{\prod} #1}
+\newcommand{\strProj}[2]{\leansym{strProj}{ord}{\pi}_{#2}^{#1}}
+\newcommand{\ultraOf}[2]{\textstyle\leansym{ultraOf}{op}{\prod} #2/#1}
+\newcommand{\clS}[1]{\leansym{clS}{ord}{\mathbb{S}}(#1)}
+\newcommand{\clP}[1]{\leansym{clP}{ord}{\mathbb{P}}(#1)}
+\newcommand{\clPu}[1]{\leansym{clPu}{ord}{\mathbb{P}}_{\mathrm{u}}(#1)}
+\newcommand{\clQ}[1]{\leansym{clQ}{ord}{\mathbb{Q}}(#1)}
+\newcommand{\clH}[1]{\leansym{clH}{ord}{\mathbb{H}}(#1)}
+\newcommand{\clV}[1]{\leansym{clV}{ord}{\mathbb{V}}(#1)}
+\newcommand{\clSD}[1]{\leansym{clSD}{ord}{\mathbb{S}}_{\mathrm{D}}(#1)}
+\newcommand{\HclOf}[1]{\leansym{HclOf}{ord}{\mathrm{Hcl}}(#1)}
+\newcommand{\AtOf}[1]{\leansym{AtOf}{ord}{\mathrm{At}}(#1)}
+\newcommand{\ModOf}[1]{\leansym{ModOf}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\Pomons}[1]{\leansym{Pomons}{ord}{\mathrm{Pom}}(#1)}
+\newcommand{\ResPomons}[1]{\leansym{ResPomons}{ord}{\mathrm{RPom}}(#1)}
+\newcommand{\pomLe}[3]{#2\leansym{pomLe}{rel}{\le} #3}
+\newcommand{\pomLeAt}[3]{#2\leansym{pomLe}{rel}{\le}_{#1}#3}
 \newcommand{\pomMul}[3]{#2#3}
-\newcommand{\pomMulAt}[3]{#2\cdot_{#1}#3}
+\newcommand{\pomMulAt}[3]{#2\leansym{pomMul}{bin}{\cdot}_{#1}#3}
 \newcommand{\pomOne}[1]{1}
 \newcommand{\pomOneAt}[1]{1_{#1}}
-\newcommand{\pomLd}[3]{#2\backslash #3}
-\newcommand{\pomLdAt}[3]{#2\mathbin{\backslash_{#1}}#3}
-\newcommand{\pomRd}[3]{#2/#3}
-\newcommand{\pomRdAt}[3]{#2\mathbin{/_{#1}}#3}
-\newcommand{\Compats}[1]{\mathrm{Pre}(#1)}
-\newcommand{\preLe}[3]{#2\sqsubseteq_{#1}#3}
+\newcommand{\pomLd}[3]{#2\leansym{pomLd}{bin}{\backslash} #3}
+\newcommand{\pomLdAt}[3]{#2\mathbin{\leansym{pomLd}{bin}{\backslash}_{#1}}#3}
+\newcommand{\pomRd}[3]{#2\leansym{pomRd}{ord}{/}#3}
+\newcommand{\pomRdAt}[3]{#2\mathbin{\leansym{pomRd}{ord}{/}_{#1}}#3}
+\newcommand{\Compats}[1]{\leansym{Compats}{ord}{\mathrm{Pre}}(#1)}
+\newcommand{\preLe}[3]{#2\leansym{preLe}{ord}{\sqsubseteq}_{#1}#3}
 \newcommand{\preLeAt}[3]{#2\mathrel{#1}#3}
-\newcommand{\preEqv}[1]{{\equiv_{#1}}}
+\newcommand{\preEqv}[1]{{\leansym{preEqv}{rel}{\equiv}_{#1}}}
 \newcommand{\preCls}[2]{[#2]_{#1}}
-\newcommand{\preQuo}[2][\cdot]{#1/#2}
-\newcommand{\ordCons}[1]{\mathrm{Con}_{\le}(#1)}
-\newcommand{\Frames}[1]{\mathrm{Fra}(#1)}
-\newcommand{\fraLe}[3]{#2\le #3}
-\newcommand{\fraLeAt}[3]{#2\le_{#1}#3}
+\newcommand{\preQuo}[2][\cdot]{#1\leansym{preQuo}{ord}{/}#2}
+\newcommand{\ordCons}[1]{\leansym{ordCons}{ord}{\mathrm{Con}}_{\le}(#1)}
+\newcommand{\Frames}[1]{\leansym{Frames}{ord}{\mathrm{Fra}}(#1)}
+\newcommand{\fraLe}[3]{#2\leansym{fraLe}{rel}{\le} #3}
+\newcommand{\fraLeAt}[3]{#2\leansym{fraLe}{rel}{\le}_{#1}#3}
 \newcommand{\fraOne}[1]{1}
 \newcommand{\fraOneAt}[1]{1_{#1}}
-\newcommand{\fraR}[4]{#4\in #2\circ #3}
-\newcommand{\fraRAt}[4]{#4\in #2\circ_{#1}#3}
-\newcommand{\IsAssoc}[1]{#1\text{ is associative}}
-\newcommand{\Downs}[1]{\mathcal{D}(#1)}
-\newcommand{\downMem}[2]{#2\in #1}
+\newcommand{\fraR}[4]{#4\leansym{fraR}{rel}{\in} #2\circ #3}
+\newcommand{\fraRAt}[4]{#4\leansym{fraR}{rel}{\in} #2\circ_{#1}#3}
+\newcommand{\IsAssoc}[1]{#1\leansym{IsAssoc}{ord}{\text{ is associative}}}
+\newcommand{\Downs}[1]{\leansym{Downs}{ord}{\mathcal{D}}(#1)}
+\newcommand{\downMem}[2]{#2\leansym{downMem}{rel}{\in} #1}
 \newcommand{\downMemFn}[2]{#1}
-\newcommand{\downSub}[2]{#1\subseteq #2}
-\newcommand{\downCap}[2]{#1\cap #2}
-\newcommand{\downCup}[2]{#1\cup #2}
-\newcommand{\downMul}[2]{#1\circ #2}
-\newcommand{\downLd}[2]{#1\backslash #2}
-\newcommand{\downRd}[2]{#1/#2}
-\newcommand{\fraDown}[2]{{\downarrow}#2}
-\newcommand{\fraDownAt}[2]{{\downarrow}_{#1}#2}
-\newcommand{\pomDown}[2]{{\downarrow}#2}
-\newcommand{\pomDownAt}[2]{{\downarrow}_{#1}#2}
-\newcommand{\latDown}[1]{{\downarrow}#1}
-\newcommand{\downHull}[1]{#1^{u\ell}}
+\newcommand{\downSub}[2]{#1\leansym{downSub}{rel}{\subseteq} #2}
+\newcommand{\downCap}[2]{#1\leansym{downCap}{bin}{\cap} #2}
+\newcommand{\downCup}[2]{#1\leansym{downCup}{bin}{\cup} #2}
+\newcommand{\downMul}[2]{#1\leansym{downMul}{bin}{\circ} #2}
+\newcommand{\downLd}[2]{#1\leansym{downLd}{bin}{\backslash} #2}
+\newcommand{\downRd}[2]{#1\leansym{downRd}{ord}{/}#2}
+\newcommand{\fraDown}[2]{{\leansym{fraDown}{ord}{\downarrow}}#2}
+\newcommand{\fraDownAt}[2]{{\leansym{fraDown}{ord}{\downarrow}}_{#1}#2}
+\newcommand{\pomDown}[2]{{\leansym{pomDown}{ord}{\downarrow}}#2}
+\newcommand{\pomDownAt}[2]{{\leansym{pomDown}{ord}{\downarrow}}_{#1}#2}
+\newcommand{\latDown}[1]{{\leansym{latDown}{ord}{\downarrow}}#1}
+\newcommand{\downHull}[1]{#1^{u\leansym{downHull}{ord}{\ell}}}
 \newcommand{\complexOf}[2]{#1^{+}}
 \newcommand{\baseOf}[2]{#1^{+}}
-\newcommand{\frameOf}[1]{\mathrm{Fr}(#1)}
-\newcommand{\envelopeOf}[1]{\mathrm{Fr}(#1)^{+}}
-\newcommand{\rlLe}[3]{#2\le #3}
-\newcommand{\rlLeAt}[3]{#2\le_{#1}#3}
+\newcommand{\frameOf}[1]{\leansym{frameOf}{ord}{\mathrm{Fr}}(#1)}
+\newcommand{\envelopeOf}[1]{\leansym{envelopeOf}{ord}{\mathrm{Fr}}(#1)^{+}}
+\newcommand{\rlLe}[3]{#2\leansym{rlLe}{rel}{\le} #3}
+\newcommand{\rlLeAt}[3]{#2\leansym{rlLe}{rel}{\le}_{#1}#3}
 \newcommand{\rlMul}[3]{#2#3}
-\newcommand{\rlMulAt}[3]{#2\cdot_{#1}#3}
+\newcommand{\rlMulAt}[3]{#2\leansym{rlMul}{bin}{\cdot}_{#1}#3}
 \newcommand{\rlOne}[1]{1}
 \newcommand{\rlOneAt}[1]{1_{#1}}
-\newcommand{\rlLd}[3]{#2\backslash #3}
-\newcommand{\rlLdAt}[3]{#2\mathbin{\backslash_{#1}}#3}
-\newcommand{\rlRd}[3]{#2/#3}
-\newcommand{\rlRdAt}[3]{#2\mathbin{/_{#1}}#3}
-\newcommand{\rlMeet}[3]{#2\wedge #3}
-\newcommand{\rlMeetAt}[3]{#2\wedge_{#1}#3}
-\newcommand{\rlJoin}[3]{#2\vee #3}
-\newcommand{\rlJoinAt}[3]{#2\vee_{#1}#3}
-\newcommand{\latLe}[2]{#1\le #2}
+\newcommand{\rlLd}[3]{#2\leansym{rlLd}{bin}{\backslash} #3}
+\newcommand{\rlLdAt}[3]{#2\mathbin{\leansym{rlLd}{bin}{\backslash}_{#1}}#3}
+\newcommand{\rlRd}[3]{#2\leansym{rlRd}{ord}{/}#3}
+\newcommand{\rlRdAt}[3]{#2\mathbin{\leansym{rlRd}{ord}{/}_{#1}}#3}
+\newcommand{\rlMeet}[3]{#2\leansym{rlMeet}{bin}{\wedge} #3}
+\newcommand{\rlMeetAt}[3]{#2\leansym{rlMeet}{bin}{\wedge}_{#1}#3}
+\newcommand{\rlJoin}[3]{#2\leansym{rlJoin}{bin}{\vee} #3}
+\newcommand{\rlJoinAt}[3]{#2\leansym{rlJoin}{bin}{\vee}_{#1}#3}
+\newcommand{\latLe}[2]{#1\leansym{latLe}{rel}{\le} #2}
 \newcommand{\latMul}[2]{#1#2}
-\newcommand{\latLd}[2]{#1\backslash #2}
-\newcommand{\latRd}[2]{#1/#2}
-\newcommand{\latMeet}[2]{#1\wedge #2}
-\newcommand{\latJoin}[2]{#1\vee #2}
-\newcommand{\Nuclei}[1]{\mathrm{Nuc}(#1)}
-\newcommand{\Conuclei}[1]{\mathrm{Conuc}(#1)}
+\newcommand{\latLd}[2]{#1\leansym{latLd}{bin}{\backslash} #2}
+\newcommand{\latRd}[2]{#1\leansym{latRd}{ord}{/}#2}
+\newcommand{\latMeet}[2]{#1\leansym{latMeet}{bin}{\wedge} #2}
+\newcommand{\latJoin}[2]{#1\leansym{latJoin}{bin}{\vee} #2}
+\newcommand{\Nuclei}[1]{\leansym{Nuclei}{ord}{\mathrm{Nuc}}(#1)}
+\newcommand{\Conuclei}[1]{\leansym{Conuclei}{ord}{\mathrm{Conuc}}(#1)}
 \newcommand{\nucAt}[2]{#1(#2)}
 \newcommand{\nucAtFn}[2]{#1}
 \newcommand{\nucClose}[2]{#1(#2)}
@@ -283,340 +284,340 @@
 \newcommand{\conucAtFn}[2]{#1}
 \newcommand{\conucFix}[2][\cdot]{#1_{#2}}
 \newcommand{\conucAlg}[2][\cdot]{#1_{#2}}
-\newcommand{\fraNuclei}[2]{\mathrm{Nuc}(#1)}
-\newcommand{\bigSup}[1]{\textstyle\bigvee_{i}#1(i)}
-\newcommand{\bigSupAt}[1]{\textstyle\bigvee #1}
-\newcommand{\bigInf}[1]{\textstyle\bigwedge_{i}#1(i)}
-\newcommand{\bigInfAt}[1]{\textstyle\bigwedge #1}
-\newcommand{\ordMeet}[2]{#1\wedge #2}
-\newcommand{\ordJoin}[2]{#1\vee #2}
-\newcommand{\ordTop}[1]{\top}
-\newcommand{\ordBot}[1]{\bot}
-\newcommand{\signTop}[1]{\top}
-\newcommand{\signBot}[1]{\bot}
-\newcommand{\Cuts}[1]{\mathrm{DM}(#1)}
-\newcommand{\cutAlg}[1]{\mathbf{DM}(#1)}
-\newcommand{\cutEta}[2]{\eta(#2)}
-\newcommand{\cutEtaFn}[2]{\eta}
-\newcommand{\Polars}[2]{\mathrm{Pol}(#1,#2)}
+\newcommand{\fraNuclei}[2]{\leansym{fraNuclei}{ord}{\mathrm{Nuc}}(#1)}
+\newcommand{\bigSup}[1]{\textstyle\leansym{bigSup}{op}{\bigvee}_{i}#1(i)}
+\newcommand{\bigSupAt}[1]{\textstyle\leansym{bigSup}{op}{\bigvee} #1}
+\newcommand{\bigInf}[1]{\textstyle\leansym{bigInf}{op}{\bigwedge}_{i}#1(i)}
+\newcommand{\bigInfAt}[1]{\textstyle\leansym{bigInf}{op}{\bigwedge} #1}
+\newcommand{\ordMeet}[2]{#1\leansym{ordMeet}{bin}{\wedge} #2}
+\newcommand{\ordJoin}[2]{#1\leansym{ordJoin}{bin}{\vee} #2}
+\newcommand{\ordTop}[1]{\leansym{ordTop}{ord}{\top}}
+\newcommand{\ordBot}[1]{\leansym{ordBot}{ord}{\bot}}
+\newcommand{\signTop}[1]{\leansym{signTop}{ord}{\top}}
+\newcommand{\signBot}[1]{\leansym{signBot}{ord}{\bot}}
+\newcommand{\Cuts}[1]{\leansym{Cuts}{ord}{\mathrm{DM}}(#1)}
+\newcommand{\cutAlg}[1]{\leansym{cutAlg}{ord}{\mathbf{DM}}(#1)}
+\newcommand{\cutEta}[2]{\leansym{cutEta}{ord}{\eta}(#2)}
+\newcommand{\cutEtaFn}[2]{\leansym{cutEta}{ord}{\eta}}
+\newcommand{\Polars}[2]{\leansym{Polars}{ord}{\mathrm{Pol}}(#1,#2)}
 \newcommand{\polInc}[3]{#2\mathrel{#1}#3}
 \newcommand{\polIncAt}[3]{#2\mathrel{N}#3}
-\newcommand{\polUp}[3]{#3\in #2^{\triangleright}}
-\newcommand{\polUpFn}[3]{#2^{\triangleright}}
-\newcommand{\polDown}[3]{#3\in #2^{\triangleleft}}
-\newcommand{\polDownFn}[3]{#2^{\triangleleft}}
-\newcommand{\polCl}[3]{#3\in #2^{\triangleright\triangleleft}}
-\newcommand{\polClFn}[3]{#2^{\triangleright\triangleleft}}
-\newcommand{\polSpan}[2]{#2^{\triangleright\triangleleft}}
-\newcommand{\polRow}[2]{#2^{\triangleright\triangleleft}}
-\newcommand{\polCol}[2]{#2^{\triangleleft}}
-\newcommand{\Galois}[1]{\mathcal{G}(#1)}
-\newcommand{\galMem}[2]{#2\in #1}
+\newcommand{\polUp}[3]{#3\leansym{polUp}{rel}{\in} #2^{\triangleright}}
+\newcommand{\polUpFn}[3]{#2^{\leansym{polUp}{ord}{\triangleright}}}
+\newcommand{\polDown}[3]{#3\leansym{polDown}{rel}{\in} #2^{\triangleleft}}
+\newcommand{\polDownFn}[3]{#2^{\leansym{polDown}{rel}{\triangleleft}}}
+\newcommand{\polCl}[3]{#3\leansym{polCl}{rel}{\in} #2^{\triangleright\triangleleft}}
+\newcommand{\polClFn}[3]{#2^{\leansym{polCl}{ord}{\triangleright}\triangleleft}}
+\newcommand{\polSpan}[2]{#2^{\leansym{polSpan}{ord}{\triangleright}\triangleleft}}
+\newcommand{\polRow}[2]{#2^{\leansym{polRow}{ord}{\triangleright}\triangleleft}}
+\newcommand{\polCol}[2]{#2^{\leansym{polCol}{rel}{\triangleleft}}}
+\newcommand{\Galois}[1]{\leansym{Galois}{ord}{\mathcal{G}}(#1)}
+\newcommand{\galMem}[2]{#2\leansym{galMem}{rel}{\in} #1}
 \newcommand{\galMemFn}[2]{#1}
-\newcommand{\ResFrames}[2]{\mathrm{RFr}(#1,#2)}
+\newcommand{\ResFrames}[2]{\leansym{ResFrames}{ord}{\mathrm{RFr}}(#1,#2)}
 \newcommand{\rfPol}[1]{#1}
-\newcommand{\rfLeft}[3]{#2\mathbin{\backslash\mkern-5mu\backslash}#3}
-\newcommand{\rfRight}[3]{#2\mathbin{/\mkern-5mu/}#3}
-\newcommand{\rfHull}[2]{\gamma_{#1}(#2)}
-\newcommand{\rfHullFn}[2]{\gamma_{#1}}
-\newcommand{\rfNuc}[1]{\gamma_{#1}}
+\newcommand{\rfLeft}[3]{#2\mathbin{\leansym{rfLeft}{bin}{\backslash}\mkern-5mu\backslash}#3}
+\newcommand{\rfRight}[3]{#2\mathbin{/\leansym{rfRight}{ord}{\mkern}-5mu/}#3}
+\newcommand{\rfHull}[2]{\leansym{rfHull}{ord}{\gamma}_{#1}(#2)}
+\newcommand{\rfHullFn}[2]{\leansym{rfHull}{ord}{\gamma}_{#1}}
+\newcommand{\rfNuc}[1]{\leansym{rfNuc}{ord}{\gamma}_{#1}}
 \newcommand{\rfAlg}[1]{#1^{+}}
-\newcommand{\Boundeds}[1]{\mathrm{BLat}(#1)}
-\newcommand{\blLe}[3]{#2\le #3}
-\newcommand{\blLeAt}[3]{#2\le_{#1}#3}
-\newcommand{\blMeet}[3]{#2\wedge #3}
-\newcommand{\blMeetAt}[3]{#2\wedge_{#1}#3}
-\newcommand{\blJoin}[3]{#2\vee #3}
-\newcommand{\blJoinAt}[3]{#2\vee_{#1}#3}
-\newcommand{\blTop}[1]{\top}
-\newcommand{\blTopAt}[1]{\top_{#1}}
-\newcommand{\blBot}[1]{\bot}
-\newcommand{\blBotAt}[1]{\bot_{#1}}
-\newcommand{\Filters}[1]{\mathrm{Fi}(#1)}
-\newcommand{\Ideals}[1]{\mathrm{Id}(#1)}
-\newcommand{\filHas}[2]{#2\in #1}
+\newcommand{\Boundeds}[1]{\leansym{Boundeds}{ord}{\mathrm{BLat}}(#1)}
+\newcommand{\blLe}[3]{#2\leansym{blLe}{rel}{\le} #3}
+\newcommand{\blLeAt}[3]{#2\leansym{blLe}{rel}{\le}_{#1}#3}
+\newcommand{\blMeet}[3]{#2\leansym{blMeet}{bin}{\wedge} #3}
+\newcommand{\blMeetAt}[3]{#2\leansym{blMeet}{bin}{\wedge}_{#1}#3}
+\newcommand{\blJoin}[3]{#2\leansym{blJoin}{bin}{\vee} #3}
+\newcommand{\blJoinAt}[3]{#2\leansym{blJoin}{bin}{\vee}_{#1}#3}
+\newcommand{\blTop}[1]{\leansym{blTop}{ord}{\top}}
+\newcommand{\blTopAt}[1]{\leansym{blTop}{ord}{\top}_{#1}}
+\newcommand{\blBot}[1]{\leansym{blBot}{ord}{\bot}}
+\newcommand{\blBotAt}[1]{\leansym{blBot}{ord}{\bot}_{#1}}
+\newcommand{\Filters}[1]{\leansym{Filters}{ord}{\mathrm{Fi}}(#1)}
+\newcommand{\Ideals}[1]{\leansym{Ideals}{ord}{\mathrm{Id}}(#1)}
+\newcommand{\filHas}[2]{#2\leansym{filHas}{rel}{\in} #1}
 \newcommand{\filHasFn}[2]{#1}
-\newcommand{\idlHas}[2]{#2\in #1}
+\newcommand{\idlHas}[2]{#2\leansym{idlHas}{rel}{\in} #1}
 \newcommand{\idlHasFn}[2]{#1}
-\newcommand{\upFil}[2]{{\uparrow}#2}
-\newcommand{\downIdl}[2]{{\downarrow}#2}
-\newcommand{\inGenF}[3]{#3\in\mathrm{Fg}(#2)}
-\newcommand{\inGenFFn}[3]{\mathrm{Fg}(#2)}
-\newcommand{\inGenI}[3]{#3\in\mathrm{Ig}(#2)}
-\newcommand{\inGenIFn}[3]{\mathrm{Ig}(#2)}
-\newcommand{\genFil}[2]{\mathrm{Fg}(#2)}
-\newcommand{\genIdl}[2]{\mathrm{Ig}(#2)}
-\newcommand{\meets}[1]{{\pitchfork}}
-\newcommand{\canExt}[1]{#1^{\delta}}
-\newcommand{\canEta}[2]{\eta(#2)}
-\newcommand{\canEtaFn}[2]{\eta}
-\newcommand{\canInf}[2]{\textstyle\bigwedge\eta[#2]}
-\newcommand{\canSup}[2]{\textstyle\bigvee\eta[#2]}
-\newcommand{\sigmaExt}[2]{#1^{\sigma}(#2)}
-\newcommand{\sigmaExtFn}[2]{#1^{\sigma}}
-\newcommand{\piExtn}[2]{#1^{\pi}(#2)}
-\newcommand{\piExtnFn}[2]{#1^{\pi}}
-\newcommand{\bddMaps}[2]{\mathrm{Bdd}(#1,#2)}
+\newcommand{\upFil}[2]{{\leansym{upFil}{ord}{\uparrow}}#2}
+\newcommand{\downIdl}[2]{{\leansym{downIdl}{ord}{\downarrow}}#2}
+\newcommand{\inGenF}[3]{#3\leansym{inGenF}{rel}{\in}\mathrm{Fg}(#2)}
+\newcommand{\inGenFFn}[3]{\leansym{inGenF}{ord}{\mathrm{Fg}}(#2)}
+\newcommand{\inGenI}[3]{#3\leansym{inGenI}{rel}{\in}\mathrm{Ig}(#2)}
+\newcommand{\inGenIFn}[3]{\leansym{inGenI}{ord}{\mathrm{Ig}}(#2)}
+\newcommand{\genFil}[2]{\leansym{genFil}{ord}{\mathrm{Fg}}(#2)}
+\newcommand{\genIdl}[2]{\leansym{genIdl}{ord}{\mathrm{Ig}}(#2)}
+\newcommand{\meets}[1]{{\leansym{meets}{ord}{\pitchfork}}}
+\newcommand{\canExt}[1]{#1^{\leansym{canExt}{ord}{\delta}}}
+\newcommand{\canEta}[2]{\leansym{canEta}{ord}{\eta}(#2)}
+\newcommand{\canEtaFn}[2]{\leansym{canEta}{ord}{\eta}}
+\newcommand{\canInf}[2]{\textstyle\leansym{canInf}{op}{\bigwedge}\eta[#2]}
+\newcommand{\canSup}[2]{\textstyle\leansym{canSup}{op}{\bigvee}\eta[#2]}
+\newcommand{\sigmaExt}[2]{#1^{\leansym{sigmaExt}{ord}{\sigma}}(#2)}
+\newcommand{\sigmaExtFn}[2]{#1^{\leansym{sigmaExt}{ord}{\sigma}}}
+\newcommand{\piExtn}[2]{#1^{\leansym{piExtn}{ord}{\pi}}(#2)}
+\newcommand{\piExtnFn}[2]{#1^{\leansym{piExtn}{ord}{\pi}}}
+\newcommand{\bddMaps}[2]{\leansym{bddMaps}{ord}{\mathrm{Bdd}}(#1,#2)}
 \newcommand{\bddAt}[2]{#1(#2)}
 \newcommand{\bddAtFn}[2]{#1}
 \newcommand{\bddPull}[2]{#1^{-1}(#2)}
 \newcommand{\bddPullFn}[2]{#1^{-1}}
-\newcommand{\bddThen}[2]{#2\circ #1}
-\newcommand{\bddId}[1]{\mathrm{id}_{#1}}
-\newcommand{\IsDiscr}[1]{#1\text{ is discrete}}
+\newcommand{\bddThen}[2]{#2\leansym{bddThen}{bin}{\circ} #1}
+\newcommand{\bddId}[1]{\leansym{bddId}{ord}{\mathrm{id}}_{#1}}
+\newcommand{\IsDiscr}[1]{#1\leansym{IsDiscr}{ord}{\text{ is discrete}}}
 \newcommand{\morAt}[2]{#1(#2)}
 \newcommand{\morAtFn}[2]{#1}
-\newcommand{\hornClauses}[1]{\mathrm{HCl}(#1)}
-\newcommand{\hornTheories}[1]{\mathcal{P}(\mathrm{HCl}(#1))}
-\newcommand{\atomForms}[2]{\mathrm{At}_{#1}(#2)}
-\newcommand{\atomSets}[1]{\mathcal{P}(\mathrm{At}_{#1})}
-\newcommand{\denials}[1]{\mathrm{Den}(#1)}
-\newcommand{\univTheories}[1]{\mathrm{UHT}(#1)}
+\newcommand{\hornClauses}[1]{\leansym{hornClauses}{ord}{\mathrm{HCl}}(#1)}
+\newcommand{\hornTheories}[1]{\leansym{hornTheories}{ord}{\mathcal{P}}(\mathrm{HCl}(#1))}
+\newcommand{\atomForms}[2]{\leansym{atomForms}{ord}{\mathrm{At}}_{#1}(#2)}
+\newcommand{\atomSets}[1]{\leansym{atomSets}{ord}{\mathcal{P}}(\mathrm{At}_{#1})}
+\newcommand{\denials}[1]{\leansym{denials}{ord}{\mathrm{Den}}(#1)}
+\newcommand{\univTheories}[1]{\leansym{univTheories}{ord}{\mathrm{UHT}}(#1)}
 \newcommand{\univPos}[1]{#1^{+}}
-\newcommand{\univNeg}[2]{#2\in #1^{-}}
+\newcommand{\univNeg}[2]{#2\leansym{univNeg}{rel}{\in} #1^{-}}
 \newcommand{\univNegFn}[2]{#1^{-}}
-\newcommand{\clauseVars}[1]{n_{#1}}
-\newcommand{\denialVars}[1]{n_{#1}}
-\newcommand{\factProof}[4]{#3\vdash_{#1,#2}#4}
-\newcommand{\closedUnder}[3]{#3\text{ is closed under }#1}
-\newcommand{\inconsWith}[2]{#2\text{ is inconsistent with }#1}
-\newcommand{\termStr}[2]{\mathbf{T}_{#1}(#2)}
-\newcommand{\termStrOn}[2]{\mathbf{T}_{#1}(#2)}
+\newcommand{\clauseVars}[1]{\leansym{clauseVars}{ord}{n}_{#1}}
+\newcommand{\denialVars}[1]{\leansym{denialVars}{ord}{n}_{#1}}
+\newcommand{\factProof}[4]{#3\leansym{factProof}{rel}{\vdash}_{#1,#2}#4}
+\newcommand{\closedUnder}[3]{#3\leansym{closedUnder}{ord}{\text{ is closed under }}#1}
+\newcommand{\inconsWith}[2]{#2\leansym{inconsWith}{ord}{\text{ is inconsistent with }}#1}
+\newcommand{\termStr}[2]{\leansym{termStr}{ord}{\mathbf{T}}_{#1}(#2)}
+\newcommand{\termStrOn}[2]{\leansym{termStrOn}{ord}{\mathbf{T}}_{#1}(#2)}
 \newcommand{\asFact}[1]{#1}
-\newcommand{\amongHyps}[2]{#2\in #1}
+\newcommand{\amongHyps}[2]{#2\leansym{amongHyps}{rel}{\in} #1}
 \newcommand{\amongHypsFn}[2]{#1}
 \newcommand{\termHom}[1]{\hat{#1}}
 \newcommand{\termHomOn}[1]{\hat{#1}}
-\newcommand{\commonFacts}[2]{\theta_{#1}(#2)}
+\newcommand{\commonFacts}[2]{\leansym{commonFacts}{ord}{\theta}_{#1}(#2)}
 \newcommand{\renamed}[2]{#2[#1]}
-\newcommand{\univLaws}[1]{\mathrm{UH}(#1)}
-\newcommand{\pomTheory}[1]{\mathrm{Th}(\mathrm{Pom})}
-\newcommand{\pomRelLe}[1]{{\le}}
-\newcommand{\funSyms}[2]{\mathrm{Fun}_{#2}(#1)}
-\newcommand{\funSymsFn}[2]{\mathrm{Fun}(#1)}
-\newcommand{\relSyms}[2]{\mathrm{Rel}_{#2}(#1)}
-\newcommand{\relSymsFn}[2]{\mathrm{Rel}(#1)}
+\newcommand{\univLaws}[1]{\leansym{univLaws}{ord}{\mathrm{UH}}(#1)}
+\newcommand{\pomTheory}[1]{\leansym{pomTheory}{ord}{\mathrm{Th}}(\mathrm{Pom})}
+\newcommand{\pomRelLe}[1]{{\leansym{pomRelLe}{rel}{\le}}}
+\newcommand{\funSyms}[2]{\leansym{funSyms}{ord}{\mathrm{Fun}}_{#2}(#1)}
+\newcommand{\funSymsFn}[2]{\leansym{funSyms}{ord}{\mathrm{Fun}}(#1)}
+\newcommand{\relSyms}[2]{\leansym{relSyms}{ord}{\mathrm{Rel}}_{#2}(#1)}
+\newcommand{\relSymsFn}[2]{\leansym{relSyms}{ord}{\mathrm{Rel}}(#1)}
 \newcommand{\strOps}[1]{#1}
-\newcommand{\termOps}[1]{\mathrm{ops}}
+\newcommand{\termOps}[1]{\leansym{termOps}{ord}{\mathrm{ops}}}
 \newcommand{\algSig}[1]{#1}
 \newcommand{\algStr}[1]{#1}
-\newcommand{\strRestr}[3]{#1{\upharpoonright}#2}
-\newcommand{\strIncl}[2]{\iota_{#1}}
-\newcommand{\reflRel}[1]{#1\text{ reflects relations}}
-\newcommand{\reflFacts}[1]{#1\text{ reflects facts}}
+\newcommand{\strRestr}[3]{#1{\leansym{strRestr}{ord}{\upharpoonright}}#2}
+\newcommand{\strIncl}[2]{\leansym{strIncl}{ord}{\iota}_{#1}}
+\newcommand{\reflRel}[1]{#1\leansym{reflRel}{ord}{\text{ reflects relations}}}
+\newcommand{\reflFacts}[1]{#1\leansym{reflFacts}{ord}{\text{ reflects facts}}}
 \newcommand{\strLift}[1]{\langle #1_{i}\rangle}
 \newcommand{\strLiftAt}[1]{\langle #1\rangle}
-\newcommand{\eqPartOf}[1]{{\approx_{#1}}}
+\newcommand{\eqPartOf}[1]{{\leansym{eqPartOf}{rel}{\approx}_{#1}}}
 \newcommand{\strQuoLift}[3]{\bar{#2}}
 \newcommand{\firstIso}[2]{\bar{#1}}
-\newcommand{\rsiModel}[2]{#2\in\mathrm{RSI}(#1)}
-\newcommand{\rsiModelFn}[2]{\mathrm{RSI}(#1)}
-\newcommand{\subdirEmb}[1]{#1\text{ is a subdirect embedding}}
-\newcommand{\sepClass}[2]{#1\text{ separates }#2}
-\newcommand{\ultraOn}[1]{\mathrm{Uf}(#1)}
-\newcommand{\inFilter}[2]{#2\in #1}
-\newcommand{\agreeCon}[2]{\theta_{#1}}
-\newcommand{\agreeOn}[3]{#3\in\theta_{#1}}
-\newcommand{\agreeOnFn}[3]{\theta_{#1}}
-\newcommand{\clPne}[1]{\mathbb{P}^{+}(#1)}
-\newcommand{\strIso}[2]{#1\cong #2}
+\newcommand{\rsiModel}[2]{#2\leansym{rsiModel}{rel}{\in}\mathrm{RSI}(#1)}
+\newcommand{\rsiModelFn}[2]{\leansym{rsiModel}{ord}{\mathrm{RSI}}(#1)}
+\newcommand{\subdirEmb}[1]{#1\leansym{subdirEmb}{ord}{\text{ is a subdirect embedding}}}
+\newcommand{\sepClass}[2]{#1\leansym{sepClass}{ord}{\text{ separates }}#2}
+\newcommand{\ultraOn}[1]{\leansym{ultraOn}{ord}{\mathrm{Uf}}(#1)}
+\newcommand{\inFilter}[2]{#2\leansym{inFilter}{rel}{\in} #1}
+\newcommand{\agreeCon}[2]{\leansym{agreeCon}{ord}{\theta}_{#1}}
+\newcommand{\agreeOn}[3]{#3\leansym{agreeOn}{rel}{\in}\theta_{#1}}
+\newcommand{\agreeOnFn}[3]{\leansym{agreeOn}{ord}{\theta}_{#1}}
+\newcommand{\clPne}[1]{\leansym{clPne}{ord}{\mathbb{P}}^{+}(#1)}
+\newcommand{\strIso}[2]{#1\leansym{strIso}{ord}{\cong} #2}
 \newcommand{\pomStr}[1]{#1}
 \newcommand{\resPomStr}[1]{#1}
 \newcommand{\strPom}[2]{#1}
-\newcommand{\strPomAt}[2]{#1\text{, read as a pomonoid}}
+\newcommand{\strPomAt}[2]{#1\leansym{strPom}{ord}{\text{, read as a pomonoid}}}
 \newcommand{\resToPom}[1]{#1}
 \newcommand{\ordRed}[1]{#1}
 \newcommand{\ordRedOf}[1]{#1}
-\newcommand{\ordRedOfAt}[1]{#1\text{, read as a residuated pomonoid}}
-\newcommand{\preNat}[1]{\nu_{#1}}
-\newcommand{\preToCon}[1]{\theta_{#1}}
-\newcommand{\conToPre}[1]{{\sqsubseteq_{#1}}}
-\newcommand{\conPom}[2][\cdot]{#1/#2}
-\newcommand{\downHom}[1]{{\downarrow}}
-\newcommand{\relLE}[1]{\mathrm{Rel}(#1)}
-\newcommand{\complOrd}[1]{\mathrm{CL}(#1)}
-\newcommand{\resLats}[1]{\mathrm{RL}(#1)}
-\newcommand{\infAll}[1]{\textstyle\bigwedge #1}
-\newcommand{\rlHoms}[2]{\mathrm{Hom}(#1,#2)}
+\newcommand{\ordRedOfAt}[1]{#1\leansym{ordRedOf}{ord}{\text{, read as a residuated pomonoid}}}
+\newcommand{\preNat}[1]{\leansym{preNat}{ord}{\nu}_{#1}}
+\newcommand{\preToCon}[1]{\leansym{preToCon}{ord}{\theta}_{#1}}
+\newcommand{\conToPre}[1]{{\leansym{conToPre}{ord}{\sqsubseteq}_{#1}}}
+\newcommand{\conPom}[2][\cdot]{#1\leansym{conPom}{ord}{/}#2}
+\newcommand{\downHom}[1]{{\leansym{downHom}{ord}{\downarrow}}}
+\newcommand{\relLE}[1]{\leansym{relLE}{ord}{\mathrm{Rel}}(#1)}
+\newcommand{\complOrd}[1]{\leansym{complOrd}{ord}{\mathrm{CL}}(#1)}
+\newcommand{\resLats}[1]{\leansym{resLats}{ord}{\mathrm{RL}}(#1)}
+\newcommand{\infAll}[1]{\textstyle\leansym{infAll}{op}{\bigwedge} #1}
+\newcommand{\rlHoms}[2]{\leansym{rlHoms}{ord}{\mathrm{Hom}}(#1,#2)}
 \newcommand{\rlHomMk}[7]{\langle #1,#2,#3,#4,#5,#6,#7\rangle}
-\newcommand{\withOrder}[2]{(#1,\wedge,\vee)}
-\newcommand{\cutOrd}[1]{{\subseteq_{#1}}}
-\newcommand{\cutLat}[2][\cdot]{(\mathcal{D}(#1)_{#2},\subseteq)}
-\newcommand{\cutMeet}[2]{\textstyle\bigcap #2}
+\newcommand{\withOrder}[2]{(#1,\leansym{withOrder}{bin}{\wedge},\vee)}
+\newcommand{\cutOrd}[1]{{\leansym{cutOrd}{rel}{\subseteq}_{#1}}}
+\newcommand{\cutLat}[2][\cdot]{(\leansym{cutLat}{ord}{\mathcal{D}}(#1)_{#2},\subseteq)}
+\newcommand{\cutMeet}[2]{\textstyle\leansym{cutMeet}{op}{\bigcap} #2}
 \newcommand{\closedAlg}[2][\cdot]{(#1^{+})_{#2}}
-\newcommand{\cutNuc}[1]{\gamma_{#1}}
-\newcommand{\cutEmb}[1]{\eta}
-\newcommand{\toGal}[2]{\varphi_{#1}(#2)}
-\newcommand{\ofGal}[2]{\varphi_{#1}^{-1}(#2)}
-\newcommand{\ordFrame}[1]{(#1,\le)}
-\newcommand{\boxes}[1]{\mathrm{Box}(#1)}
-\newcommand{\boxFil}[2]{f^{#1}_{#2}}
-\newcommand{\boxIdl}[2]{i^{#1}_{#2}}
-\newcommand{\boxPts}[1]{\textstyle\prod_{k}(f^{#1}_{k}\cap i^{#1}_{k})}
+\newcommand{\cutNuc}[1]{\leansym{cutNuc}{ord}{\gamma}_{#1}}
+\newcommand{\cutEmb}[1]{\leansym{cutEmb}{ord}{\eta}}
+\newcommand{\toGal}[2]{\leansym{toGal}{ord}{\varphi}_{#1}(#2)}
+\newcommand{\ofGal}[2]{\leansym{ofGal}{ord}{\varphi}_{#1}^{-1}(#2)}
+\newcommand{\ordFrame}[1]{(#1,\leansym{ordFrame}{rel}{\le})}
+\newcommand{\boxes}[1]{\leansym{boxes}{ord}{\mathrm{Box}}(#1)}
+\newcommand{\boxFil}[2]{\leansym{boxFil}{ord}{f}^{#1}_{#2}}
+\newcommand{\boxIdl}[2]{\leansym{boxIdl}{ord}{i}^{#1}_{#2}}
+\newcommand{\boxPts}[1]{\textstyle\leansym{boxPts}{op}{\prod}_{k}(f^{#1}_{k}\cap i^{#1}_{k})}
 \newcommand{\asDown}[2]{#2}
-\newcommand{\discrMors}[2]{\mathrm{Mor}(#1,#2)}
+\newcommand{\discrMors}[2]{\leansym{discrMors}{ord}{\mathrm{Mor}}(#1,#2)}
 \newcommand{\discrInv}[3]{#3^{-1}}
 \newcommand{\bddHom}[3]{#1^{-1}}
-\newcommand{\quasiIds}[1]{\mathrm{Qid}_{#1}}
-\newcommand{\eqnsIn}[2]{\mathrm{Eq}_{#1}(#2)}
-\newcommand{\eqnTrue}[3]{#1\models #3[#2]}
-\newcommand{\quasiHolds}[2]{#1\models #2}
-\newcommand{\quasiModel}[2]{#2\models #1}
-\newcommand{\quasiModelFn}[2]{\mathrm{Mod}(#1)}
-\newcommand{\quasiLaws}[1]{\mathrm{Qid}(#1)}
-\newcommand{\quasiQ}[1]{\mathbb{Q}(#1)}
-\newcommand{\quasiProves}[2]{#1\vdash #2}
-\newcommand{\pairProof}[5]{#3\vdash_{#1,#2}#4\approx #5}
-\newcommand{\relClosed}[3]{#3\text{ is closed under }#1}
-\newcommand{\termAlgIn}[2]{\mathbf{T}_{#1}(#2)}
+\newcommand{\quasiIds}[1]{\leansym{quasiIds}{ord}{\mathrm{Qid}}_{#1}}
+\newcommand{\eqnsIn}[2]{\leansym{eqnsIn}{ord}{\mathrm{Eq}}_{#1}(#2)}
+\newcommand{\eqnTrue}[3]{#1\leansym{eqnTrue}{rel}{\models} #3[#2]}
+\newcommand{\quasiHolds}[2]{#1\leansym{quasiHolds}{rel}{\models} #2}
+\newcommand{\quasiModel}[2]{#2\leansym{quasiModel}{rel}{\models} #1}
+\newcommand{\quasiModelFn}[2]{\leansym{quasiModel}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\quasiLaws}[1]{\leansym{quasiLaws}{ord}{\mathrm{Qid}}(#1)}
+\newcommand{\quasiQ}[1]{\leansym{quasiQ}{ord}{\mathbb{Q}}(#1)}
+\newcommand{\quasiProves}[2]{#1\leansym{quasiProves}{rel}{\vdash} #2}
+\newcommand{\pairProof}[5]{#3\leansym{pairProof}{rel}{\vdash}_{#1,#2}#4\approx #5}
+\newcommand{\relClosed}[3]{#3\leansym{relClosed}{ord}{\text{ is closed under }}#1}
+\newcommand{\termAlgIn}[2]{\leansym{termAlgIn}{ord}{\mathbf{T}}_{#1}(#2)}
 \newcommand{\asTermEl}[1]{#1}
-\newcommand{\pairPrem}[3]{#2\approx #3\in\mathrm{prem}(#1)}
-\newcommand{\pairPremFn}[3]{\mathrm{prem}(#1)}
+\newcommand{\pairPrem}[3]{#2\leansym{pairPrem}{rel}{\approx} #3\in\mathrm{prem}(#1)}
+\newcommand{\pairPremFn}[3]{\leansym{pairPrem}{ord}{\mathrm{prem}}(#1)}
 \newcommand{\valueAt}[3]{#3^{#1}(#2)}
-\newcommand{\quasiCons}[2]{\mathrm{Con}_{#1}(#2)}
-\newcommand{\quasiCg}[3]{\mathrm{Cg}_{#1}(#3)}
-\newcommand{\quasiKer}[2]{\ker(#1)}
-\newcommand{\quasiCMI}[1]{#1\text{ is completely meet irreducible}}
-\newcommand{\algQuo}[2]{#1/#2}
-\newcommand{\quasiRSI}[2]{#2\text{ is subdirectly irreducible relative to }#1}
-\newcommand{\quasiRSIin}[2]{#2\in\mathrm{RSI}(#1)}
-\newcommand{\quasiRSIinFn}[2]{\mathrm{RSI}(#1)}
-\newcommand{\congCMI}[1]{#1\text{ is completely meet irreducible}}
-\newcommand{\CgPair}[3]{\mathrm{Cg}^{#1}(#2,#3)}
-\newcommand{\opHH}[1]{\mathbb{H}(#1)}
-\newcommand{\opSS}[1]{\mathbb{S}(#1)}
-\newcommand{\opPP}[1]{\mathbb{P}(#1)}
-\newcommand{\opPu}[1]{\mathbb{P}_{\mathrm{u}}(#1)}
-\newcommand{\opSD}[1]{\mathbb{S}_{\mathrm{D}}(#1)}
-\newcommand{\eqModel}[2]{#2\models #1}
-\newcommand{\eqModelFn}[2]{\mathrm{Mod}(#1)}
-\newcommand{\algSep}[2]{#1\text{ separates }#2}
-\newcommand{\algSubEmb}[1]{#1\text{ is a subdirect embedding}}
-\newcommand{\algUltra}[2]{\textstyle\prod #2/#1}
-\newcommand{\algAgree}[2]{\theta_{#1}}
-\newcommand{\isIn}[2]{#2\in #1}
-\newcommand{\idsOf}[1]{\mathrm{Id}(#1)}
-\newcommand{\eqTheories}[1]{\mathrm{ETh}(#1)}
+\newcommand{\quasiCons}[2]{\leansym{quasiCons}{ord}{\mathrm{Con}}_{#1}(#2)}
+\newcommand{\quasiCg}[3]{\leansym{quasiCg}{ord}{\mathrm{Cg}}_{#1}(#3)}
+\newcommand{\quasiKer}[2]{\leansym{quasiKer}{ord}{\ker}(#1)}
+\newcommand{\quasiCMI}[1]{#1\leansym{quasiCMI}{ord}{\text{ is completely meet irreducible}}}
+\newcommand{\algQuo}[2]{#1\leansym{algQuo}{ord}{/}#2}
+\newcommand{\quasiRSI}[2]{#2\leansym{quasiRSI}{ord}{\text{ is subdirectly irreducible relative to }}#1}
+\newcommand{\quasiRSIin}[2]{#2\leansym{quasiRSIin}{rel}{\in}\mathrm{RSI}(#1)}
+\newcommand{\quasiRSIinFn}[2]{\leansym{quasiRSIin}{ord}{\mathrm{RSI}}(#1)}
+\newcommand{\congCMI}[1]{#1\leansym{congCMI}{ord}{\text{ is completely meet irreducible}}}
+\newcommand{\CgPair}[3]{\leansym{CgPair}{ord}{\mathrm{Cg}}^{#1}(#2,#3)}
+\newcommand{\opHH}[1]{\leansym{opHH}{ord}{\mathbb{H}}(#1)}
+\newcommand{\opSS}[1]{\leansym{opSS}{ord}{\mathbb{S}}(#1)}
+\newcommand{\opPP}[1]{\leansym{opPP}{ord}{\mathbb{P}}(#1)}
+\newcommand{\opPu}[1]{\leansym{opPu}{ord}{\mathbb{P}}_{\mathrm{u}}(#1)}
+\newcommand{\opSD}[1]{\leansym{opSD}{ord}{\mathbb{S}}_{\mathrm{D}}(#1)}
+\newcommand{\eqModel}[2]{#2\leansym{eqModel}{rel}{\models} #1}
+\newcommand{\eqModelFn}[2]{\leansym{eqModel}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\algSep}[2]{#1\leansym{algSep}{ord}{\text{ separates }}#2}
+\newcommand{\algSubEmb}[1]{#1\leansym{algSubEmb}{ord}{\text{ is a subdirect embedding}}}
+\newcommand{\algUltra}[2]{\textstyle\leansym{algUltra}{op}{\prod} #2/#1}
+\newcommand{\algAgree}[2]{\leansym{algAgree}{ord}{\theta}_{#1}}
+\newcommand{\isIn}[2]{#2\leansym{isIn}{rel}{\in} #1}
+\newcommand{\idsOf}[1]{\leansym{idsOf}{ord}{\mathrm{Id}}(#1)}
+\newcommand{\eqTheories}[1]{\leansym{eqTheories}{ord}{\mathrm{ETh}}(#1)}
 \newcommand{\lawsOf}[1]{#1}
-\newcommand{\varIds}[1]{\mathrm{Id}(#1)}
-\newcommand{\modsOf}[1]{\mathrm{Mod}(#1)}
-\newcommand{\theoryGen}[1]{\mathrm{Cn}(#1)}
-\newcommand{\theoryPart}[2]{\mathrm{Cn}(#1_{#2})}
-\newcommand{\thFinBased}[1]{#1\text{ is finitely based}}
-\newcommand{\varFinBased}[1]{#1\text{ is finitely based}}
-\newcommand{\subFinBased}[2][\cdot]{#2\text{ is finitely based relative to }#1}
-\newcommand{\axVars}[1]{n_{#1}}
-\newcommand{\axLeft}[1]{l_{#1}}
-\newcommand{\axRight}[1]{r_{#1}}
-\newcommand{\hspClosed}[1]{#1\text{ is closed under H, S and P}}
-\newcommand{\relFree}[2]{\mathbf{F}_{#1}(#2)}
-\newcommand{\finFrees}[1]{\{\mathbf{F}_{#1}(n)\mid n\in\mathbb{N}\}}
-\newcommand{\asModelOf}[2][\cdot]{\mathbf{m}(#1)}
-\newcommand{\varMeet}[1]{\textstyle\bigcap #1}
-\newcommand{\thMeet}[1]{\textstyle\bigcap #1}
-\newcommand{\varsOf}[1]{\mathrm{var}(#1)}
-\newcommand{\subVars}[1]{\mathrm{Sub}(#1)}
+\newcommand{\varIds}[1]{\leansym{varIds}{ord}{\mathrm{Id}}(#1)}
+\newcommand{\modsOf}[1]{\leansym{modsOf}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\theoryGen}[1]{\leansym{theoryGen}{ord}{\mathrm{Cn}}(#1)}
+\newcommand{\theoryPart}[2]{\leansym{theoryPart}{ord}{\mathrm{Cn}}(#1_{#2})}
+\newcommand{\thFinBased}[1]{#1\leansym{thFinBased}{ord}{\text{ is finitely based}}}
+\newcommand{\varFinBased}[1]{#1\leansym{varFinBased}{ord}{\text{ is finitely based}}}
+\newcommand{\subFinBased}[2][\cdot]{#2\leansym{subFinBased}{ord}{\text{ is finitely based relative to }}#1}
+\newcommand{\axVars}[1]{\leansym{axVars}{ord}{n}_{#1}}
+\newcommand{\axLeft}[1]{\leansym{axLeft}{ord}{l}_{#1}}
+\newcommand{\axRight}[1]{\leansym{axRight}{ord}{r}_{#1}}
+\newcommand{\hspClosed}[1]{#1\leansym{hspClosed}{ord}{\text{ is closed under H, S and P}}}
+\newcommand{\relFree}[2]{\leansym{relFree}{ord}{\mathbf{F}}_{#1}(#2)}
+\newcommand{\finFrees}[1]{\{\leansym{finFrees}{ord}{\mathbf{F}}_{#1}(n)\mid n\in\mathbb{N}\}}
+\newcommand{\asModelOf}[2][\cdot]{\leansym{asModelOf}{ord}{\mathbf{m}}(#1)}
+\newcommand{\varMeet}[1]{\textstyle\leansym{varMeet}{op}{\bigcap} #1}
+\newcommand{\thMeet}[1]{\textstyle\leansym{thMeet}{op}{\bigcap} #1}
+\newcommand{\varsOf}[1]{\leansym{varsOf}{ord}{\mathrm{var}}(#1)}
+\newcommand{\subVars}[1]{\leansym{subVars}{ord}{\mathrm{Sub}}(#1)}
 \newcommand{\subVarObj}[1]{#1}
-\newcommand{\varFree}[1]{\mathbf{F}_{#1}(\omega)}
-\newcommand{\varCons}[1]{\mathrm{Con}_{\mathrm{fi}}(\mathbf{F}_{#1}(\omega))}
-\newcommand{\subVarCon}[1]{\theta_{#1}}
+\newcommand{\varFree}[1]{\leansym{varFree}{ord}{\mathbf{F}}_{#1}(\omega)}
+\newcommand{\varCons}[1]{\leansym{varCons}{ord}{\mathrm{Con}}_{\mathrm{fi}}(\mathbf{F}_{#1}(\omega))}
+\newcommand{\subVarCon}[1]{\leansym{subVarCon}{ord}{\theta}_{#1}}
 \newcommand{\conSubVar}[2][\cdot]{#1_{#2}}
 \newcommand{\rawCon}[1]{#1}
-\newcommand{\upCon}[1]{\nu^{-1}(#1)}
-\newcommand{\subVarCap}[2]{#1\cap #2}
-\newcommand{\subVarPart}[3][\cdot]{#1\cap\mathrm{Mod}(\mathrm{Id}(#2)_{#3})}
-\newcommand{\invCons}[1]{\mathrm{Con}_{\mathrm{fi}}(#1)}
-\newcommand{\termCons}[1]{\mathrm{Con}_{\mathrm{fi}}(#1)}
-\newcommand{\omegaTm}[1]{\mathbf{T}_{#1}(\omega)}
+\newcommand{\upCon}[1]{\leansym{upCon}{ord}{\nu}^{-1}(#1)}
+\newcommand{\subVarCap}[2]{#1\leansym{subVarCap}{bin}{\cap} #2}
+\newcommand{\subVarPart}[3][\cdot]{#1\leansym{subVarPart}{bin}{\cap}\mathrm{Mod}(\mathrm{Id}(#2)_{#3})}
+\newcommand{\invCons}[1]{\leansym{invCons}{ord}{\mathrm{Con}}_{\mathrm{fi}}(#1)}
+\newcommand{\termCons}[1]{\leansym{termCons}{ord}{\mathrm{Con}}_{\mathrm{fi}}(#1)}
+\newcommand{\omegaTm}[1]{\leansym{omegaTm}{ord}{\mathbf{T}}_{#1}(\omega)}
 \newcommand{\invToCon}[1]{#1}
-\newcommand{\varTermCon}[1]{\theta_{#1}}
-\newcommand{\thTermCon}[1]{\theta_{#1}}
-\newcommand{\conIds}[1]{\mathrm{Id}(#1)}
-\newcommand{\conTheory}[1]{\mathrm{Id}(#1)}
-\newcommand{\conVariety}[1]{\mathrm{Mod}(#1)}
-\newcommand{\termCg}[1]{\mathrm{Cg}_{\mathrm{fi}}(#1)}
-\newcommand{\invCg}[2]{\mathrm{Cg}^{#1}_{\mathrm{fi}}(#2)}
-\newcommand{\invCgPair}[3]{\mathrm{Cg}^{#1}_{\mathrm{fi}}(#2,#3)}
-\newcommand{\invCgList}[2]{\mathrm{Cg}^{#1}_{\mathrm{fi}}(#2)}
-\newcommand{\CgList}[2]{\mathrm{Cg}^{#1}(#2)}
-\newcommand{\invConMeet}[1]{\textstyle\bigcap #1}
-\newcommand{\termDiag}[1]{\Delta_{#1}}
+\newcommand{\varTermCon}[1]{\leansym{varTermCon}{ord}{\theta}_{#1}}
+\newcommand{\thTermCon}[1]{\leansym{thTermCon}{ord}{\theta}_{#1}}
+\newcommand{\conIds}[1]{\leansym{conIds}{ord}{\mathrm{Id}}(#1)}
+\newcommand{\conTheory}[1]{\leansym{conTheory}{ord}{\mathrm{Id}}(#1)}
+\newcommand{\conVariety}[1]{\leansym{conVariety}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\termCg}[1]{\leansym{termCg}{ord}{\mathrm{Cg}}_{\mathrm{fi}}(#1)}
+\newcommand{\invCg}[2]{\leansym{invCg}{ord}{\mathrm{Cg}}^{#1}_{\mathrm{fi}}(#2)}
+\newcommand{\invCgPair}[3]{\leansym{invCgPair}{ord}{\mathrm{Cg}}^{#1}_{\mathrm{fi}}(#2,#3)}
+\newcommand{\invCgList}[2]{\leansym{invCgList}{ord}{\mathrm{Cg}}^{#1}_{\mathrm{fi}}(#2)}
+\newcommand{\CgList}[2]{\leansym{CgList}{ord}{\mathrm{Cg}}^{#1}(#2)}
+\newcommand{\invConMeet}[1]{\textstyle\leansym{invConMeet}{op}{\bigcap} #1}
+\newcommand{\termDiag}[1]{\leansym{termDiag}{ord}{\Delta}_{#1}}
 \newcommand{\padded}[3]{(#1,#2,#2,\ldots)_{#3}}
 \newcommand{\paddedFn}[3]{(#1,#2,#2,\ldots)}
-\newcommand{\invPull}[2]{\nu_{#1}^{-1}(#2)}
-\newcommand{\invPush}[4]{#3/#1}
-\newcommand{\invPushSt}[4]{#2/#1}
-\newcommand{\invQuoRel}[4]{#3\mathrel{(#2/#1)}#4}
-\newcommand{\invQuoRelFn}[4]{#2/#1}
-\newcommand{\liftsEnds}[1]{\text{endomorphisms lift along }\nu_{#1}}
-\newcommand{\quoInv}[2]{#2/#1\text{ is fully invariant}}
-\newcommand{\quoOfEnd}[2]{#2/#1}
-\newcommand{\pairBases}[2]{\mathrm{PB}(#1,#2)}
-\newcommand{\factBases}[2]{\mathrm{FB}(#1,#2)}
-\newcommand{\hasFact}[3]{#3\in #2}
+\newcommand{\invPull}[2]{\leansym{invPull}{ord}{\nu}_{#1}^{-1}(#2)}
+\newcommand{\invPush}[4]{#3\leansym{invPush}{ord}{/}#1}
+\newcommand{\invPushSt}[4]{#2\leansym{invPushSt}{ord}{/}#1}
+\newcommand{\invQuoRel}[4]{#3\mathrel{(#2\leansym{invQuoRel}{ord}{/}#1)}#4}
+\newcommand{\invQuoRelFn}[4]{#2\leansym{invQuoRel}{ord}{/}#1}
+\newcommand{\liftsEnds}[1]{\leansym{liftsEnds}{ord}{\text{endomorphisms lift along }}\nu_{#1}}
+\newcommand{\quoInv}[2]{#2/#1\leansym{quoInv}{ord}{\text{ is fully invariant}}}
+\newcommand{\quoOfEnd}[2]{#2\leansym{quoOfEnd}{ord}{/}#1}
+\newcommand{\pairBases}[2]{\leansym{pairBases}{ord}{\mathrm{PB}}(#1,#2)}
+\newcommand{\factBases}[2]{\leansym{factBases}{ord}{\mathrm{FB}}(#1,#2)}
+\newcommand{\hasFact}[3]{#3\leansym{hasFact}{rel}{\in} #2}
 \newcommand{\hasFactFn}[3]{#2}
 \newcommand{\factGen}[2]{\langle #2\rangle}
 \newcommand{\factPiece}[3]{\langle #3\rangle}
-\newcommand{\factPieceFn}[3]{\langle\,\cdot\,\rangle_{#2}}
-\newcommand{\factSupp}[1]{\text{joins of }#1\text{ are finitary}}
-\newcommand{\conFacts}[2]{\mathrm{Facts}(\mathrm{Con}_{#1}(#2))}
-\newcommand{\conPairs}[1]{\mathrm{Pairs}(\mathrm{Con}(#1))}
-\newcommand{\invPairs}[1]{\mathrm{Pairs}(\mathrm{Con}_{\mathrm{fi}}(#1))}
-\newcommand{\subQuasis}[1]{\mathrm{SubQ}(#1)}
+\newcommand{\factPieceFn}[3]{\langle\,\leansym{factPiece}{bin}{\cdot}\,\rangle_{#2}}
+\newcommand{\factSupp}[1]{\leansym{factSupp}{ord}{\text{joins of }}#1\text{ are finitary}}
+\newcommand{\conFacts}[2]{\leansym{conFacts}{ord}{\mathrm{Facts}}(\mathrm{Con}_{#1}(#2))}
+\newcommand{\conPairs}[1]{\leansym{conPairs}{ord}{\mathrm{Pairs}}(\mathrm{Con}(#1))}
+\newcommand{\invPairs}[1]{\leansym{invPairs}{ord}{\mathrm{Pairs}}(\mathrm{Con}_{\mathrm{fi}}(#1))}
+\newcommand{\subQuasis}[1]{\leansym{subQuasis}{ord}{\mathrm{SubQ}}(#1)}
 \newcommand{\subQSet}[1]{#1}
-\newcommand{\quasiExts}[1]{\mathrm{QTh}(#1)}
+\newcommand{\quasiExts}[1]{\leansym{quasiExts}{ord}{\mathrm{QTh}}(#1)}
 \newcommand{\extSet}[1]{#1}
-\newcommand{\quasiEntl}[2]{#1\models #2}
-\newcommand{\quasiEntlFn}[2]{\mathrm{Cn}(#1)}
-\newcommand{\subQTheory}[1]{\mathrm{Qid}(#1)}
-\newcommand{\extMods}[1]{\mathrm{Mod}(#1)}
-\newcommand{\subQGen}[2]{\mathbb{Q}(#1)}
-\newcommand{\extAdd}[2]{\mathrm{Cn}(#1\cup #2)}
-\newcommand{\unionAll}[2]{#1\cup\textstyle\bigcup_{i}#2(i)}
+\newcommand{\quasiEntl}[2]{#1\leansym{quasiEntl}{rel}{\models} #2}
+\newcommand{\quasiEntlFn}[2]{\leansym{quasiEntl}{ord}{\mathrm{Cn}}(#1)}
+\newcommand{\subQTheory}[1]{\leansym{subQTheory}{ord}{\mathrm{Qid}}(#1)}
+\newcommand{\extMods}[1]{\leansym{extMods}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\subQGen}[2]{\leansym{subQGen}{ord}{\mathbb{Q}}(#1)}
+\newcommand{\extAdd}[2]{\leansym{extAdd}{ord}{\mathrm{Cn}}(#1\cup #2)}
+\newcommand{\unionAll}[2]{#1\leansym{unionAll}{bin}{\cup}\textstyle\bigcup_{i}#2(i)}
 \newcommand{\eqsAsQuasi}[1]{#1}
 \newcommand{\relToCon}[1]{#1}
-\newcommand{\radCg}[3]{\mathrm{Cg}_{#1}(#3)}
-\newcommand{\meetPrime}[1]{#1\text{ is meet prime}}
-\newcommand{\relConDis}[2]{\mathrm{Con}_{#1}(#2)\text{ is distributive}}
-\newcommand{\relCD}[1]{#1\text{ is relatively congruence distributive}}
-\newcommand{\extProp}[2]{#1\text{ has the extension property on }#2}
-\newcommand{\opHr}[2]{\mathbb{H}_{#1}(#2)}
-\newcommand{\opVr}[2]{\mathbb{V}_{#1}(#2)}
-\newcommand{\relVars}[1]{\mathrm{RVar}(#1)}
+\newcommand{\radCg}[3]{\leansym{radCg}{ord}{\mathrm{Cg}}_{#1}(#3)}
+\newcommand{\meetPrime}[1]{#1\leansym{meetPrime}{ord}{\text{ is meet prime}}}
+\newcommand{\relConDis}[2]{\leansym{relConDis}{ord}{\mathrm{Con}}_{#1}(#2)\text{ is distributive}}
+\newcommand{\relCD}[1]{#1\leansym{relCD}{ord}{\text{ is relatively congruence distributive}}}
+\newcommand{\extProp}[2]{#1\leansym{extProp}{ord}{\text{ has the extension property on }}#2}
+\newcommand{\opHr}[2]{\leansym{opHr}{ord}{\mathbb{H}}_{#1}(#2)}
+\newcommand{\opVr}[2]{\leansym{opVr}{ord}{\mathbb{V}}_{#1}(#2)}
+\newcommand{\relVars}[1]{\leansym{relVars}{ord}{\mathrm{RVar}}(#1)}
 \newcommand{\relVarSet}[1]{#1}
-\newcommand{\relVarGen}[2]{\mathbb{V}_{#1}(#2)}
-\newcommand{\quasiAgree}[3]{\theta_{#3}}
-\newcommand{\quasiPairs}[2]{\mathrm{Pairs}(\mathrm{Con}_{#1}(#2))}
-\newcommand{\coneFilter}[1]{\mathrm{cone}(#1)}
-\newcommand{\quasiEqs}[1]{\mathrm{Id}(#1)}
-\newcommand{\omegaFree}[1]{F_{#1}(\omega)}
-\newcommand{\rankFreeAlg}[2]{F_{#1}(#2)}
-\newcommand{\reprNat}[1]{\nu_{#1}}
+\newcommand{\relVarGen}[2]{\leansym{relVarGen}{ord}{\mathbb{V}}_{#1}(#2)}
+\newcommand{\quasiAgree}[3]{\leansym{quasiAgree}{ord}{\theta}_{#3}}
+\newcommand{\quasiPairs}[2]{\leansym{quasiPairs}{ord}{\mathrm{Pairs}}(\mathrm{Con}_{#1}(#2))}
+\newcommand{\coneFilter}[1]{\leansym{coneFilter}{ord}{\mathrm{cone}}(#1)}
+\newcommand{\quasiEqs}[1]{\leansym{quasiEqs}{ord}{\mathrm{Id}}(#1)}
+\newcommand{\omegaFree}[1]{\leansym{omegaFree}{ord}{F}_{#1}(\omega)}
+\newcommand{\rankFreeAlg}[2]{\leansym{rankFreeAlg}{ord}{F}_{#1}(#2)}
+\newcommand{\reprNat}[1]{\leansym{reprNat}{ord}{\nu}_{#1}}
 \newcommand{\justAlg}[1]{\{#1\}}
-\newcommand{\coreQ}[1]{\mathbb{Q}(F_{#1}(\omega))}
-\newcommand{\unifiesIn}[3]{#2\text{ unifies }#3\text{ in }#1}
-\newcommand{\admissIn}[2]{#2\text{ is admissible in }#1}
-\newcommand{\admissInFn}[2]{\mathrm{Adm}(#1)}
-\newcommand{\activeIn}[2]{#2\text{ is active in }#1}
-\newcommand{\strCompl}[1]{#1\text{ is structurally complete}}
-\newcommand{\almStrCompl}[1]{#1\text{ is almost structurally complete}}
-\newcommand{\sizeBound}[2]{\text{members of }#1\text{ have at most }#2\text{ elements}}
-\newcommand{\isSI}[1]{#1\text{ is subdirectly irreducible}}
-\newcommand{\conDis}[1]{\mathrm{Con}(#1)\text{ is distributive}}
-\newcommand{\conMod}[1]{\mathrm{Con}(#1)\text{ is modular}}
-\newcommand{\unaryPoly}[2]{#2\text{ is a unary polynomial of }#1}
-\newcommand{\zigzag}[4]{#3\mathrel{\leftrightarrow^{*}_{#2}}#4}
-\newcommand{\zigzagFn}[4]{{\leftrightarrow^{*}_{#2}}}
-\newcommand{\zigzagCon}[2]{{\leftrightarrow^{*}_{#2}}}
+\newcommand{\coreQ}[1]{\leansym{coreQ}{ord}{\mathbb{Q}}(F_{#1}(\omega))}
+\newcommand{\unifiesIn}[3]{#2\leansym{unifiesIn}{ord}{\text{ unifies }}#3\text{ in }#1}
+\newcommand{\admissIn}[2]{#2\leansym{admissIn}{ord}{\text{ is admissible in }}#1}
+\newcommand{\admissInFn}[2]{\leansym{admissIn}{ord}{\mathrm{Adm}}(#1)}
+\newcommand{\activeIn}[2]{#2\leansym{activeIn}{ord}{\text{ is active in }}#1}
+\newcommand{\strCompl}[1]{#1\leansym{strCompl}{ord}{\text{ is structurally complete}}}
+\newcommand{\almStrCompl}[1]{#1\leansym{almStrCompl}{ord}{\text{ is almost structurally complete}}}
+\newcommand{\sizeBound}[2]{\leansym{sizeBound}{ord}{\text{members of }}#1\text{ have at most }#2\text{ elements}}
+\newcommand{\isSI}[1]{#1\leansym{isSI}{ord}{\text{ is subdirectly irreducible}}}
+\newcommand{\conDis}[1]{\leansym{conDis}{ord}{\mathrm{Con}}(#1)\text{ is distributive}}
+\newcommand{\conMod}[1]{\leansym{conMod}{ord}{\mathrm{Con}}(#1)\text{ is modular}}
+\newcommand{\unaryPoly}[2]{#2\leansym{unaryPoly}{ord}{\text{ is a unary polynomial of }}#1}
+\newcommand{\zigzag}[4]{#3\mathrel{\leansym{zigzag}{rel}{\leftrightarrow}^{*}_{#2}}#4}
+\newcommand{\zigzagFn}[4]{{\leansym{zigzag}{rel}{\leftrightarrow}^{*}_{#2}}}
+\newcommand{\zigzagCon}[2]{{\leansym{zigzagCon}{rel}{\leftrightarrow}^{*}_{#2}}}
 \newcommand{\conPull}[2]{#1^{-1}(#2)}
-\newcommand{\finJoin}[1]{\textstyle\bigvee^{\mathrm{fin}} #1}
-\newcommand{\quoToQuo}[3][\cdot]{\nu_{#1/#2}}
+\newcommand{\finJoin}[1]{\textstyle\leansym{finJoin}{op}{\bigvee}^{\mathrm{fin}} #1}
+\newcommand{\quoToQuo}[3][\cdot]{\leansym{quoToQuo}{ord}{\nu}_{#1/#2}}
 \newcommand{\sameCon}[3]{#3}
-\newcommand{\coordCon}[2]{\theta_{#2}}
-\newcommand{\cmiCons}[1]{\mathrm{CMI}(#1)}
-\newcommand{\siFactor}[2]{#1/#2}
-\newcommand{\siDiag}[1]{\langle\nu_{i}\rangle_{#1}}
-\newcommand{\isos}[2]{\mathrm{Iso}(#1,#2)}
+\newcommand{\coordCon}[2]{\leansym{coordCon}{ord}{\theta}_{#2}}
+\newcommand{\cmiCons}[1]{\leansym{cmiCons}{ord}{\mathrm{CMI}}(#1)}
+\newcommand{\siFactor}[2]{#1\leansym{siFactor}{ord}{/}#2}
+\newcommand{\siDiag}[1]{\langle\leansym{siDiag}{ord}{\nu}_{i}\rangle_{#1}}
+\newcommand{\isos}[2]{\leansym{isos}{ord}{\mathrm{Iso}}(#1,#2)}
 \newcommand{\isoHom}[1]{#1}
 \newcommand{\isoInv}[1]{#1^{-1}}
 \newcommand{\isoSymm}[1]{#1^{-1}}
@@ -624,131 +625,131 @@
 \newcommand{\firstIsoOf}[2]{\bar{#1}}
 \newcommand{\sameHom}[3]{#1}
 \newcommand{\classHom}[1]{#1}
-\newcommand{\homClass}[3]{#1\subseteq\mathrm{Hom}(#2,#3)}
-\newcommand{\idxFilters}[1]{\mathrm{Fil}(#1)}
+\newcommand{\homClass}[3]{#1\leansym{homClass}{rel}{\subseteq}\mathrm{Hom}(#2,#3)}
+\newcommand{\idxFilters}[1]{\leansym{idxFilters}{ord}{\mathrm{Fil}}(#1)}
 \newcommand{\ultraFil}[1]{#1}
 \newcommand{\filAdjoin}[2]{\langle #1,#2\rangle}
 \newcommand{\condVal}[3]{#3^{#1}(#2)}
 \newcommand{\condValAt}[3]{#3^{#1}#2}
 \newcommand{\triple}[3]{(#1,#2,#3)}
 \newcommand{\quadruple}[4]{(#1,#2,#3,#4)}
-\newcommand{\threeVars}[1]{\{\mathsf{x},\mathsf{y},\mathsf{z}\}}
-\newcommand{\fourVars}[1]{\{\mathsf{x},\mathsf{y},\mathsf{z},\mathsf{w}\}}
-\newcommand{\threeX}[1]{\mathsf{x}}
-\newcommand{\threeY}[1]{\mathsf{y}}
-\newcommand{\threeZ}[1]{\mathsf{z}}
-\newcommand{\fourX}[1]{\mathsf{x}}
-\newcommand{\fourY}[1]{\mathsf{y}}
-\newcommand{\fourZ}[1]{\mathsf{z}}
-\newcommand{\fourW}[1]{\mathsf{w}}
-\newcommand{\condEntl}[4]{#1,#2\models #3\approx #4}
-\newcommand{\termChain}[5]{\mathrm{Chain}^{#2,#3}_{#1}(#4,#5)}
-\newcommand{\testCon}[2]{\theta_{#2}}
-\newcommand{\thCD}[1]{#1\text{ is congruence distributive}}
-\newcommand{\thCM}[1]{#1\text{ is congruence modular}}
-\newcommand{\thCP}[1]{#1\text{ is congruence permutable}}
-\newcommand{\thNPerm}[2]{#1\text{ is congruence }#2\text{-permutable}}
-\newcommand{\hasMalcev}[1]{#1\text{ has a Mal'cev term}}
-\newcommand{\isMajority}[2]{#2\text{ is a majority term for }#1}
-\newcommand{\hasJonsson}[1]{#1\text{ has Jónsson terms}}
-\newcommand{\hasDay}[1]{#1\text{ has Day terms}}
-\newcommand{\hasHM}[2]{#1\text{ has Hagemann–Mitschke terms with indices up to }#2}
-\newcommand{\hasHMChain}[2]{#1\text{ has a Hagemann–Mitschke chain with indices up to }#2}
+\newcommand{\threeVars}[1]{\{\leansym{threeVars}{ord}{\mathsf{x}},\mathsf{y},\mathsf{z}\}}
+\newcommand{\fourVars}[1]{\{\leansym{fourVars}{ord}{\mathsf{x}},\mathsf{y},\mathsf{z},\mathsf{w}\}}
+\newcommand{\threeX}[1]{\leansym{threeX}{ord}{\mathsf{x}}}
+\newcommand{\threeY}[1]{\leansym{threeY}{ord}{\mathsf{y}}}
+\newcommand{\threeZ}[1]{\leansym{threeZ}{ord}{\mathsf{z}}}
+\newcommand{\fourX}[1]{\leansym{fourX}{ord}{\mathsf{x}}}
+\newcommand{\fourY}[1]{\leansym{fourY}{ord}{\mathsf{y}}}
+\newcommand{\fourZ}[1]{\leansym{fourZ}{ord}{\mathsf{z}}}
+\newcommand{\fourW}[1]{\leansym{fourW}{ord}{\mathsf{w}}}
+\newcommand{\condEntl}[4]{#1,#2\leansym{condEntl}{rel}{\models} #3\approx #4}
+\newcommand{\termChain}[5]{\leansym{termChain}{ord}{\mathrm{Chain}}^{#2,#3}_{#1}(#4,#5)}
+\newcommand{\testCon}[2]{\leansym{testCon}{ord}{\theta}_{#2}}
+\newcommand{\thCD}[1]{#1\leansym{thCD}{ord}{\text{ is congruence distributive}}}
+\newcommand{\thCM}[1]{#1\leansym{thCM}{ord}{\text{ is congruence modular}}}
+\newcommand{\thCP}[1]{#1\leansym{thCP}{ord}{\text{ is congruence permutable}}}
+\newcommand{\thNPerm}[2]{#1\leansym{thNPerm}{ord}{\text{ is congruence }}#2\text{-permutable}}
+\newcommand{\hasMalcev}[1]{#1\leansym{hasMalcev}{ord}{\text{ has a Mal'cev term}}}
+\newcommand{\isMajority}[2]{#2\leansym{isMajority}{ord}{\text{ is a majority term for }}#1}
+\newcommand{\hasJonsson}[1]{#1\leansym{hasJonsson}{ord}{\text{ has Jónsson terms}}}
+\newcommand{\hasDay}[1]{#1\leansym{hasDay}{ord}{\text{ has Day terms}}}
+\newcommand{\hasHM}[2]{#1\leansym{hasHM}{ord}{\text{ has Hagemann–Mitschke terms with indices up to }}#2}
+\newcommand{\hasHMChain}[2]{#1\leansym{hasHMChain}{ord}{\text{ has a Hagemann–Mitschke chain with indices up to }}#2}
 \newcommand{\alternate}[3]{(#1,#2)_{#3}}
 \newcommand{\alternateFn}[3]{(#1,#2)}
-\newcommand{\narrowAt}[2]{\chi_{#1}(#2)}
-\newcommand{\narrowAtFn}[2]{\chi_{#1}}
-\newcommand{\spanAt}[5]{#4\mathrel{R^{#1,#2}_{#3}}#5}
-\newcommand{\spanAtFn}[5]{R^{#1,#2}_{#3}}
-\newcommand{\dualIsos}[2]{\mathrm{Iso}(#1,#2^{\partial})}
+\newcommand{\narrowAt}[2]{\leansym{narrowAt}{ord}{\chi}_{#1}(#2)}
+\newcommand{\narrowAtFn}[2]{\leansym{narrowAt}{ord}{\chi}_{#1}}
+\newcommand{\spanAt}[5]{#4\mathrel{\leansym{spanAt}{ord}{R}^{#1,#2}_{#3}}#5}
+\newcommand{\spanAtFn}[5]{\leansym{spanAt}{ord}{R}^{#1,#2}_{#3}}
+\newcommand{\dualIsos}[2]{\leansym{dualIsos}{ord}{\mathrm{Iso}}(#1,#2^{\partial})}
 \newcommand{\dualAt}[2]{#1(#2)}
 \newcommand{\dualAtFn}[2]{#1}
 \newcommand{\dualInvAt}[2]{#1^{-1}(#2)}
 \newcommand{\dualInvAtFn}[2]{#1^{-1}}
 \newcommand{\dualSymm}[1]{#1^{-1}}
-\newcommand{\thDuality}[1]{(V\mapsto\mathrm{Id}(V))}
-\newcommand{\conDuality}[1]{(V\mapsto\theta_{V})}
-\newcommand{\subDuality}[1]{(W\mapsto\theta_{W})}
-\newcommand{\quasiDuality}[1]{(U\mapsto\mathrm{Qid}(U))}
-\newcommand{\isCompact}[1]{#1\text{ is compact}}
-\newcommand{\isCoCompact}[1]{#1\text{ is dually compact}}
-\newcommand{\isAlgebraic}[1]{#1\text{ is algebraic}}
-\newcommand{\isCoAlgebraic}[1]{#1\text{ is dually algebraic}}
-\newcommand{\isChain}[1]{#1\text{ is a chain}}
-\newcommand{\supOfSet}[1]{\textstyle\bigvee #1}
-\newcommand{\inTower}[2]{#2\text{ is in the tower of }#1}
-\newcommand{\inTowerFn}[2]{\mathrm{Tower}(#1)}
-\newcommand{\niceFor}[2]{#1\text{ stays below }#2\text{ in its tower}}
-\newcommand{\freeMap}[2]{\mathbf{F}_{#1}(#2)}
-\newcommand{\freeAlgebra}[2]{\mathbf{F}_{#1}(#2)}
+\newcommand{\thDuality}[1]{(V\mapsto\leansym{thDuality}{ord}{\mathrm{Id}}(V))}
+\newcommand{\conDuality}[1]{(V\mapsto\leansym{conDuality}{ord}{\theta}_{V})}
+\newcommand{\subDuality}[1]{(W\mapsto\leansym{subDuality}{ord}{\theta}_{W})}
+\newcommand{\quasiDuality}[1]{(U\mapsto\leansym{quasiDuality}{ord}{\mathrm{Qid}}(U))}
+\newcommand{\isCompact}[1]{#1\leansym{isCompact}{ord}{\text{ is compact}}}
+\newcommand{\isCoCompact}[1]{#1\leansym{isCoCompact}{ord}{\text{ is dually compact}}}
+\newcommand{\isAlgebraic}[1]{#1\leansym{isAlgebraic}{ord}{\text{ is algebraic}}}
+\newcommand{\isCoAlgebraic}[1]{#1\leansym{isCoAlgebraic}{ord}{\text{ is dually algebraic}}}
+\newcommand{\isChain}[1]{#1\leansym{isChain}{ord}{\text{ is a chain}}}
+\newcommand{\supOfSet}[1]{\textstyle\leansym{supOfSet}{op}{\bigvee} #1}
+\newcommand{\inTower}[2]{#2\leansym{inTower}{ord}{\text{ is in the tower of }}#1}
+\newcommand{\inTowerFn}[2]{\leansym{inTower}{ord}{\mathrm{Tower}}(#1)}
+\newcommand{\niceFor}[2]{#1\leansym{niceFor}{ord}{\text{ stays below }}#2\text{ in its tower}}
+\newcommand{\freeMap}[2]{\leansym{freeMap}{ord}{\mathbf{F}}_{#1}(#2)}
+\newcommand{\freeAlgebra}[2]{\leansym{freeAlgebra}{ord}{\mathbf{F}}_{#1}(#2)}
 \newcommand{\initialMap}[1]{{!}_{#1}}
 \newcommand{\reprModel}[2]{#1(#2)}
 \newcommand{\reprModelFn}[2]{#1}
-\newcommand{\reprValid}[3]{#1\models #2\approx #3}
-\newcommand{\SigL}[1]{\pi_1}
-\newcommand{\SigR}[1]{\pi_2}
-\newcommand{\posClauses}[1]{\mathrm{Cl}(#1)}
-\newcommand{\posHolds}[3]{#2\models_{#3} #1}
-\newcommand{\elemCMI}[1]{#1\text{ is completely meet irreducible}}
-\newcommand{\closOps}[1]{\mathrm{Clo}(#1)}
-\newcommand{\closAt}[3]{#3\in #1(#2)}
+\newcommand{\reprValid}[3]{#1\leansym{reprValid}{rel}{\models} #2\approx #3}
+\newcommand{\SigL}[1]{\leansym{SigL}{ord}{\pi}_1}
+\newcommand{\SigR}[1]{\leansym{SigR}{ord}{\pi}_2}
+\newcommand{\posClauses}[1]{\leansym{posClauses}{ord}{\mathrm{Cl}}(#1)}
+\newcommand{\posHolds}[3]{#2\leansym{posHolds}{rel}{\models}_{#3} #1}
+\newcommand{\elemCMI}[1]{#1\leansym{elemCMI}{ord}{\text{ is completely meet irreducible}}}
+\newcommand{\closOps}[1]{\leansym{closOps}{ord}{\mathrm{Clo}}(#1)}
+\newcommand{\closAt}[3]{#3\leansym{closAt}{rel}{\in} #1(#2)}
 \newcommand{\closAtFn}[3]{#1(#2)}
-\newcommand{\closedSets}[1]{\mathrm{Closed}(#1)}
+\newcommand{\closedSets}[1]{\leansym{closedSets}{ord}{\mathrm{Closed}}(#1)}
 \newcommand{\closGen}[2]{#1(#2)}
-\newcommand{\closOf}[2]{\mathrm{cl}_{#1}}
-\newcommand{\polClos}[1]{{(\cdot)^{\triangleright\triangleleft}}}
-\newcommand{\identities}[1]{\mathrm{Eq}_{#1}}
-\newcommand{\satIds}[1]{{\models_{#1}}}
-\newcommand{\satQuasi}[1]{{\models_{#1}}}
-\newcommand{\satClauses}[1]{{\models_{#1}}}
-\newcommand{\eqnToHorn}[1]{#1^{\mathrm{H}}}
-\newcommand{\eqnOfHorn}[1]{#1^{\mathrm{Q}}}
-\newcommand{\clToHorn}[1]{#1^{\mathrm{H}}}
-\newcommand{\clOfHorn}[1]{#1^{\mathrm{Q}}}
-\newcommand{\thToHorn}[1]{#1^{\mathrm{H}}}
-\newcommand{\conToHorn}[1]{#1^{\mathrm{H}}}
-\newcommand{\conOfHorn}[1]{#1^{\mathrm{Q}}}
-\newcommand{\univClauses}[1]{\mathrm{UCl}(#1)}
-\newcommand{\univVars}[1]{n_{#1}}
-\newcommand{\univPrem}[1]{\mathrm{prem}(#1)}
-\newcommand{\univConcl}[1]{\mathrm{concl}(#1)}
-\newcommand{\univAt}[3]{#2\models #1[#3]}
-\newcommand{\univHolds}[2]{#1\models #2}
-\newcommand{\univSets}[1]{\mathcal{P}(\mathrm{UCl}(#1))}
-\newcommand{\satUniv}[1]{{\models_{#1}}}
-\newcommand{\satUnivOp}[1]{{\models_{#1}^{\mathrm{op}}}}
-\newcommand{\univModels}[2]{#2\models #1}
-\newcommand{\univModelsFn}[2]{\mathrm{Mod}(#1)}
-\newcommand{\univLawsOf}[1]{\mathrm{Th}_{\forall}(#1)}
-\newcommand{\clauseToUniv}[1]{#1^{\forall}}
-\newcommand{\denialToUniv}[1]{#1^{\forall}}
-\newcommand{\clU}[1]{\mathbb{U}(#1)}
-\newcommand{\opUU}[1]{\mathbb{U}(#1)}
-\newcommand{\clsToHorn}[1]{#1^{\mathrm{H}}}
-\newcommand{\closU}[1]{{\mathbb{U}_{#1}}}
-\newcommand{\closQ}[1]{{\mathbb{Q}_{#1}}}
-\newcommand{\closV}[1]{{\mathbb{V}_{#1}}}
-\newcommand{\univClasses}[1]{\mathrm{UC}(#1)}
-\newcommand{\univClosed}[1]{\mathrm{UTh}(#1)}
-\newcommand{\univTheoryOf}[1]{\mathrm{Th}_{\forall}(#1)}
-\newcommand{\univClassOf}[1]{\mathrm{Mod}(#1)}
-\newcommand{\univDuality}[1]{(K\mapsto\mathrm{Th}_{\forall}(K))}
-\newcommand{\univFacts}[1]{\mathrm{Facts}(\mathrm{UTh}(#1))}
-\newcommand{\falseFacts}[1]{\mathrm{At}^{-}(#1)}
-\newcommand{\qfForms}[2]{\mathrm{QF}_{#1}(#2)}
+\newcommand{\closOf}[2]{\leansym{closOf}{ord}{\mathrm{cl}}_{#1}}
+\newcommand{\polClos}[1]{{(\leansym{polClos}{bin}{\cdot})^{\triangleright\triangleleft}}}
+\newcommand{\identities}[1]{\leansym{identities}{ord}{\mathrm{Eq}}_{#1}}
+\newcommand{\satIds}[1]{{\leansym{satIds}{rel}{\models}_{#1}}}
+\newcommand{\satQuasi}[1]{{\leansym{satQuasi}{rel}{\models}_{#1}}}
+\newcommand{\satClauses}[1]{{\leansym{satClauses}{rel}{\models}_{#1}}}
+\newcommand{\eqnToHorn}[1]{#1^{\leansym{eqnToHorn}{ord}{\mathrm{H}}}}
+\newcommand{\eqnOfHorn}[1]{#1^{\leansym{eqnOfHorn}{ord}{\mathrm{Q}}}}
+\newcommand{\clToHorn}[1]{#1^{\leansym{clToHorn}{ord}{\mathrm{H}}}}
+\newcommand{\clOfHorn}[1]{#1^{\leansym{clOfHorn}{ord}{\mathrm{Q}}}}
+\newcommand{\thToHorn}[1]{#1^{\leansym{thToHorn}{ord}{\mathrm{H}}}}
+\newcommand{\conToHorn}[1]{#1^{\leansym{conToHorn}{ord}{\mathrm{H}}}}
+\newcommand{\conOfHorn}[1]{#1^{\leansym{conOfHorn}{ord}{\mathrm{Q}}}}
+\newcommand{\univClauses}[1]{\leansym{univClauses}{ord}{\mathrm{UCl}}(#1)}
+\newcommand{\univVars}[1]{\leansym{univVars}{ord}{n}_{#1}}
+\newcommand{\univPrem}[1]{\leansym{univPrem}{ord}{\mathrm{prem}}(#1)}
+\newcommand{\univConcl}[1]{\leansym{univConcl}{ord}{\mathrm{concl}}(#1)}
+\newcommand{\univAt}[3]{#2\leansym{univAt}{rel}{\models} #1[#3]}
+\newcommand{\univHolds}[2]{#1\leansym{univHolds}{rel}{\models} #2}
+\newcommand{\univSets}[1]{\leansym{univSets}{ord}{\mathcal{P}}(\mathrm{UCl}(#1))}
+\newcommand{\satUniv}[1]{{\leansym{satUniv}{rel}{\models}_{#1}}}
+\newcommand{\satUnivOp}[1]{{\leansym{satUnivOp}{rel}{\models}_{#1}^{\mathrm{op}}}}
+\newcommand{\univModels}[2]{#2\leansym{univModels}{rel}{\models} #1}
+\newcommand{\univModelsFn}[2]{\leansym{univModels}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\univLawsOf}[1]{\leansym{univLawsOf}{ord}{\mathrm{Th}}_{\forall}(#1)}
+\newcommand{\clauseToUniv}[1]{#1^{\leansym{clauseToUniv}{ord}{\forall}}}
+\newcommand{\denialToUniv}[1]{#1^{\leansym{denialToUniv}{ord}{\forall}}}
+\newcommand{\clU}[1]{\leansym{clU}{ord}{\mathbb{U}}(#1)}
+\newcommand{\opUU}[1]{\leansym{opUU}{ord}{\mathbb{U}}(#1)}
+\newcommand{\clsToHorn}[1]{#1^{\leansym{clsToHorn}{ord}{\mathrm{H}}}}
+\newcommand{\closU}[1]{{\leansym{closU}{ord}{\mathbb{U}}_{#1}}}
+\newcommand{\closQ}[1]{{\leansym{closQ}{ord}{\mathbb{Q}}_{#1}}}
+\newcommand{\closV}[1]{{\leansym{closV}{ord}{\mathbb{V}}_{#1}}}
+\newcommand{\univClasses}[1]{\leansym{univClasses}{ord}{\mathrm{UC}}(#1)}
+\newcommand{\univClosed}[1]{\leansym{univClosed}{ord}{\mathrm{UTh}}(#1)}
+\newcommand{\univTheoryOf}[1]{\leansym{univTheoryOf}{ord}{\mathrm{Th}}_{\forall}(#1)}
+\newcommand{\univClassOf}[1]{\leansym{univClassOf}{ord}{\mathrm{Mod}}(#1)}
+\newcommand{\univDuality}[1]{(K\mapsto\leansym{univDuality}{ord}{\mathrm{Th}}_{\forall}(K))}
+\newcommand{\univFacts}[1]{\leansym{univFacts}{ord}{\mathrm{Facts}}(\mathrm{UTh}(#1))}
+\newcommand{\falseFacts}[1]{\leansym{falseFacts}{ord}{\mathrm{At}}^{-}(#1)}
+\newcommand{\qfForms}[2]{\leansym{qfForms}{ord}{\mathrm{QF}}_{#1}(#2)}
 \newcommand{\qfAtom}[1]{#1}
-\newcommand{\qfBot}[1]{\bot}
+\newcommand{\qfBot}[1]{\leansym{qfBot}{ord}{\bot}}
 \newcommand{\qfImp}[2]{(#1\to #2)}
-\newcommand{\qfEval}[3]{#1\models #3[#2]}
-\newcommand{\signPats}[2]{\mathrm{Pat}_{#1}(#2)}
-\newcommand{\patMatch}[3]{#2\text{ matches }#3\text{ in }#1}
-\newcommand{\patSome}[3]{#2\text{ matches a pattern of }#3\text{ in }#1}
-\newcommand{\patComb}[2]{#1\otimes #2}
-\newcommand{\patsOf}[2]{\mathrm{pat}_{#2}(#1)}
-\newcommand{\qfClauses}[1]{\mathrm{cl}(#1)}
+\newcommand{\qfEval}[3]{#1\leansym{qfEval}{rel}{\models} #3[#2]}
+\newcommand{\signPats}[2]{\leansym{signPats}{ord}{\mathrm{Pat}}_{#1}(#2)}
+\newcommand{\patMatch}[3]{#2\leansym{patMatch}{ord}{\text{ matches }}#3\text{ in }#1}
+\newcommand{\patSome}[3]{#2\leansym{patSome}{ord}{\text{ matches a pattern of }}#3\text{ in }#1}
+\newcommand{\patComb}[2]{#1\leansym{patComb}{bin}{\otimes} #2}
+\newcommand{\patsOf}[2]{\leansym{patsOf}{ord}{\mathrm{pat}}_{#2}(#1)}
+\newcommand{\qfClauses}[1]{\leansym{qfClauses}{ord}{\mathrm{cl}}(#1)}
 \newcommand{\diagMap}[4]{\langle #3\rangle_{#1}}
-\newcommand{\quasiReal}[2]{#2\models #1}
-\newcommand{\quasiRealFn}[2]{\mathrm{Mod}(#1)}
+\newcommand{\quasiReal}[2]{#2\leansym{quasiReal}{rel}{\models} #1}
+\newcommand{\quasiRealFn}[2]{\leansym{quasiReal}{ord}{\mathrm{Mod}}(#1)}
 \newcommand{\inFilterSet}[3]{\{#2\mid #3\}\in #1}
 \newcommand{\factLe}[2]{#1\le #2}
 \newcommand{\bigSupFam}[2]{\textstyle\bigvee_{#1}#2}

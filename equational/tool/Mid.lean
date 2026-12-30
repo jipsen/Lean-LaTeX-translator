@@ -141,6 +141,8 @@ structure Style where
   named : List String := []
   /-- show the maps that the page hides otherwise, such as `Subvariety.obj` -/
   full : Bool := false
+  /-- mark the words that stand for a constant, for the linked document -/
+  links : Bool := false
 abbrev P := ReaderM Style
 
 /-- The letter for a variable of this type, if it is a model or a family of models: the letter of its set.
@@ -379,9 +381,29 @@ def math (t : Tm) : P String := do
   return if (← read).md then mdMath s else "$" ++ s ++ "$"
 def mstr (s : String) : P String := do return if (← read).md then mdMath s else "$" ++ s ++ "$"
 
+/-- For the linked document: the longest piece of text of a phrase, marked with the row that it stands for. -/
+def linkWords (tpl : String) : String := Id.run do
+  let some r := rows.find? fun r => [r.say, r.sg, r.pl, r.inst].contains tpl | return tpl
+  let ps := (tpl.splitOn "$").zipIdx
+  let core (s : String) : String := Id.run do
+    let mut s := s.trimAscii.toString
+    for w in ["is ", "be ", "a ", "an ", "has ", "the ", "every ", "of ", "in ", "from ", "there is a "] do if s.startsWith w then s := (s.drop w.length).toString
+    return s
+  let best := ps.foldl (fun b (s, k) => if k % 2 == 0 && (core s).length > b.length then core s else b) ""
+  if best.length < 3 then return tpl
+  let mut out : List String := []; let mut done := false
+  for (s, k) in ps do
+    if k % 2 == 0 && !done && core s == best then
+      match s.splitOn best with
+      | a :: rest => out := out ++ [a ++ "\\leanword{" ++ r.m ++ "}{" ++ best ++ "}" ++ best.intercalate rest]; done := true
+      | [] => out := out ++ [s]
+    else out := out ++ [s]
+  return "$".intercalate out
+
 /-- fill a phrase: `$#1$` and text around it -/
 def phrase (tpl : String) (as : List Tm) : P String := do
   let args ← as.mapM Tm.tex
+  let tpl := if (← read).links then linkWords tpl else tpl
   let mut out := ""; let mut cs := tpl.toList
   while !cs.isEmpty do
     match cs with
@@ -706,7 +728,7 @@ def Item.words (i : Item) : P (String × List (String × Option String × String
   | _ => return ("", [])
 
 def leanproof (s : String) : String := if s == "" then "" else "\\begin{leanproof}\n" ++ s ++ "\n\\end{leanproof}\n"
-def Item.tex (i : Item) : String :=
+def Item.tex (i : Item) (links := false) : String :=
   let env := Body.env i
   let opts := (if i.name == "" then [] else [("name", i.name)]) ++ (if i.kind == "" then [] else [("kind", i.kind)]) ++
     (if i.priv then [("private", "yes")] else []) ++ (if i.attr == "" then [] else [("attr", i.attr)]) ++ (if i.deriv == "" then [] else [("deriving", i.deriv)])
@@ -718,15 +740,45 @@ def Item.tex (i : Item) : String :=
   | .remark st t => wrap s!"[style=\{{st}}]" (docTex t)
   | .code why t => wrap (optTex opts) (doc i.doc ++ "\\leanwhy{" ++ esc why ++ "}") ++ "\\begin{leansource}\n" ++ t ++ "\n\\end{leansource}\n"
   | b =>
-    let (s, fs) := (i.words).run {}
+    let (s, fs) := (i.words).run { links }
     let item (f : String × Option String × String) := (if f.1 == "" then "\\leanline " else "\\leanfield{" ++ esc f.1 ++ "} ") ++ f.2.2 ++ ".\n" ++ doc f.2.1
     let l := if fs.isEmpty then "" else "\n\\begin{leanfields}\n" ++ String.join (fs.map item) ++ "\\end{leanfields}"
     let pr := match b with | .thm _ _ p => p | .wher _ _ _ _ r => r | .raw _ _ _ c => c | _ => ""
     wrap (optTex opts) (doc i.doc ++ s.trimAscii.toString ++ l ++ (if i.sketch == "" then "" else "\n\\leansketch{" ++ i.sketch ++ "}")) ++ leanproof pr
 
+/-! The part of a symbol that a linked document makes clickable: `\mathbb{S}` in `\mathbb{S}(#1)`. -/
+def relSigns : List String := ["models", "in", "le", "approx", "vdash", "subseteq", "sim", "equiv", "leftrightarrow", "triangleleft", "ne"]
+def binSigns : List String := ["cap", "cup", "vee", "wedge", "times", "otimes", "setminus", "backslash", "circ", "cdot"]
+def bigSigns : List String := ["bigcap", "bigcup", "bigvee", "bigwedge", "prod", "sum"]
+def layout : List String := ["textstyle", "displaystyle", "left", "right", "mathrel", "mathbin", "mathop", "mid", "colon", "ldots", "dots", "bar", "hat", "overline",
+  "mapsto", "to", "quad", "big", "leanslot", "boldsymbol", "langle", "rangle", "lfloor", "rfloor", "leancdot", "limits", "nolimits", "leansign", "leandot", "widehat", "tilde",
+  "leanop", "color", "footnotesize", "raisebox"]
+/-- before, kind, core, after -/
+partial def coreOf (t : String) : Option (String × String × String × String) := go [] t.toList where
+  mk (seen core rest : List Char) (k : String) := some (String.ofList seen, k, String.ofList core, String.ofList rest)
+  group : List Char → Nat → List Char → Option (List Char × List Char)
+    | '{' :: r, d, a => group r (d+1) (a ++ ['{'])
+    | '}' :: r, 1, a => some (a ++ ['}'], r)
+    | '}' :: r, d, a => group r (d-1) (a ++ ['}'])
+    | c :: r, d, a => group r d (a ++ [c])
+    | [], _, _ => none
+  go (seen : List Char) : List Char → Option (String × String × String × String)
+    | [] => none
+    | '\\' :: r =>
+      let w := r.takeWhile Char.isAlpha; let rest := r.drop w.length; let n := String.ofList w
+      if w.isEmpty then go (seen ++ '\\' :: r.take 1) (r.drop 1)
+      else if ["mathbb", "mathrm", "mathbf", "mathcal", "mathsf", "text", "mathfrak"].contains n then
+        match group rest 0 [] with
+        | some (g, rest') => if g.contains '#' then go (seen ++ '\\' :: w ++ ['{']) (rest.drop 1) else mk seen ('\\' :: w ++ g) rest' "ord"
+        | none => none
+      else if layout.contains n then go (seen ++ '\\' :: w) rest
+      else mk seen ('\\' :: w) rest (if relSigns.contains n then "rel" else if binSigns.contains n then "bin" else if bigSigns.contains n then "op" else "ord")
+    | '#' :: d :: r => go (seen ++ ['#', d]) r
+    | c :: r => if c.isAlpha && (r.head? == some '_' || r.head? == some '^') then mk seen [c] r "ord" else go (seen ++ [c]) r
+
 /-- the macros, as a LaTeX style file -/
 def wordsSty : String :=
-  "% Made from Voc.lean. Change the table there, not this file.\n\\ProvidesPackage{words}\n" ++ String.join (rows.map fun r =>
+  "% Made from Voc.lean. Change the table there, not this file.\n\\ProvidesPackage{words}\n\\providecommand{\\leansym}[3]{#3}\n" ++ String.join (rows.map fun r =>
     let n := r.arity
     let shift (k : Nat) (s : String) := String.ofList <| Id.run do
       let mut out : List Char := []; let mut cs := s.toList
@@ -737,6 +789,9 @@ def wordsSty : String :=
         | [] => pure ()
       return out
     let new (m t : String) :=
+      let t := match coreOf t with | some (a, k, c, z) => a ++ "\\leansym{" ++ r.m ++ "}{" ++ k ++ "}{" ++ c ++ "}" ++ z | none => match t.splitOn "/" with
+        | a :: z@(_ :: _) => a ++ "\\leansym{" ++ r.m ++ "}{ord}{/}" ++ "/".intercalate z
+        | _ => t
       if r.extra != "" then s!"\\newcommand\{\\{m}}[{n+1}][\\cdot]\{{shift 1 t}}\n"
       else if n == 0 then s!"\\newcommand\{\\{m}}[1]\{{t}}\n" else s!"\\newcommand\{\\{m}}[{n}]\{{t}}\n"
     new r.m r.tex ++ (if r.idx == "" then "" else new (r.m ++ "At") r.idx) ++ (if r.fn == "" then "" else new (r.m ++ "Fn") r.fn)) ++
