@@ -1,4 +1,4 @@
-import Equational.Consequence
+import UniversalAlgebra.Logic.Consequence
 
 /-!
 # Compactness of equational consequence
@@ -9,7 +9,7 @@ is undecidable. The proof combines finitely many witnesses at each
 congruence step by induction on the arity of its operation symbol.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 
 universe s u
 
@@ -79,4 +79,4 @@ theorem Theory.closure_finite {n : Nat} {l r : Term S n} : (Theory.closure T n l
   · rintro ⟨L, d⟩
     exact Theory.monotone (T.fromList_le L) d
 
-end Equational
+end UniversalAlgebra

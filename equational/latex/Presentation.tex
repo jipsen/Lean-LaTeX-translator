@@ -4,13 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Presentation}
-\date{From \texttt{Equational/Presentation.lean}, printed by Lean}
+\title{\vspace{-3.5em}Free/Presentation}
+\date{From \texttt{UniversalAlgebra/Free/Presentation.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Consequence
+import UniversalAlgebra.Logic.Consequence
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -22,7 +22,7 @@ congruence on the free algebra. A map out of the resulting algebra amounts
 to a valuation satisfying these particular relations.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u v
@@ -202,5 +202,5 @@ Let $\impl{p,q}\in \TermsOn{S}{X}$. Assume that $\presEntl{T}{R}{p}{q}$ \leanhyp
 
 \leanend{Presented}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

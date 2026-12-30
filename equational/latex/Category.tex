@@ -4,13 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Category}
-\date{From \texttt{Equational/Category.lean}, printed by Lean}
+\title{\vspace{-3.5em}Morphism/Category}
+\date{From \texttt{UniversalAlgebra/Morphism/Category.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Hom
+import UniversalAlgebra.Morphism.Hom
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -21,7 +21,7 @@ remain distinct objects. The category fixes a carrier universe. The individual
 homomorphisms and products below can also span different universes.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u v w i
@@ -78,9 +78,9 @@ Let $T$ be a theory of signature $S$. Define $\algCat{T}\in \AlgCat{\Algs{T}\uni
 \end{leanfields}
 \end{leandefinition}
 \begin{leanproof}
-  id_comp := Equational.Hom.id_comp
-  comp_id := Equational.Hom.comp_id
-  comp_assoc := Equational.Hom.comp_assoc
+  id_comp := UniversalAlgebra.Hom.id_comp
+  comp_id := UniversalAlgebra.Hom.comp_id
+  comp_assoc := UniversalAlgebra.Hom.comp_assoc
 \end{leanproof}
 
 \leansection{Binary}
@@ -166,7 +166,7 @@ Let $f\in (\textstyle\prod_{j\in I}\AlgHoms{Z}{X(j)})$ and let $h\colon Z\to \al
 \end{leanlemma}
 \begin{leanproof}
 := by
-  apply Equational.Hom.ext
+  apply UniversalAlgebra.Hom.ext
   intro z
   funext j
   exact congrArg (fun k : Hom Z (X j) => k z) (hf j)
@@ -176,5 +176,5 @@ Let $f\in (\textstyle\prod_{j\in I}\AlgHoms{Z}{X(j)})$ and let $h\colon Z\to \al
 
 \leanend{Algebra}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

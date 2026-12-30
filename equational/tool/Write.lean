@@ -41,7 +41,7 @@ partial def Tm.lean (ns : W) (t : Tm) : String := match t with
         | [] => break
         | a :: l =>
           left := l
-          words := words ++ [if p.endsWith ".ops" then "(" ++ shorten ns "Equational.Model.ops" ++ " " ++ a.arg ns ++ ")" else a.arg ns]
+          words := words ++ [if p.endsWith ".ops" then "(" ++ shorten ns "UniversalAlgebra.Model.ops" ++ " " ++ a.arg ns ++ ")" else a.arg ns]
       -- arguments that Lean infers and that follow the last given one are not written
       if as'.length < shown.length then words := (words.reverse.dropWhile (· == "_")).reverse
       let u := if us == "" then "" else ".{" ++ us ++ "}"

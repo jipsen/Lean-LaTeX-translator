@@ -1,5 +1,5 @@
-import Equational.Hom
-import Equational.Closure
+import UniversalAlgebra.Morphism.Hom
+import UniversalAlgebra.Basic.Closure
 
 /-!
 # Congruences and quotient algebras
@@ -10,7 +10,7 @@ arities. The projection is a surjective homomorphism. A homomorphism
 constant on each class factors uniquely through the projection.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 
 universe s u v
 
@@ -69,7 +69,7 @@ def Hom.ker (f : Hom a b) : Congruence a where
 
 namespace Congruence
 
-theorem ext {θ φ : Equational.Congruence a} (h : ∀ (x y : A), (θ.r x y) ↔ (φ.r x y)) : θ = φ := by
+theorem ext {θ φ : UniversalAlgebra.Congruence a} (h : ∀ (x y : A), (θ.r x y) ↔ (φ.r x y)) : θ = φ := by
   cases θ with | mk p hp =>
   cases φ with | mk q hq =>
   have he : p = q := by
@@ -82,18 +82,18 @@ theorem ext {θ φ : Equational.Congruence a} (h : ∀ (x y : A), (θ.r x y) ↔
   rfl
 
 /-- The smallest congruence. -/
-def diag (a : Equational.Model T A) : Equational.Congruence a :=
-  Equational.Hom.ker (Equational.Hom.id a)
+def diag (a : UniversalAlgebra.Model T A) : UniversalAlgebra.Congruence a :=
+  UniversalAlgebra.Hom.ker (UniversalAlgebra.Hom.id a)
 
 /-- The largest congruence. -/
-def total (a : Equational.Model T A) : Equational.Congruence a where
+def total (a : UniversalAlgebra.Model T A) : UniversalAlgebra.Congruence a where
   r _ _ := True
   iseqv := ⟨fun _ => trivial, fun _ => trivial, fun _ _ => trivial⟩
   compatible _ _ _ _ := trivial
 
 /-- An arbitrary intersection of congruences, including the empty family. -/
-def intersection (a : Equational.Model T A) (P : (Equational.Congruence a) → Prop) : Equational.Congruence a where
-  r x y := ∀ (θ : Equational.Congruence a), (P θ) → (θ.r x y)
+def intersection (a : UniversalAlgebra.Model T A) (P : (UniversalAlgebra.Congruence a) → Prop) : UniversalAlgebra.Congruence a where
+  r x y := ∀ (θ : UniversalAlgebra.Congruence a), (P θ) → (θ.r x y)
   iseqv := {
     refl := fun x θ _ => θ.iseqv.refl x
     symm := fun h θ p => θ.iseqv.symm (h θ p)
@@ -101,18 +101,18 @@ def intersection (a : Equational.Model T A) (P : (Equational.Congruence a) → P
   compatible op x y h θ p := θ.compatible op x y (fun i => h i θ p)
 
 /-- The least congruence containing an arbitrary binary relation. -/
-def generated (a : Equational.Model T A) (R : A → A → Prop) : Equational.Congruence a :=
+def generated (a : UniversalAlgebra.Model T A) (R : A → A → Prop) : UniversalAlgebra.Congruence a :=
   intersection a (fun θ => ∀ ⦃x y : A⦄, (R x y) → (θ.r x y))
 
-theorem subset_generated (a : Equational.Model T A) (R : A → A → Prop) ⦃x y : A⦄ (h : R x y) : (generated a R).r x y := fun _ hr => hr h
+theorem subset_generated (a : UniversalAlgebra.Model T A) (R : A → A → Prop) ⦃x y : A⦄ (h : R x y) : (generated a R).r x y := fun _ hr => hr h
 
-theorem generated_le_iff (R : A → A → Prop) (φ : Equational.Congruence a) : (∀ ⦃x y : A⦄, ((generated a R).r x y) → (φ.r x y)) ↔ (∀ ⦃x y : A⦄, (R x y) → (φ.r x y)) :=
+theorem generated_le_iff (R : A → A → Prop) (φ : UniversalAlgebra.Congruence a) : (∀ ⦃x y : A⦄, ((generated a R).r x y) → (φ.r x y)) ↔ (∀ ⦃x y : A⦄, (R x y) → (φ.r x y)) :=
   ⟨fun h ⦃_ _⦄ hr => h (subset_generated a R hr), fun hr ⦃_ _⦄ h => h φ hr⟩
 
-variable (θ : Equational.Congruence a)
+variable (θ : UniversalAlgebra.Congruence a)
 
 /-- Congruences respect all term operations. -/
-theorem compatible_term {m : Nat} (t : Equational.Term S m) (x y : (Fin m) → A) (h : ∀ (i : Fin m), θ.r (x i) (y i)) : θ.r (@Equational.eval _ _ _ (Equational.Model.ops a) x t) (@Equational.eval _ _ _ (Equational.Model.ops a) y t) := by
+theorem compatible_term {m : Nat} (t : UniversalAlgebra.Term S m) (x y : (Fin m) → A) (h : ∀ (i : Fin m), θ.r (x i) (y i)) : θ.r (@UniversalAlgebra.eval _ _ _ (UniversalAlgebra.Model.ops a) x t) (@UniversalAlgebra.eval _ _ _ (UniversalAlgebra.Model.ops a) y t) := by
   induction t with
   | var i => exact h i
   | app f ts ih => exact θ.compatible f _ _ ih
@@ -124,22 +124,22 @@ abbrev Quotient :=
 private abbrev proj :=
   _root_.Quotient.mk (toSetoid θ)
 
-private theorem invariant (op : S n) : Equational.Tuple.Invariant (toSetoid θ) ((proj θ) ∘ (@Equational.Ops.act _ _ (Equational.Model.ops a) _ op)) :=
+private theorem invariant (op : S n) : UniversalAlgebra.Tuple.Invariant (toSetoid θ) ((proj θ) ∘ (@UniversalAlgebra.Ops.act _ _ (UniversalAlgebra.Model.ops a) _ op)) :=
   fun x y h => _root_.Quotient.sound (θ.compatible op x y h)
 
 /-- Interpret each symbol on equivalence classes by finite quotient lifting. -/
-abbrev quotientOps : Equational.Ops S (Quotient θ) where
-  act op := Equational.Tuple.descend (toSetoid θ) _ (θ.invariant op)
+abbrev quotientOps : UniversalAlgebra.Ops S (Quotient θ) where
+  act op := UniversalAlgebra.Tuple.descend (toSetoid θ) _ (θ.invariant op)
 
-private theorem preserves_proj : @Equational.Preserves _ _ S (Equational.Model.ops a) (quotientOps θ) (proj θ) :=
+private theorem preserves_proj : @UniversalAlgebra.Preserves _ _ S (UniversalAlgebra.Model.ops a) (quotientOps θ) (proj θ) :=
   fun {_} op x => (Tuple.descend_mk θ.toSetoid _ (θ.invariant op) x).symm
 
 /-- The quotient satisfies every identity of the original algebra. -/
-def quotientModel : Equational.Model T (Quotient θ) :=
-  Equational.Model.image a (quotientOps θ) (proj θ) (θ.preserves_proj) (_root_.Quotient.exists_rep)
+def quotientModel : UniversalAlgebra.Model T (Quotient θ) :=
+  UniversalAlgebra.Model.image a (quotientOps θ) (proj θ) (θ.preserves_proj) (_root_.Quotient.exists_rep)
 
 /-- Canonical projection onto the quotient. -/
-def mkQ : Equational.Hom a (quotientModel θ) :=
+def mkQ : UniversalAlgebra.Hom a (quotientModel θ) :=
   ⟨proj θ, θ.preserves_proj⟩
 
 theorem mkQ_surjective (q : Quotient θ) : ∃ x : A, (mkQ θ x) = q :=
@@ -148,13 +148,13 @@ theorem mkQ_surjective (q : Quotient θ) : ∃ x : A, (mkQ θ x) = q :=
 theorem mkQ_eq_mkQ {x y : A} : ((mkQ θ x) = (mkQ θ y)) ↔ (θ.r x y) :=
   ⟨_root_.Quotient.exact, _root_.Quotient.sound⟩
 
-@[simp] theorem ker_mkQ : (Equational.Hom.ker (mkQ θ)) = θ :=
+@[simp] theorem ker_mkQ : (UniversalAlgebra.Hom.ker (mkQ θ)) = θ :=
   ext fun _ _ => θ.mkQ_eq_mkQ
 
-variable (f : Equational.Hom a b) (h : ∀ ⦃x y : A⦄, (θ.r x y) → ((f x) = (f y)))
+variable (f : UniversalAlgebra.Hom a b) (h : ∀ ⦃x y : A⦄, (θ.r x y) → ((f x) = (f y)))
 
 /-- Descend a homomorphism constant on the classes of θ. -/
-def lift (h : ∀ ⦃x y : A⦄, (θ.r x y) → ((f x) = (f y))) : Equational.Hom (quotientModel θ) b where
+def lift (h : ∀ ⦃x y : A⦄, (θ.r x y) → ((f x) = (f y))) : UniversalAlgebra.Hom (quotientModel θ) b where
   toFun := _root_.Quotient.lift f (fun _ _ r => h r)
   map_op := by
     intro n op ys
@@ -164,40 +164,40 @@ def lift (h : ∀ ⦃x y : A⦄, (θ.r x y) → ((f x) = (f y))) : Equational.Ho
 
 @[simp] theorem lift_mkQ (x : A) : (lift θ f h (mkQ θ x)) = (f x) := rfl
 
-@[simp] theorem lift_comp_mkQ : (Equational.Hom.comp (lift θ f h) (mkQ θ)) = f :=
+@[simp] theorem lift_comp_mkQ : (UniversalAlgebra.Hom.comp (lift θ f h) (mkQ θ)) = f :=
   Hom.ext (fun _ => rfl)
 
 /-- The projection is epic. -/
-theorem cancel_mkQ {g k : Equational.Hom (quotientModel θ) b} (e : (Equational.Hom.comp g (mkQ θ)) = (Equational.Hom.comp k (mkQ θ))) : g = k := by
+theorem cancel_mkQ {g k : UniversalAlgebra.Hom (quotientModel θ) b} (e : (UniversalAlgebra.Hom.comp g (mkQ θ)) = (UniversalAlgebra.Hom.comp k (mkQ θ))) : g = k := by
   apply Hom.ext
   intro q
   obtain ⟨x, rfl⟩ := θ.mkQ_surjective q
   exact congrArg (fun l : Hom a b => l x) e
 
-theorem lift_unique (g : Equational.Hom (quotientModel θ) b) (e : (Equational.Hom.comp g (mkQ θ)) = f) : g = (lift θ f h) :=
+theorem lift_unique (g : UniversalAlgebra.Hom (quotientModel θ) b) (e : (UniversalAlgebra.Hom.comp g (mkQ θ)) = f) : g = (lift θ f h) :=
   θ.cancel_mkQ (e.trans (θ.lift_comp_mkQ f h).symm)
 
 end Congruence
 
 namespace Hom
 
-variable (f : Equational.Hom a b)
+variable (f : UniversalAlgebra.Hom a b)
 
 /-- The map induced by a homomorphism on its kernel quotient. -/
-def factor : Equational.Hom (Equational.Congruence.quotientModel (ker f)) b :=
-  Equational.Congruence.lift (ker f) f (fun ⦃_ _⦄ h => h)
+def factor : UniversalAlgebra.Hom (UniversalAlgebra.Congruence.quotientModel (ker f)) b :=
+  UniversalAlgebra.Congruence.lift (ker f) f (fun ⦃_ _⦄ h => h)
 
-@[simp] theorem factor_mkQ (x : A) : (factor f (Equational.Congruence.mkQ (ker f) x)) = (f x) := rfl
+@[simp] theorem factor_mkQ (x : A) : (factor f (UniversalAlgebra.Congruence.mkQ (ker f) x)) = (f x) := rfl
 
-theorem factor_injective ⦃x y : Equational.Congruence.Quotient (ker f)⦄ (h : (factor f x) = (factor f y)) : x = y := by
+theorem factor_injective ⦃x y : UniversalAlgebra.Congruence.Quotient (ker f)⦄ (h : (factor f x) = (factor f y)) : x = y := by
   obtain ⟨x, rfl⟩ := f.ker.mkQ_surjective x
   obtain ⟨y, rfl⟩ := f.ker.mkQ_surjective y
   exact f.ker.mkQ_eq_mkQ.mpr h
 
-theorem factor_surjective (onto : ∀ (y : B), ∃ x : A, (f x) = y) (y : B) : ∃ q : Equational.Congruence.Quotient (ker f), (factor f q) = y := by
+theorem factor_surjective (onto : ∀ (y : B), ∃ x : A, (f x) = y) (y : B) : ∃ q : UniversalAlgebra.Congruence.Quotient (ker f), (factor f q) = y := by
   obtain ⟨x, rfl⟩ := onto y
   exact ⟨f.ker.mkQ x, rfl⟩
 
 end Hom
 
-end Equational
+end UniversalAlgebra

@@ -50,7 +50,10 @@ unsafe def main (args : List String) : IO UInt32 := do
   IO.println s!"names only in the returned file: {onlyB.toList.take 20}"
   let secNames := a.names.filter fun n => inSec n && user n
   IO.println s!"named declarations of the section, with the duals and helpers Lean makes: {secNames.size}"
-  let mut same := onlyA.isEmpty && onlyB.isEmpty && !a.names.isEmpty
+  let imports (s : Side) := s.mod.imports.map (·.module)
+  unless imports a == imports b do IO.println s!"  imports differs: {(imports a).size}: {imports b}"
+  -- a file with imports only has no names
+  let mut same := onlyA.isEmpty && onlyB.isEmpty && imports a == imports b && !(imports a).isEmpty
   for (label, ns) in [("section", secNames), ("whole file", a.names.filter fun n => sb.contains n)] do
     let mut n := 0; let mut order : List Name := []
     let mut bad : List (String × List Name) := []

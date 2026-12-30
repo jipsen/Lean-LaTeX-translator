@@ -5,7 +5,7 @@ An operation symbol of arity n belongs to S n. In particular, S 0 indexes
 constants. We keep the universe of the signature independent of the carrier.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 
 universe s u v w
 
@@ -22,11 +22,11 @@ abbrev Term (S : Nat → (Type s)) (m : Nat) :=
 
 namespace Term
 
-abbrev var {S : Nat → (Type s)} {m : Nat} (x : Fin m) : Equational.Term S m :=
-  Equational.TermOn.var x
+abbrev var {S : Nat → (Type s)} {m : Nat} (x : Fin m) : UniversalAlgebra.Term S m :=
+  UniversalAlgebra.TermOn.var x
 
-abbrev app {S : Nat → (Type s)} {m n : Nat} (f : S n) (args : (Fin n) → (Equational.Term S m)) : Equational.Term S m :=
-  Equational.TermOn.app f args
+abbrev app {S : Nat → (Type s)} {m n : Nat} (f : S n) (args : (Fin n) → (UniversalAlgebra.Term S m)) : UniversalAlgebra.Term S m :=
+  UniversalAlgebra.TermOn.app f args
 
 end Term
 
@@ -34,12 +34,12 @@ namespace TermOn
 
 variable {S : Nat → (Type s)} {X : Type u} {A : Type v}
 
-instance ops : Equational.Ops S (Equational.TermOn S X) where
+instance ops : UniversalAlgebra.Ops S (UniversalAlgebra.TermOn S X) where
   act := app
 
-def eval [Equational.Ops S A] (ρ : X → A) : (Equational.TermOn S X) → A
+def eval [UniversalAlgebra.Ops S A] (ρ : X → A) : (UniversalAlgebra.TermOn S X) → A
   | var x => ρ x
-  | app f ts => Equational.Ops.act f (fun j => eval ρ (ts j))
+  | app f ts => UniversalAlgebra.Ops.act f (fun j => eval ρ (ts j))
 
 end TermOn
 
@@ -112,13 +112,13 @@ structure Model {S : Nat → (Type s)} (T : Theory S) (A : Type u) where
 
 namespace Model
 
-def prod (a : Equational.Model T A) (b : Equational.Model T B) : Equational.Model T (A × B) :=
-  ⟨@Equational.prodOps _ _ _ (Equational.Model.ops a) (Equational.Model.ops b), @prodModels S A B T a.ops b.ops a.laws b.laws⟩
+def prod (a : UniversalAlgebra.Model T A) (b : UniversalAlgebra.Model T B) : UniversalAlgebra.Model T (A × B) :=
+  ⟨@UniversalAlgebra.prodOps _ _ _ (UniversalAlgebra.Model.ops a) (UniversalAlgebra.Model.ops b), @prodModels S A B T a.ops b.ops a.laws b.laws⟩
 
-def pi (a : ∀ (i : ι), Equational.Model T (X i)) : Equational.Model T (∀ (i : ι), X i) :=
-  ⟨@Equational.piOps _ _ _ (fun i => Equational.Model.ops (a i)), @piModels S T ι X
+def pi (a : ∀ (i : ι), UniversalAlgebra.Model T (X i)) : UniversalAlgebra.Model T (∀ (i : ι), X i) :=
+  ⟨@UniversalAlgebra.piOps _ _ _ (fun i => UniversalAlgebra.Model.ops (a i)), @piModels S T ι X
     (fun i => (a i).ops) (fun i => (a i).laws)⟩
 
 end Model
 
-end Equational
+end UniversalAlgebra

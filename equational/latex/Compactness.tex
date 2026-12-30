@@ -4,13 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Compactness}
-\date{From \texttt{Equational/Compactness.lean}, printed by Lean}
+\title{\vspace{-3.5em}Logic/Compactness}
+\date{From \texttt{UniversalAlgebra/Logic/Compactness.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Consequence
+import UniversalAlgebra.Logic.Consequence
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -22,7 +22,7 @@ is undecidable. The proof combines finitely many witnesses at each
 congruence step by induction on the arity of its operation symbol.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u
@@ -144,5 +144,5 @@ Let $\impl{n}\in \Nats{}$ and let $\impl{l,r}\in \Terms{S}{n}$. Then $\Axm{\clos
     exact Theory.monotone (T.fromList_le L) d
 \end{leanproof}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

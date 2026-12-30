@@ -4,13 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Deduction}
-\date{From \texttt{Equational/Deduction.lean}, printed by Lean}
+\title{\vspace{-3.5em}Logic/Deduction}
+\date{From \texttt{UniversalAlgebra/Logic/Deduction.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Core
+import UniversalAlgebra.Basic.Core
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -22,7 +22,7 @@ The deduction rules include all substitution instances of the axioms.
 Substitution in an entire derivation is then an admissible rule.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u v w
@@ -57,7 +57,7 @@ Let $A$ be an $S$-algebra, let $\rho\colon X\to A$, let $\sigma\in \TermsOn{S}{X
 \end{leanlemma}
 \begin{leanproof}
 :=
-  Equational.map_eval _ (eval_preserves ρ) σ t
+  UniversalAlgebra.map_eval _ (eval_preserves ρ) σ t
 \end{leanproof}
 
 \begin{leanlemma}[name={eval_subst}, kind={theorem}]
@@ -178,5 +178,5 @@ Assume that $\Proves{T}{l}{r}$ \leanhyp{d}. Let $\alg{A}{a}$ be a model of $T$ o
 
 \leanend{Derives}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

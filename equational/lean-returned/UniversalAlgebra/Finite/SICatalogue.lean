@@ -1,23 +1,23 @@
-import Equational.Subquotients
+import UniversalAlgebra.Finite.Subquotients
 
-namespace Equational.Search
+namespace UniversalAlgebra.Search
 
 open Birkhoff
 
 universe u
 
-variable {S : Nat → (Type u)} {K : Equational.Birkhoff.ClassOf S}
+variable {S : Nat → (Type u)} {K : UniversalAlgebra.Birkhoff.ClassOf S}
 
-def family (L : List (Table S)) : Equational.Birkhoff.ClassOf S :=
+def family (L : List (Table S)) : UniversalAlgebra.Birkhoff.ClassOf S :=
   fun A => ∃ D ∈ L, (Table.alg D) = A
 
-theorem family_finite (L : List (Table S)) : Equational.Birkhoff.FiniteGenerators (family L) := by
+theorem family_finite (L : List (Table S)) : UniversalAlgebra.Birkhoff.FiniteGenerators (family L) := by
   constructor
   · exact ⟨L.map Table.alg,fun _ h => List.mem_map.mpr h⟩
   · rintro _ ⟨D,_,rfl⟩
     exact ⟨D.el.items,D.el.covers⟩
 
-theorem family_rep (fin : Equational.Birkhoff.FiniteGenerators K) : ∃ L : List (Table S), (family L) = K := by
+theorem family_rep (fin : UniversalAlgebra.Birkhoff.FiniteGenerators K) : ∃ L : List (Table S), (family L) = K := by
   classical
   obtain ⟨L,h⟩ := fin.1
   let M := (L.filter fun A => decide (K A)).attachWith K
@@ -90,14 +90,14 @@ def candidates (L : List (Table S)) :=
 def catalogue (L : List (Table S)) :=
   uniqueIso c (candidates c L)
 
-structure Catalogue (V : Equational.Variety S) where
+structure Catalogue (V : UniversalAlgebra.Variety S) where
   reps : List (Table S)
-  valid : ∀ D ∈ reps, Equational.Birkhoff.siPart (Equational.Variety.members V) (Table.alg D)
-  complete : ∀ (A : Equational.Birkhoff.Alg S), (Equational.Birkhoff.siPart (Equational.Variety.members V) A) → (∃ D ∈ reps, Same A (Table.alg D))
+  valid : ∀ D ∈ reps, UniversalAlgebra.Birkhoff.siPart (UniversalAlgebra.Variety.members V) (Table.alg D)
+  complete : ∀ (A : UniversalAlgebra.Birkhoff.Alg S), (UniversalAlgebra.Birkhoff.siPart (UniversalAlgebra.Variety.members V) A) → (∃ D ∈ reps, Same A (Table.alg D))
   distinct : List.Pairwise (fun D E => ¬ (Same (Table.alg D) (Table.alg E))) reps
 
 /-- Jónsson's lemma is used only for completeness. -/
-def certified (L : List (Table S)) (cd : Equational.Birkhoff.ClassCD (Equational.Birkhoff.𝕍 (family L))) : Catalogue (Equational.Variety.generate (family L)) where
+def certified (L : List (Table S)) (cd : UniversalAlgebra.Birkhoff.ClassCD (UniversalAlgebra.Birkhoff.𝕍 (family L))) : Catalogue (UniversalAlgebra.Variety.generate (family L)) where
   reps := catalogue c L
   distinct := unique_distinct c _
   valid D h := by
@@ -113,32 +113,32 @@ def certified (L : List (Table S)) (cd : Equational.Birkhoff.ClassCD (Equational
     obtain ⟨F,z,v⟩ := unique_complete c m
     exact ⟨F,z,Same.trans (B := E.alg) ⟨e⟩ v⟩
 
-theorem catalogue_exists (fin : Equational.Birkhoff.FiniteGenerators K) (cd : Equational.Birkhoff.ClassCD (Equational.Birkhoff.𝕍 K)) : Nonempty (Catalogue (Equational.Variety.generate K)) := by
+theorem catalogue_exists (fin : UniversalAlgebra.Birkhoff.FiniteGenerators K) (cd : UniversalAlgebra.Birkhoff.ClassCD (UniversalAlgebra.Birkhoff.𝕍 K)) : Nonempty (Catalogue (UniversalAlgebra.Variety.generate K)) := by
   obtain ⟨L,rfl⟩ := family_rep fin
   exact ⟨certified (oracle S) L cd⟩
 
 namespace Catalogue
 
-variable {V : Equational.Variety S} (C : Equational.Search.Catalogue V)
+variable {V : UniversalAlgebra.Variety S} (C : UniversalAlgebra.Search.Catalogue V)
 
 abbrev Index :=
-  Fin (List.length (Equational.Search.Catalogue.reps C))
+  Fin (List.length (UniversalAlgebra.Search.Catalogue.reps C))
 
 def atIndex (i : Index C) :=
-  Equational.Search.Table.alg (List.get (Equational.Search.Catalogue.reps C) i)
+  UniversalAlgebra.Search.Table.alg (List.get (UniversalAlgebra.Search.Catalogue.reps C) i)
 
 def below (i j : Index C) :=
-  Equational.Search.HS (atIndex C i) (atIndex C j)
+  UniversalAlgebra.Search.HS (atIndex C i) (atIndex C j)
 
-theorem point (i : Index C) : Equational.Birkhoff.siPart (Equational.Variety.members V) (atIndex C i) :=
+theorem point (i : Index C) : UniversalAlgebra.Birkhoff.siPart (UniversalAlgebra.Variety.members V) (atIndex C i) :=
   C.valid _ (List.get_mem _ _)
 
-theorem represents {A : Equational.Birkhoff.Alg S} (h : Equational.Birkhoff.siPart (Equational.Variety.members V) A) : ∃ i : Index C, Equational.Search.Same A (atIndex C i) := by
+theorem represents {A : UniversalAlgebra.Birkhoff.Alg S} (h : UniversalAlgebra.Birkhoff.siPart (UniversalAlgebra.Variety.members V) A) : ∃ i : Index C, UniversalAlgebra.Search.Same A (atIndex C i) := by
   obtain ⟨D,k,e⟩ := C.complete A h
   obtain ⟨i,rfl⟩ := List.mem_iff_get.mp k
   exact ⟨i,e⟩
 
-theorem unique {i j : Index C} (e : Equational.Search.Same (atIndex C i) (atIndex C j)) : i = j := by
+theorem unique {i j : Index C} (e : UniversalAlgebra.Search.Same (atIndex C i) (atIndex C j)) : i = j := by
   have h := List.pairwise_iff_getElem.mp C.distinct
   apply Fin.ext
   apply Classical.byContradiction
@@ -152,4 +152,4 @@ theorem antisym {i j : Index C} (h : below C i j) (k : below C j i) : i = j :=
 
 end Catalogue
 
-end Equational.Search
+end UniversalAlgebra.Search

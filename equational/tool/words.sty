@@ -708,6 +708,47 @@
 \newcommand{\thToHorn}[1]{#1^{\mathrm{H}}}
 \newcommand{\conToHorn}[1]{#1^{\mathrm{H}}}
 \newcommand{\conOfHorn}[1]{#1^{\mathrm{Q}}}
+\newcommand{\univClauses}[1]{\mathrm{UCl}(#1)}
+\newcommand{\univVars}[1]{n_{#1}}
+\newcommand{\univPrem}[1]{\mathrm{prem}(#1)}
+\newcommand{\univConcl}[1]{\mathrm{concl}(#1)}
+\newcommand{\univAt}[3]{#2\models #1[#3]}
+\newcommand{\univHolds}[2]{#1\models #2}
+\newcommand{\univSets}[1]{\mathcal{P}(\mathrm{UCl}(#1))}
+\newcommand{\satUniv}[1]{{\models_{#1}}}
+\newcommand{\satUnivOp}[1]{{\models_{#1}^{\mathrm{op}}}}
+\newcommand{\univModels}[2]{#2\models #1}
+\newcommand{\univModelsFn}[2]{\mathrm{Mod}(#1)}
+\newcommand{\univLawsOf}[1]{\mathrm{Th}_{\forall}(#1)}
+\newcommand{\clauseToUniv}[1]{#1^{\forall}}
+\newcommand{\denialToUniv}[1]{#1^{\forall}}
+\newcommand{\clU}[1]{\mathbb{U}(#1)}
+\newcommand{\opUU}[1]{\mathbb{U}(#1)}
+\newcommand{\clsToHorn}[1]{#1^{\mathrm{H}}}
+\newcommand{\closU}[1]{{\mathbb{U}_{#1}}}
+\newcommand{\closQ}[1]{{\mathbb{Q}_{#1}}}
+\newcommand{\closV}[1]{{\mathbb{V}_{#1}}}
+\newcommand{\univClasses}[1]{\mathrm{UC}(#1)}
+\newcommand{\univClosed}[1]{\mathrm{UTh}(#1)}
+\newcommand{\univTheoryOf}[1]{\mathrm{Th}_{\forall}(#1)}
+\newcommand{\univClassOf}[1]{\mathrm{Mod}(#1)}
+\newcommand{\univDuality}[1]{(K\mapsto\mathrm{Th}_{\forall}(K))}
+\newcommand{\univFacts}[1]{\mathrm{Facts}(\mathrm{UTh}(#1))}
+\newcommand{\falseFacts}[1]{\mathrm{At}^{-}(#1)}
+\newcommand{\qfForms}[2]{\mathrm{QF}_{#1}(#2)}
+\newcommand{\qfAtom}[1]{#1}
+\newcommand{\qfBot}[1]{\bot}
+\newcommand{\qfImp}[2]{(#1\to #2)}
+\newcommand{\qfEval}[3]{#1\models #3[#2]}
+\newcommand{\signPats}[2]{\mathrm{Pat}_{#1}(#2)}
+\newcommand{\patMatch}[3]{#2\text{ matches }#3\text{ in }#1}
+\newcommand{\patSome}[3]{#2\text{ matches a pattern of }#3\text{ in }#1}
+\newcommand{\patComb}[2]{#1\otimes #2}
+\newcommand{\patsOf}[2]{\mathrm{pat}_{#2}(#1)}
+\newcommand{\qfClauses}[1]{\mathrm{cl}(#1)}
+\newcommand{\diagMap}[4]{\langle #3\rangle_{#1}}
+\newcommand{\quasiReal}[2]{#2\models #1}
+\newcommand{\quasiRealFn}[2]{\mathrm{Mod}(#1)}
 \newcommand{\inFilterSet}[3]{\{#2\mid #3\}\in #1}
 \newcommand{\factLe}[2]{#1\le #2}
 \newcommand{\bigSupFam}[2]{\textstyle\bigvee_{#1}#2}

@@ -5,7 +5,7 @@ operations are computable, including nullary symbols and arbitrary finite
 arities. The projection is a surjective homomorphism. A homomorphism
 constant on each class factors uniquely through the projection.
 
-### Names in `Equational`
+### Names in `UniversalAlgebra`
 
 **Setting.** Let $A$ be a set and let $B$ be a set.
 
@@ -639,4 +639,4 @@ theorem factor_surjective (onto : ∀ y, ∃ x, f x = y) (y : B) : ∃ q, f.fact
 
 *End of* `Hom`
 
-*End of* `Equational`
+*End of* `UniversalAlgebra`

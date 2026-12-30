@@ -4,13 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Theory}
-\date{From \texttt{Equational/Theory.lean}, printed by Lean}
+\title{\vspace{-3.5em}Logic/Theory}
+\date{From \texttt{UniversalAlgebra/Logic/Theory.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Deduction
+import UniversalAlgebra.Logic.Deduction
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -21,7 +21,7 @@ collects every provable identity in each such context. The cut theorem lets
 a proof reuse any stock of previously derived identities as axioms.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u
@@ -108,5 +108,5 @@ Let $T$ be a theory of signature $S$, let $A$ be a set\univ{Type u} and let $A$ 
     exact eq
 \end{leanproof}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

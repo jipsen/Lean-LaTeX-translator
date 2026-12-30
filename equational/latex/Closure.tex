@@ -4,13 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{twoway}
-\title{\vspace{-3.5em}Closure}
-\date{From \texttt{Equational/Closure.lean}, printed by Lean}
+\title{\vspace{-3.5em}Basic/Closure}
+\date{From \texttt{UniversalAlgebra/Basic/Closure.lean}, printed by Lean}
 \author{}
 \begin{document}
 \maketitle
 \begin{leanheader}
-import Equational.Core
+import UniversalAlgebra.Basic.Core
 \end{leanheader}
 
 \begin{leanremark}[style={module}]
@@ -21,7 +21,7 @@ The image argument only needs to lift a finite tuple of variables, so even
 for an infinite theory it needs no choice principle.
 \end{leanremark}
 
-\leannamespace{Equational}
+\leannamespace{UniversalAlgebra}
 
 \begin{leancommand}
 universe s u v
@@ -154,5 +154,5 @@ Let $\alg{A}{a}$ be a model of $T$ on $A$, let $\mathit{ops}$ be an $S$-algebra 
 
 \leanend{Model}
 
-\leanend{Equational}
+\leanend{UniversalAlgebra}
 \end{document}

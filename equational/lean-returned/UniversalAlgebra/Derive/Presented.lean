@@ -1,5 +1,5 @@
-import Equational.Presentation
-import Equational.DeriveAlgebra
+import UniversalAlgebra.Free.Presentation
+import UniversalAlgebra.Derive.Algebra
 
 /-!
 # Class-facing presentations
@@ -8,7 +8,7 @@ A presentation may refer to any pairs of terms over a chosen generator type.
 It uses the same homomorphism type as the free construction.
 -/
 
-namespace Equational
+namespace UniversalAlgebra
 
 theorem Presented.hom_ext_of_eq {S : Nat → (Type s)} {T : Theory S} {X : Type u} {A : Type v} {R : (TermOn S X) → (TermOn S X) → Prop} {a : Model T (Presented T R)} (e : a = (Presented.model T R)) {b : Model T A} {f g : Hom a b} (h : ∀ (x : X), (f (Presented.gen T R x)) = (g (Presented.gen T R x))) : f = g := by
   subst a
@@ -43,24 +43,24 @@ def derivePresented (cls : Name) : CommandElabM Unit := do
   let extId := mkIdent (name ++ `hom_ext)
   let unique := mkIdent (name ++ `lift_unique)
   let relType ← `($tm $X → $tm $X → Prop)
-  elabCommand (← `(abbrev $id:ident {$X:ident : Type _} ($R:ident : $relType) := Equational.Presented $law $R))
+  elabCommand (← `(abbrev $id:ident {$X:ident : Type _} ($R:ident : $relType) := UniversalAlgebra.Presented $law $R))
   let carrier := mkCIdent name
   elabCommand (← `(instance $inst:ident {$X:ident : Type _} ($R:ident : $relType) : $c ($carrier $R) :=
-    $ofM (Equational.Presented.model $law $R)))
+    $ofM (UniversalAlgebra.Presented.model $law $R)))
   elabCommand (← `(def $genId:ident {$X:ident : Type _} ($R:ident : $relType) (x : $X) : $carrier $R :=
-    Equational.Presented.gen $law $R x))
+    UniversalAlgebra.Presented.gen $law $R x))
   elabCommand (← `(def $ofId:ident {$X:ident : Type _} ($R:ident : $relType) (p : $tm $X) : $carrier $R :=
-    Equational.Presented.ofTerm $law $R p))
+    UniversalAlgebra.Presented.ofTerm $law $R p))
   elabCommand (← `(abbrev $resId:ident {$X:ident : Type _} ($R:ident : $relType)
-      {$A:ident : Type _} [a : $c $A] (ρ : $X → $A) := Equational.Presented.Respects $R ($toM a) ρ))
+      {$A:ident : Type _} [a : $c $A] (ρ : $X → $A) := UniversalAlgebra.Presented.Respects $R ($toM a) ρ))
   let respects := mkCIdent (name ++ `Respects)
   let gen := mkCIdent (name ++ `gen)
   let pr := mkCIdent (name ++ `ofTerm)
   elabCommand (← `(theorem $rel:ident {$X:ident : Type _} {$R:ident : $relType} {p q : $tm $X}
-      (h : $R p q) : $pr $R p = $pr $R q := Equational.Presented.rel $law h))
+      (h : $R p q) : $pr $R p = $pr $R q := UniversalAlgebra.Presented.rel $law h))
   elabCommand (← `(def $liftId:ident {$X:ident : Type _} ($R:ident : $relType) {$A:ident : Type _} [a : $c $A]
       (ρ : $X → $A) (h : $respects $R ρ) : $hom ($carrier $R) $A :=
-    Equational.Hom.reindex (Equational.Presented.lift $R ($toM a) ρ h) ($toOf _) rfl))
+    UniversalAlgebra.Hom.reindex (UniversalAlgebra.Presented.lift $R ($toM a) ρ h) ($toOf _) rfl))
   let lift := mkCIdent (name ++ `lift)
   elabCommand (← `(@[simp] theorem $beta:ident {$X:ident : Type _} ($R:ident : $relType) {$A:ident : Type _} [$c $A]
       (ρ : $X → $A) (h : $respects $R ρ) (x : $X) : $lift $R ρ h ($gen $R x) = ρ x := rfl))
@@ -69,8 +69,8 @@ def derivePresented (cls : Name) : CommandElabM Unit := do
       $lift $R ρ h ($pr $R p) = $ev ρ p := rfl))
   elabCommand (← `(theorem $extId:ident {$X:ident : Type _} {$R:ident : $relType} {$A:ident : Type _} [$c $A]
       {f g : $hom ($carrier $R) $A} (h : ∀ x, f ($gen $R x) = g ($gen $R x)) :
-      f = g := Equational.Presented.hom_ext_of_eq
-        ($toOf (Equational.Presented.model $law $R)) h))
+      f = g := UniversalAlgebra.Presented.hom_ext_of_eq
+        ($toOf (UniversalAlgebra.Presented.model $law $R)) h))
   let ext := mkCIdent (name ++ `hom_ext)
   elabCommand (← `(theorem $unique:ident {$X:ident : Type _} ($R:ident : $relType) {$A:ident : Type _} [$c $A]
       (ρ : $X → $A) (h : $respects $R ρ) (f : $hom ($carrier $R) $A)
@@ -78,4 +78,4 @@ def derivePresented (cls : Name) : CommandElabM Unit := do
 
 end Automation
 
-end Equational
+end UniversalAlgebra

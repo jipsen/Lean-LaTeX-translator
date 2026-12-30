@@ -130,7 +130,7 @@ partial def ofExpr (e : Expr) : MetaM Tm := do
     let as ← (args.toList.zipIdx.filter fun (_, i) => (kinds[i]?.map (·.isExplicit)).getD true).mapM fun (a, _) => ofExpr a
     let names := (← getConstInfo c).type.getForallBinderNames
     -- a function in a structure, such as a homomorphism, applied to an element. Only `Generated.lean` needs this.
-    if c == `Equational.Hom.toFun && args.size > 7 then return .app (← ofExpr args[6]!) (← (args.toList.drop 7).mapM ofExpr)
+    if c == `UniversalAlgebra.Hom.toFun && args.size > 7 then return .app (← ofExpr args[6]!) (← (args.toList.drop 7).mapM ofExpr)
     -- first the rows that name the model, then the short ones
     let mine := rows.filter fun r => !r.isVar && r.const == privateToUserName c
     for r in mine.filter (·.lean.contains ".ops") ++ mine.filter (!·.lean.contains ".ops") do
@@ -328,8 +328,8 @@ partial def tm (s : Syntax) : M Tm := do
   | `«term{_:_//_}» =>
     let ty ← match args[2]!.getArgs with | #[_, t] => some <$> tm t | _ => pure none
     return .quant .set [.mk [← textOf args[1]!] "" ty] (← tm args[4]!)
-  | `Equational.CompleteOrder.«term⊤» => return .voc "signTop" "" none []
-  | `Equational.CompleteOrder.«term⊥» => return .voc "signBot" "" none []
+  | `UniversalAlgebra.CompleteOrder.«term⊤» => return .voc "signTop" "" none []
+  | `UniversalAlgebra.CompleteOrder.«term⊥» => return .voc "signBot" "" none []
   | ``Parser.Term.anonymousCtor => return .tup (← args[1]!.getSepArgs.toList.mapM tm)
   | ``Parser.Term.tuple => return .pair ((← tm args[1]![0]) :: (← args[1]![2].getSepArgs.toList.mapM tm))
   | ``Parser.Term.typeAscription => return .asc (← tm args[1]!) (← tm args[3]![0])
@@ -582,7 +582,7 @@ def sketchOf (val : Syntax) : M String := do
     let cs := if x.isIdent then x :: x.identComponents else [x]
     for c in cs do
       if let some (.const n) ← headOf c then
-        if (env.find? n matches some (.thmInfo _)) && (`Equational).isPrefixOf (privateToUserName n) && n != (← read).cur then
+        if (env.find? n matches some (.thmInfo _)) && (`UniversalAlgebra).isPrefixOf (privateToUserName n) && n != (← read).cur then
           let t := "\\leanuses{" ++ (privateToUserName n).toString ++ "}"
           unless used.contains t do used := used ++ [t]
   let ind := match findNode (· == ``Parser.Tactic.induction) val with
@@ -813,7 +813,7 @@ def cites (items : List Item) : List Item := Id.run do
     let n := (p.splitOn "}").headD ""; let r := "}".intercalate ((p.splitOn "}").drop 1)
     match table.lookup n with
     | some (w, s) => if (table.filter (·.2.2 == s)).length == 1 then "cite{" ++ w ++ "}{" ++ s ++ "}" ++ r else "name{" ++ s ++ "}" ++ r
-    | none => "name{" ++ (if n.startsWith "Equational." then (n.drop 11).toString else n) ++ "}" ++ r) }
+    | none => "name{" ++ (if n.startsWith "UniversalAlgebra." then (n.drop "UniversalAlgebra.".length).toString else n) ++ "}" ++ r) }
 
 unsafe def readLean (path : String) : IO (List Item × Cx) := do
   let (cx, cmds, start) ← loadFile path
